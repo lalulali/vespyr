@@ -9,6 +9,71 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+const TEMPLATE = '.agents/templates/product/prototype-collaboration-template.md';
+
+// A rejected record must say which line to fix. Without this, the agent reads
+// the gate source and guesses field names — measured in a live run (2026-11-19):
+// gate fail -> guess hash -> fail again -> usage probe (exit 2) -> inspect source
+// twice -> find field -> edit -> rerun. Every rule below maps a failure message
+// to the exact markdown line that satisfies it.
+const FIX_HINTS = [
+  { re: /SHA-256/i, text: 'set `- **Prototype SHA-256:** <64 lowercase hex>` or `N/A (non-file)` — ' + TEMPLATE + ':34' },
+  { re: /missing Prototype|record prototype/i, text: 'set `- **Prototype:** <path, URL, or non-file reference>` — ' + TEMPLATE + ':33' },
+  { re: /YYYY-MM-DD Date/i, text: 'set `- **Date:** YYYY-MM-DD` — ' + TEMPLATE + ':35' },
+  { re: /record track/i, text: 'set `- **Track:** static-html|nextjs-component` — ' + TEMPLATE + ':10' },
+  { re: /track classification/i, text: 'set `- **Track classification:** SATISFIED` (or `CHANGES REQUESTED` in r1-evidence scope with escape hatch + named blocker) — ' + TEMPLATE + ':13' },
+  { re: /R1 evidence disposition/i, text: 'set `- **R1 evidence disposition:** SATISFIED` — ' + TEMPLATE + ':31' },
+  { re: /track gate result/i, text: 'set `- **Track gate command:** <cmd>`, `- **Track gate result:** PASS`, and `- **Evidence:** exit 0` — ' + TEMPLATE + ':39-41' },
+  { re: /runtime must identify/i, text: 'set `- **Runtime:** ...` to the selected track stack — ' + TEMPLATE + ':11' },
+  { re: /review scope/i, text: 'set `- **Review scope:** handoff|r1-evidence` — ' + TEMPLATE + ':12' },
+  { re: /aggregate disposition/i, text: 'set `- **State:** SATISFIED` — ' + TEMPLATE + ':78' },
+  { re: /Accessibility disposition/i, text: 'set `- **Accessibility disposition:** SATISFIED` — ' + TEMPLATE + ':59' },
+  { re: /Feasibility disposition/i, text: 'set `- **Feasibility disposition:** SATISFIED` — ' + TEMPLATE + ':60' },
+  { re: /@product-designer|@tech-lead/i, text: 'add a `| @agent | SATISFIED | evidence/date |` row under `## Reviewer sign-off` — ' + TEMPLATE + ':68-74' },
+  { re: /Implementation mapping/i, text: 'fill the `## Implementation mapping` section — ' + TEMPLATE + ':53-60' },
+  { re: /missing required section:/, text: 'add that `##` heading — see ' + TEMPLATE },
+  { re: /collaboration record not found/i, text: 'create the record from ' + TEMPLATE },
+];
+
+function withFixHints(list) {
+  return list.map((p) => {
+    if (String(p).includes('Fix:')) return p;
+    const hit = FIX_HINTS.find((h) => h.re.test(String(p)));
+    return hit ? `${p} Fix: ${hit.text}.` : p;
+  });
+}
+
+function helpText() {
+  return [
+    'prototype_collab_gate.js — validates the collaboration record, not the review quality.',
+    '',
+    'Usage:',
+    '  node prototype_collab_gate.js verify --record FILE --track static-html|nextjs-component --prototype FILE [--scope handoff|r1-evidence] [--root DIR] [--json]',
+    '  node prototype_collab_gate.js --help',
+    '',
+    'Required record fields (exact markdown spelling):',
+    '  - **Track:** static-html | nextjs-component',
+    '  - **Runtime:** vanilla HTML/CSS/JS + Tailwind CDN | Next.js + React + Tailwind + shadcn',
+    '  - **Review scope:** handoff | r1-evidence',
+    '  - **Track classification:** SATISFIED | CHANGES REQUESTED',
+    '  - **R1 evidence disposition:** SATISFIED | BLOCKED',
+    '  - **Implementation handoff:** SATISFIED | BLOCKED',
+    '  - **Prototype:** <path, URL, or non-file reference>',
+    '  - **Prototype SHA-256:** <64 lowercase hex> | N/A (non-file)',
+    '  - **Date:** YYYY-MM-DD',
+    '  - **Track gate command:** <command>',
+    '  - **Track gate result:** PASS | FAIL',
+    '  - **Evidence:** <exit code and output>',
+    '  - **State:** SATISFIED | BLOCKED',
+    '  - **Accessibility disposition:** SATISFIED | BLOCKED',
+    '  - **Feasibility disposition:** SATISFIED | BLOCKED',
+    '  Required sections: Track validation, Reviewed surface, Implementation mapping, Decisions and open questions, Reviewer sign-off, Disposition.',
+    '  Reviewer rows: @product-designer and @tech-lead must both be SATISFIED.',
+    '',
+    'Template: ' + TEMPLATE,
+  ].join('\n');
+}
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -69,7 +134,7 @@ function verify({ root = process.cwd(), recordPath, track, prototypePath, scope 
 
   if (!fs.existsSync(record)) {
     problems.push(`collaboration record not found: ${record}`);
-    return { pass: false, problems, record, track };
+    return { pass: false, problems: withFixHints(problems), record, track };
   }
 
   const text = fs.readFileSync(record, 'utf8');
@@ -199,7 +264,7 @@ function verify({ root = process.cwd(), recordPath, track, prototypePath, scope 
 
   return {
     pass: problems.length === 0,
-    problems,
+    problems: withFixHints(problems),
     record,
     track,
     prototype: prototype || null,
@@ -223,9 +288,15 @@ function verify({ root = process.cwd(), recordPath, track, prototypePath, scope 
 
 function main() {
   const [sub, ...rest] = process.argv.slice(2);
+  // A help probe is a legitimate discovery step — exit 0, not 2. The old
+  // behaviour made agents read the source to learn the field contract.
+  if (sub === '--help' || sub === '-h' || sub === 'help') {
+    console.log(helpText());
+    process.exit(0);
+  }
   const args = parseArgs(rest);
   if (sub !== 'verify') {
-    console.error('Usage:\n  node prototype_collab_gate.js verify --record FILE --track static-html|nextjs-component --prototype FILE [--scope handoff|r1-evidence] [--root R] [--json]');
+    console.error(helpText());
     process.exit(2);
   }
   const result = verify({

@@ -117,5 +117,76 @@ test('prototype collaboration gate rejects a stale prototype hash', () => {
   fs.writeFileSync(record, text, 'utf8');
   const result = run(['--root', root, '--record', record, '--track', 'static-html', '--prototype', prototype]);
   assert.equal(result.status, 1);
-  assert.match(JSON.parse(result.stdout).problems.join('\n'), /SHA-256/);
+  const problems = JSON.parse(result.stdout).problems.join('\n');
+  assert.match(problems, /SHA-256/);
+  // The rejection must name the exact line to edit — otherwise the agent
+  // re-reads the gate source and guesses (observed 2026-11-19).
+  assert.match(problems, /Fix:/);
+  assert.match(problems, /prototype-collaboration-template\.md:34/);
+});
+
+test('--help exits 0 and prints the field contract (no source inspection needed)', () => {
+  const r = spawnSync(process.execPath, [SCRIPT, '--help'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\*\*Prototype SHA-256:\*\*/);
+  assert.match(r.stdout, /prototype-collaboration-template\.md/);
+  assert.match(r.stdout, /@product-designer/);
+});
+
+test('reviewer rejection points at the exact sign-off rows', () => {
+  const { root, prototype, record } = setup();
+  const text = fs.readFileSync(record, 'utf8')
+    .replace('| @tech-lead | `SATISFIED` | feasibility review / 2026-09-24 |', '| @tech-lead | `BLOCKED` | feasibility review / 2026-09-24 |');
+  fs.writeFileSync(record, text, 'utf8');
+  const result = run(['--root', root, '--record', record, '--track', 'static-html', '--prototype', prototype]);
+  assert.equal(result.status, 1);
+  assert.match(JSON.parse(result.stdout).problems.join('\n'), /prototype-collaboration-template\.md:68-74/);
+});
+
+test('track classification rejection points to line 13, not Track at line 10', () => {
+  const { root, prototype, record } = setup();
+  const text = fs.readFileSync(record, 'utf8')
+    .replace('**Review scope:** `handoff`', '**Review scope:** `r1-evidence`')
+    .replace('**Track classification:** `SATISFIED`', '**Track classification:** `BLOCKED`');
+  fs.writeFileSync(record, text, 'utf8');
+  const result = run(['--root', root, '--record', record, '--track', 'static-html', '--prototype', prototype, '--scope', 'r1-evidence']);
+  assert.equal(result.status, 1);
+  const problems = JSON.parse(result.stdout).problems.join('\n');
+  assert.match(problems, /prototype-collaboration-template\.md:13/);
+  assert.match(problems, /\*\*Track classification:\*\*/);
+});
+
+test('track mismatch rejection points to line 10', () => {
+  const { root, prototype, record } = setup();
+  const text = fs.readFileSync(record, 'utf8')
+    .replace('**Track:** `static-html`', '**Track:** `nextjs-component`');
+  fs.writeFileSync(record, text, 'utf8');
+  const result = run(['--root', root, '--record', record, '--track', 'static-html', '--prototype', prototype]);
+  assert.equal(result.status, 1);
+  const problems = JSON.parse(result.stdout).problems.join('\n');
+  assert.match(problems, /prototype-collaboration-template\.md:10/);
+});
+
+test('track gate result and R1 evidence disposition rejections carry exact fix hints', () => {
+  const { root, prototype, record } = setup();
+  const text = fs.readFileSync(record, 'utf8')
+    .replace('**Review scope:** `handoff`', '**Review scope:** `r1-evidence`')
+    .replace('**R1 evidence disposition:** `SATISFIED`', '**R1 evidence disposition:** `BLOCKED`')
+    .replace('**Track gate result:** `PASS`', '**Track gate result:** `FAIL`');
+  fs.writeFileSync(record, text, 'utf8');
+  const result = run(['--root', root, '--record', record, '--track', 'static-html', '--prototype', prototype, '--scope', 'r1-evidence']);
+  assert.equal(result.status, 1);
+  const problems = JSON.parse(result.stdout).problems.join('\n');
+  assert.match(problems, /prototype-collaboration-template\.md:39-41/);
+  assert.match(problems, /prototype-collaboration-template\.md:31/);
+});
+
+test('-h and help exit 0; invalid subcommand exits 2', () => {
+  for (const flag of ['-h', 'help']) {
+    const r = spawnSync(process.execPath, [SCRIPT, flag], { encoding: 'utf8' });
+    assert.equal(r.status, 0, `${flag} should exit 0: ${r.stderr}`);
+    assert.match(r.stdout, /\*\*Prototype SHA-256:\*\*/);
+  }
+  const bad = spawnSync(process.execPath, [SCRIPT, 'bogus'], { encoding: 'utf8' });
+  assert.equal(bad.status, 2);
 });

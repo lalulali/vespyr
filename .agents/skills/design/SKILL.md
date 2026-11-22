@@ -236,6 +236,8 @@ Also written: `requirements.md`, `user-stories.md`, `product-spec.md`, `product-
 
 **Validate mode's verdict lives in `ux-research-report.md`, not a separate file.** That file is required in validate mode — it is the only artifact carrying the gate. It is optional in create mode, where the gate is mechanical (`template_conformance.js`, `anti_generic_check.js`, `prototype_collab_gate.js`) and reports its own pass/fail.
 
+Before handoff, run `node .agents/scripts/gate_preflight.js --root . --track <track> --prototype <file> --json` once. It runs every mechanical gate read-only and reports all failures in one pass, with each gate's fix hint. It is aggregation only: every gate stays authoritative and a failed gate still blocks. Do not fix gates one at a time by re-running — fix the reported lines, then re-run the preflight.
+
 ## Two surfaces — every mode
 
 `/design` has four modes and they all end by telling the owner something. The rule is

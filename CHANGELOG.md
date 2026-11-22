@@ -4,6 +4,14 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ---
 
+## [2.1.0] - 2026-11-22
+
+### Gate preflight, token honesty & 3-tier self-learning fixes
+- **Batch gate preflight (`gate_preflight.js`):** Mechanical design gates (`shadcn_gate`, `prototype_collab_gate`, `anti_generic_check`, `template_conformance`, `spec_parity`) run in a single read-only pass with unified error reporting.
+- **Accurate fix hints in `prototype_collab_gate.js`:** Exact template line numbers and field names for all rejection paths (`prototype-collaboration-template.md`).
+- **Token telemetry honesty in `orchestrator_state.js`:** Unmeasured tokens reported as `null` (`tokens_unknown: true`), separating artifact token estimates into diagnostic fields.
+- **Self-learning pipeline hardening:** 3-tier promotion and auto-load constraints verified under strict 200-token cap.
+
 ## [2.0.13] - 2026-11-11
 
 ### Kiro personas now reach the Kiro agent picker (2026-11-10)

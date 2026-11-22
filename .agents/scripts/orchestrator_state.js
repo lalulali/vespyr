@@ -761,17 +761,17 @@ function printNextDashboard(state, action) {
   }
 }
 
-// Best-effort token estimate from file content via canonical countTokens().
-// Used only when the caller does not supply --tokens.
-// Single canonical estimator. recordSpanForAgent and estimateTokensFromFile
-// must both call countTokens() — no len/4, no floor-8.
+// Artifact-length signal ONLY — never model usage. The result is stored as a
+// diagnostic (`artifact_token_estimate`), never promoted to `tokens`: the word
+// count of an output file is not what an LLM consumed. Missing/unreadable files
+// return null, never 0 — zero used to masquerade as a measured value.
 function estimateTokensFromFile(absPath) {
   try {
-    if (!fs.existsSync(absPath)) return 0;
+    if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) return null;
     const content = fs.readFileSync(absPath, 'utf8');
     return Math.max(1, countTokens(content));
   } catch (e) {
-    return 0;
+    return null;
   }
 }
 
@@ -791,31 +791,48 @@ function recordTelemetry(eventType, fields) {
   }
 }
 
-// 02l Option A: also emit minimal OTel span via direct recordSpan (hybrid exactness).
-// Never throws; cost nullable, estimated flag derived from presence of prompt/completion.
-// Now computes real RQS-D via biomarkers when artifact exists, renders thin scorecard, and checks Tier B guard.
-function recordSpanForAgent(agent, phase, tokens, durationMs, artifact) {
+// 02l Option A: also emit minimal OTel span via direct recordSpan.
+// Never throws; cost nullable. Token provenance (caller-supplied vs unknown vs
+// artifact word count) travels in usage.tokens_source / tokens_unknown — the
+// legacy `estimated` flag alone is not a measurement claim.
+// Computes real RQS-D via biomarkers when artifact exists, renders scorecard, checks Tier B guard.
+function recordSpanForAgent(agent, phase, tokens, durationMs, artifact, meta = {}) {
   try {
     const crypto = require('crypto');
     const traceId = process.env.VESPYR_TRACE_ID || (crypto.randomUUID ? crypto.randomUUID() : 'trace-' + Date.now());
     const spanId = crypto.randomUUID ? crypto.randomUUID() : 'span-' + Date.now() + '-' + Math.random();
-    const hasExact = tokens != null && tokens > 0 && durationMs != null;
-    // Real token fallback: countTokens() on artifact file content when tokens missing (not just name)
+    // A caller-supplied number is a CLAIM, not native harness usage. Never call
+    // it "exact": provenance travels with the span instead (tokens_source).
+    const callerSupplied = tokens != null && tokens > 0;
+    const fullCallerUsage = callerSupplied && durationMs != null;
+    const tokensUnknown = meta.tokensUnknown != null ? Boolean(meta.tokensUnknown) : !callerSupplied;
+    const tokensSource = meta.tokensSource || (callerSupplied ? 'caller-supplied' : 'unavailable');
+    // Artifact word count stays a diagnostic, never a token measurement.
     let estTokens = tokens;
     let artifactText = null;
     if (artifact) {
       try {
-        const p = path.isAbsolute(artifact) ? artifact : path.join(process.cwd(), artifact);
+        let p = path.isAbsolute(artifact) ? artifact : path.join(process.cwd(), artifact);
+        if (!fs.existsSync(p)) p = path.join(OUTPUT_DIR, artifact);
         if (fs.existsSync(p) && fs.statSync(p).isFile()) {
           artifactText = fs.readFileSync(p, 'utf8');
         }
       } catch {}
     }
-    if (!hasExact) {
+    if (!fullCallerUsage) {
       const fallback = artifactText ? countTokens(artifactText) : 0;
-      estTokens = tokens && tokens > 0 ? tokens : Math.max(1, fallback);
+      estTokens = callerSupplied ? tokens : Math.max(1, fallback);
     }
-    const usage = hasExact ? { prompt_tokens: Math.floor(tokens*0.6), completion_tokens: Math.ceil(tokens*0.4), total_tokens: tokens, cost_usd: null, estimated: false } : { prompt_tokens: 0, completion_tokens: 0, total_tokens: estTokens, cost_usd: null, estimated: true };
+    const provenance = {
+      cost_usd: null,
+      tokens_unknown: tokensUnknown,
+      tokens_source: tokensSource,
+      artifact_token_estimate: meta.artifactTokenEstimate != null ? meta.artifactTokenEstimate : null,
+      artifact_missing: meta.artifactMissing === true
+    };
+    const usage = fullCallerUsage
+      ? { prompt_tokens: Math.floor(tokens*0.6), completion_tokens: Math.ceil(tokens*0.4), total_tokens: tokens, estimated: false, ...provenance }
+      : { prompt_tokens: 0, completion_tokens: 0, total_tokens: estTokens, estimated: true, ...provenance };
     // Compute real RQS-D when artifact text available via biomarkers (02l §3.1), else fallback 0.9
     let rqsD = 0.9, biomarkers = { scr: 1, msha: 1, placeholder_density: 0, pci: 0, ac_testability: 1, srsr: null, scope_drift: null }, rating = 'PASS', tier0Checks = [];
     try {
@@ -1286,7 +1303,7 @@ function mainDispatch(args) {
           if (a === '--agent') agent = v;
           else if (a === '--artifact') artifact = v;
           else if (a === '--next') nextStep = v;
-          else if (a === '--tokens') { const n = parseInt(v, 10); tokens = Number.isFinite(n) ? n : null; }
+          else if (a === '--tokens') { const n = parseInt(v, 10); tokens = Number.isFinite(n) && n > 0 ? n : null; }
           else if (a === '--duration-ms') { const n = parseInt(v, 10); durationMs = Number.isFinite(n) ? n : null; }
           continue;
         }
@@ -1304,18 +1321,24 @@ function mainDispatch(args) {
       }
 
       const artifactPath = path.join(OUTPUT_DIR, artifact);
+      const artifactMissing = !fs.existsSync(artifactPath) || !fs.statSync(artifactPath).isFile();
       let version = null;
-      if (fs.existsSync(artifactPath)) {
+      let artifactTokenEstimate = null;
+      if (!artifactMissing) {
         const content = fs.readFileSync(artifactPath, 'utf8');
         const versionMatch = content.match(/\*\*Version:\*\*\s*(\d+)/);
         version = versionMatch ? parseInt(versionMatch[1], 10) : 1;
+        // Diagnostic only — never promoted to `tokens`.
+        artifactTokenEstimate = estimateTokensFromFile(artifactPath);
       }
 
-      // Auto-estimate tokens from artifact size when caller did not supply them.
-      // This guarantees telemetry is never empty during real workflow runs.
-      if (tokens === null) {
-        tokens = estimateTokensFromFile(artifactPath);
-      }
+      // Token provenance. A caller-supplied number is a claim; an artifact word
+      // count is not token usage at all. Unknown stays unknown (null) — it is
+      // never laundered into 0 or into a fabricated "exact" measurement.
+      const tokensUnknown = tokens === null;
+      const tokensSource = tokensUnknown
+        ? (artifactMissing ? 'unavailable:artifact_missing' : 'unavailable:no_native_usage')
+        : 'caller-supplied';
 
       // --dry-run MEANT NO WRITES.
       //
@@ -1338,6 +1361,10 @@ function mainDispatch(args) {
           agent,
           version,
           tokens,
+          tokens_unknown: tokensUnknown,
+          tokens_source: tokensSource,
+          artifact_token_estimate: artifactTokenEstimate,
+          artifact_missing: artifactMissing,
           duration_ms: durationMs,
           note: 'DRY RUN -- nothing was written. Omit --dry-run to apply.',
         }, null, 2));
@@ -1363,6 +1390,10 @@ function mainDispatch(args) {
         artifact,
         version,
         tokens,
+        tokens_unknown: tokensUnknown,
+        tokens_source: tokensSource,
+        artifact_token_estimate: artifactTokenEstimate,
+        artifact_missing: artifactMissing,
         duration_ms: durationMs,
         timestamp: new Date().toISOString()
       });
@@ -1398,16 +1429,42 @@ function mainDispatch(args) {
         }
       }
 
-      // Always record an agent_invoke telemetry event. Use provided duration_ms or 0.
+      // Always record an agent_invoke telemetry event. `tokens` is null when
+      // unknown; provenance fields say why. Never emit a fabricated zero.
       recordTelemetry('agent_invoke', {
         agent,
         phase: resolveCurrentPhase(state),
-        data: { tokens, duration_ms: durationMs, artifact, version }
+        data: {
+          tokens,
+          tokens_unknown: tokensUnknown,
+          tokens_source: tokensSource,
+          artifact_token_estimate: artifactTokenEstimate,
+          artifact_missing: artifactMissing,
+          duration_ms: durationMs,
+          artifact,
+          version
+        }
       });
-      // 02l Option A thin slice: also emit OTel span (hybrid, cost nullable, estimated flag per tokens)
-      recordSpanForAgent(agent, resolveCurrentPhase(state), tokens, durationMs, artifact);
+      // 02l Option A thin slice: also emit OTel span (hybrid, cost nullable).
+      recordSpanForAgent(agent, resolveCurrentPhase(state), tokens, durationMs, artifact, {
+        tokensUnknown,
+        tokensSource,
+        artifactTokenEstimate,
+        artifactMissing
+      });
 
-      console.log(JSON.stringify({ success: true, agent, artifact, version, tokens, duration_ms: durationMs }));
+      console.log(JSON.stringify({
+        success: true,
+        agent,
+        artifact,
+        version,
+        tokens,
+        tokens_unknown: tokensUnknown,
+        tokens_source: tokensSource,
+        artifact_token_estimate: artifactTokenEstimate,
+        artifact_missing: artifactMissing,
+        duration_ms: durationMs
+      }));
     }
 
     if (cmd === 'session-start') {
