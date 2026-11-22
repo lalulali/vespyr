@@ -10,7 +10,6 @@ capabilities:
   - eval-harness-design
   - agentic-orchestration
 origin: core
-model: -
 version: "2.0"
 last_updated: 2026-07-30
 channeled_mentor: Andrej Karpathy + François Chollet + Harrison Chase + Jason Wei

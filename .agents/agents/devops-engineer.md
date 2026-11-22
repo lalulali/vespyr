@@ -8,7 +8,6 @@ capabilities:
   - monitoring
   - finops-cost-management
 origin: core
-model: -
 channeled_mentor: Kelsey Hightower + Charity Majors
 description: Manages CI/CD, infrastructure, environments, deployment, and release processes
 version: "2.0"

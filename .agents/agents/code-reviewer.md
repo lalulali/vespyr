@@ -5,7 +5,6 @@ capabilities:
   - code-review
   - security-triage
 origin: core
-model: -
 channeled_mentor: Dave Cheney + John Regehr
 description: Reviews code for correctness, security, performance, and adherence to team standards
 version: "2.0"

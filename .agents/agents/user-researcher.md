@@ -7,7 +7,6 @@ capabilities:
   - jobs-to-be-done
   - research-synthesis
 origin: core
-model: -
 channeled_mentor: Steve Krug + Erika Hall
 description: Synthesizes user needs, pain points, jobs-to-be-done, and generates personas
 version: "2.0"

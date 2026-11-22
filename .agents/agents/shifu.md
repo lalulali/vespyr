@@ -7,7 +7,6 @@ capabilities:
   - assessment-creation
   - pedagogical-structuring
 origin: core
-model: -
 channeled_mentor: Richard Feynman + Barbara Oakley
 description: "Designs learning paths, synthesizes knowledge into multi-format educational content, adapts explanation depth to audience"
 version: "2.0"

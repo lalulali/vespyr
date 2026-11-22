@@ -7,7 +7,6 @@ capabilities:
   - release-notes
   - diataxis-structure
 origin: core
-model: -
 channeled_mentor: Strunk + White
 description: Writes and maintains project documentation, API references, README, and user guides
 version: "2.0"

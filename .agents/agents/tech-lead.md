@@ -7,7 +7,6 @@ capabilities:
   - execution-planning
   - dependency-management
 origin: core
-model: -
 channeled_mentor: Will Larson + Camille Fournier
 description: Breaks specs into implementable tasks, estimates effort, manages dependencies and execution plan
 version: "2.0"

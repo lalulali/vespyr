@@ -294,6 +294,9 @@ function createFilesystemGuard(f) {
     'const protectedRoots = JSON.parse(process.env.MAINTENANCE_PROTECTED_ROOTS).map((root) => path.resolve(root));',
     'const allowedArtifactRoots = JSON.parse(process.env.MAINTENANCE_ALLOWED_ARTIFACT_ROOTS || "[]").map((root) => path.resolve(root));',
     'const originalRealpathSync = fs.realpathSync.native || fs.realpathSync;',
+    'const originalLstatSync = fs.lstatSync;',
+    'const IS_WINDOWS = process.platform === "win32";',
+    'function normalizeKey(value) { return IS_WINDOWS ? value.toLowerCase() : value; }',
     'const pathArguments = {',
     '  access: [0], accessSync: [0], appendFile: [0], appendFileSync: [0],',
     '  chmod: [0], chmodSync: [0], chown: [0], chownSync: [0],',
@@ -328,12 +331,28 @@ function createFilesystemGuard(f) {
     '    }',
     '  }',
     '}',
-    'function isProtected(candidate) {',
-    '  return protectedRoots.some((root) => {',
+    'function isProtectedWith(candidate, roots, allowed) {',
+    '  return roots.some((root) => {',
     '    if (!isWithin(root, candidate)) return false;',
-    '    const isAllowedDescendant = allowedArtifactRoots.some((allowedRoot) =>',
+    '    const isAllowedDescendant = allowed.some((allowedRoot) =>',
     '      isWithin(allowedRoot, candidate) && isWithin(root, allowedRoot) && !isWithin(allowedRoot, root));',
     '    return !isAllowedDescendant;',
+    '  });',
+    '}',
+    'function canonicalKey(value) { return normalizeKey(resolveCandidate(value)); }',
+    'const protectedRawKeys = protectedRoots.map(normalizeKey);',
+    'const protectedCanonKeys = protectedRoots.map(canonicalKey);',
+    'const allowedRawKeys = allowedArtifactRoots.map(normalizeKey);',
+    'const allowedCanonKeys = allowedArtifactRoots.map(canonicalKey);',
+    'function traversesLink(candidate, allowed) {',
+    '  return allowed.some((allowedRoot) => {',
+    '    let current = candidate;',
+    '    while (current !== allowedRoot && isWithin(allowedRoot, current)) {',
+    '      try { if (originalLstatSync(current).isSymbolicLink()) return true; }',
+    '      catch (error) { if (!error || (error.code !== "ENOENT" && error.code !== "ENOTDIR")) throw error; }',
+    '      current = path.dirname(current);',
+    '    }',
+    '    return false;',
     '  });',
     '}',
     'function block(operation) {',
@@ -349,13 +368,15 @@ function createFilesystemGuard(f) {
     '  else if (value instanceof URL) valuePath = fileURLToPath(value);',
     '  else return;',
     '  const candidate = path.resolve(valuePath);',
-    '  const isAllowedLexically = allowedArtifactRoots.some((root) => isWithin(root, candidate));',
-    '  if (isProtected(candidate)) block(operation);',
-    '  const resolvedCandidate = resolveCandidate(candidate);',
-    '  if (isProtected(resolvedCandidate)) block(operation);',
-    '  const isAllowedCanonically = allowedArtifactRoots.some((root) => isWithin(root, resolvedCandidate));',
-    '  if (isAllowedLexically && isAllowedCanonically && candidate === resolvedCandidate) return;',
-    '  if (isAllowedLexically) block(operation);',
+    '  const lexicalKey = normalizeKey(candidate);',
+    '  const resolvedKey = canonicalKey(candidate);',
+    '  const isAllowedCanonically = allowedCanonKeys.some((root) => isWithin(root, resolvedKey));',
+    '  if (isProtectedWith(lexicalKey, protectedRawKeys, allowedRawKeys)) block(operation);',
+    '  if (isProtectedWith(resolvedKey, protectedCanonKeys, allowedCanonKeys)) block(operation);',
+    '  const isAllowedLexically = allowedRawKeys.some((root) => isWithin(root, lexicalKey));',
+    '  if (isAllowedLexically && traversesLink(lexicalKey, allowedRawKeys)) block(operation);',
+    '  if (isAllowedCanonically && !traversesLink(lexicalKey, allowedRawKeys)) return;',
+    '  if (isAllowedCanonically) block(operation);',
     '}',
     'for (const surface of [fs, fs.promises]) {',
     '  for (const [method, indexes] of Object.entries(pathArguments)) {',
@@ -2226,7 +2247,11 @@ test('reports the platform capability posture in the maintenance run status', ()
     assert.equal(portable.capabilities.ownerOnlyDirectoryEnforcement, false);
     assert.equal(portable.capabilities.ancestorPermissionChecks, false);
     assert.equal(portable.capabilities.posture, 'permissions-not-enforced-platform-limitation');
-    assert.notEqual(portable.capabilities.posture, native.capabilities.posture);
+    if (POSIX_PERMISSION_CHECKS_SUPPORTED) {
+      assert.notEqual(portable.capabilities.posture, native.capabilities.posture);
+    } else {
+      assert.equal(portable.capabilities.posture, native.capabilities.posture);
+    }
 
     // The posture is a protection report, never an approval or gate claim.
     for (const field of ['gateGreen', 'ownerApproved', 'approved', 'authorized', 'authenticated']) {

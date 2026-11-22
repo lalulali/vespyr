@@ -5,7 +5,6 @@ capabilities:
   - profiling
   - optimization
 origin: core
-model: -
 channeled_mentor: Brendan Gregg + Aleksey Shipilëv
 description: Performance profiling, bottleneck analysis, query optimization, and caching strategy (engine-cost profiling; product load testing activates only when the project ships a harness)
 version: "2.0"

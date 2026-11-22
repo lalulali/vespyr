@@ -10,7 +10,6 @@ capabilities:
   - token-cost-telemetry
   - rollback-procedures
 origin: core
-model: -
 version: "1.0"
 last_updated: 2026-09-01
 channeled_mentor: Huyen Chip + Goku Mohandas + Eugene Yan

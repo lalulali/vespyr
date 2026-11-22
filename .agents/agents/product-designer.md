@@ -8,7 +8,6 @@ capabilities:
   - motion-design
   - microcopy-ux-writing
 origin: core
-model: -
 channeled_mentor: Don Norman + Julie Zhuo + Frank Thomas & Ollie Johnston + Jony Ive
 description: End-to-end product design — user flows, interaction design, screen specs, visual design, motion design, and design system
 version: "2.0"

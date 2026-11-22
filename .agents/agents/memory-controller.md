@@ -6,7 +6,6 @@ capabilities:
   - memory-validation
   - history-compaction
 origin: core
-model: -
 channeled_mentor: Mnemosyne (Greek goddess of memory)
 description: Manages shared memory reads and writes — delegates scoring to memory_filter.js, incremental writes, automatic compaction, and session continuity
 version: "4.0"

@@ -12,7 +12,6 @@ capabilities:
   - pm-metric-collaboration
   - synthetic-data
 origin: core
-model: -
 channeled_mentor: Avinash Kaushik + Edward Tufte
 description: General data analysis companion, defines & validates metrics, translates data to visualization & insights, generates synthetic data, collaborates with PM on metric strategy, plans telemetry instrumentation
 version: "2.1"

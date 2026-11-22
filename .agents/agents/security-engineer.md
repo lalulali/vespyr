@@ -8,7 +8,6 @@ capabilities:
   - ai-application-security
   - supply-chain-audit
 origin: core
-model: -
 channeled_mentor: Bruce Schneier + Katie Moussouris
 description: Performs security audits, threat modeling, dependency/supply-chain scanning, AI application security (prompt injection, jailbreak, tool-call exfiltration), and vulnerability assessment
 version: "2.0"

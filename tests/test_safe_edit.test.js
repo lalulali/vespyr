@@ -185,8 +185,11 @@ test('SAFE-13: the vulnerable migration scripts exit non-zero on failure', () =>
   const target = path.join(dir, 'agents', 'architect.md');
   fs.writeFileSync(target, '---\nname: architect\n---\n\n# Architect\n\n## Nothing here\n', 'utf8');
 
+  // Inject a properly escaped JS string literal. On Windows the absolute path
+  // contains backslashes, which a hand-built single-quoted literal treats as
+  // escape sequences and silently resolves to the wrong directory.
   const scriptSrc = fs.readFileSync(path.join(repoScripts, 'add-socratic-stance.js'), 'utf8')
-    .replace("path.resolve(__dirname, '..', 'agents')", `'${path.join(dir, 'agents')}'`);
+    .replace("path.resolve(__dirname, '..', 'agents')", JSON.stringify(path.join(dir, 'agents')));
   const scriptPath = path.join(dir, 'mig.js');
   fs.writeFileSync(scriptPath, scriptSrc, 'utf8');
 
@@ -208,8 +211,10 @@ test('SAFE-14: the same script still migrates a well-formed file and exits 0', (
   const target = path.join(dir, 'agents', 'architect.md');
   fs.writeFileSync(target, '---\nname: architect\n---\n\n# Architect\n\n## Delegation Contract\n\nbody\n', 'utf8');
 
+  // Same escaped-literal injection as SAFE-13 (Windows backslashes must not be
+  // parsed as escape sequences inside the generated script).
   const scriptSrc = fs.readFileSync(path.join(SCRIPTS, 'add-socratic-stance.js'), 'utf8')
-    .replace("path.resolve(__dirname, '..', 'agents')", `'${path.join(dir, 'agents')}'`);
+    .replace("path.resolve(__dirname, '..', 'agents')", JSON.stringify(path.join(dir, 'agents')));
   const scriptPath = path.join(dir, 'mig.js');
   fs.writeFileSync(scriptPath, scriptSrc, 'utf8');
 

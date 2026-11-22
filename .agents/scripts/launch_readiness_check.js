@@ -1055,16 +1055,24 @@ function checkReadiness(text, root) {
   return failures;
 }
 
+// Report paths are a cross-platform contract: the JSON must name the same
+// relative path on every OS. path.relative() emits backslashes on Windows, so
+// normalize report fields to POSIX separators. The scanner is still given the
+// real OS path (see `ap` below) for --allowlist-file.
+function reportRelative(root, abs) {
+  return path.relative(root, abs).split(path.sep).join('/');
+}
+
 function runScan(root, args) {
   const spec = path.resolve(root, args.spec || DEFAULTS.scan);
-  const info = { ran: false, code: null, findings: 0, specPath: path.relative(root, spec), reason: null };
+  const info = { ran: false, code: null, findings: 0, specPath: reportRelative(root, spec), reason: null };
 
   if (!fs.existsSync(spec)) {
     info.reason = `no rule table at ${info.specPath}`;
     return info;
   }
   if (!fs.existsSync(SCAN)) {
-    info.reason = `scanner missing at ${path.relative(root, SCAN)}`;
+    info.reason = `scanner missing at ${reportRelative(root, SCAN)}`;
     return info;
   }
   // A named allowlist that cannot be read is fail-closed, never silently skipped. The scanner
@@ -1072,7 +1080,7 @@ function runScan(root, args) {
   const scanArgs = [SCAN, '--dir', root, '--spec', spec, '--json'];
   if (args.scanAllowlist) {
     const ap = path.resolve(root, args.scanAllowlist);
-    info.allowlist = path.relative(root, ap);
+    info.allowlist = reportRelative(root, ap);
     if (!fs.existsSync(ap)) {
       info.reason = `scan allowlist named but missing at ${info.allowlist}`;
       return info;

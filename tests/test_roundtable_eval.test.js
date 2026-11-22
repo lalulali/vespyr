@@ -831,8 +831,12 @@ test("Victor gaps: note/synthesis caps truncate+warn, gross excess exits 2, run_
   let res = runCliCwd(dir, "log", "--mode", "native", "--topic", "t", "--agents", "@a", "--note", big);
   assert.strictEqual(res.status, 0, `stderr: ${res.stderr}`);
   assert.match(res.stderr, /truncated to 4096/);
+  // 70000 chars exceeds Windows' ~32767-char CreateProcess limit, so pass it
+  // via a file — the cap contract is unchanged, only the transport differs.
   const huge = "n".repeat(70000);
-  res = runCliCwd(dir, "log", "--mode", "native", "--topic", "t", "--agents", "@a", "--note", huge);
+  const hugeFile = path.join(dir, "huge-note.txt");
+  fs.writeFileSync(hugeFile, huge);
+  res = runCliCwd(dir, "log", "--mode", "native", "--topic", "t", "--agents", "@a", "--note-file", hugeFile);
   assert.strictEqual(res.status, 2);
   assert.match(res.stderr, /exceeds 65536/);
   const runFile = path.join(dir, "t_native_1.md");

@@ -220,7 +220,14 @@ function validateNext(root, prototypeArg) {
     );
     const shadcnLintConfigured = hasShadcnLintDep || hasShadcnLintConfig;
 
-    const run = spawnSync('npm', ['run', 'lint', '--silent'], { cwd: root, encoding: 'utf8', timeout: 120000 });
+    const run = spawnSync('npm', ['run', 'lint', '--silent'], {
+      cwd: root,
+      encoding: 'utf8',
+      timeout: 120000,
+      // Windows resolves `npm` to npm.cmd (a batch file), which Node cannot
+      // spawn directly without a shell. POSIX stays direct and unchanged.
+      shell: process.platform === 'win32',
+    });
     const output = `${run.stdout || ''}${run.stderr || ''}`.trim();
     evidence.lint = {
       command: 'npm run lint --silent',

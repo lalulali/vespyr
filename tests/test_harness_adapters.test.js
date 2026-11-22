@@ -203,6 +203,67 @@ describe('Registry hygiene', () => {
   });
 });
 
+describe('OpenCode skill slash commands', () => {
+  let tmpDir;
+  let ctx;
+
+  beforeEach(() => {
+    tmpDir = makeTempDir();
+    fs.mkdirSync(path.join(tmpDir, '.agents', 'skills', 'develop'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, '.agents', 'skills', 'review'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, '.agents', 'skills', 'develop', 'SKILL.md'),
+      '---\nname: Develop\ndescription: Build a feature end to end\n---\n\n# Develop\n'
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, '.agents', 'skills', 'review', 'SKILL.md'),
+      '---\ndescription: "Review code with a fixed quote: yes"\n---\n\n# Review\n'
+    );
+    ctx = silentCtx(tmpDir);
+  });
+
+  afterEach(() => cleanTempDir(tmpDir));
+
+  it('generates one slash command per installed skill, with its description', () => {
+    getAdapter('opencode').postInstall(['opencode'], ctx);
+    const develop = fs.readFileSync(path.join(tmpDir, '.agents', 'commands', 'develop.md'), 'utf8');
+    assert.match(develop, /^---\n/);
+    assert.match(develop, /description: "Build a feature end to end"/);
+    assert.match(develop, /# vespyr-generated OpenCode skill command/);
+    assert.match(develop, /Load the `develop` skill using the skill tool/);
+    assert.match(develop, /\$ARGUMENTS/);
+    const review = fs.readFileSync(path.join(tmpDir, '.agents', 'commands', 'review.md'), 'utf8');
+    assert.match(review, /description: "Review code with a fixed quote: yes"/);
+  });
+
+  it('never overwrites an owner-authored command with the same name', () => {
+    fs.mkdirSync(path.join(tmpDir, '.agents', 'commands'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, '.agents', 'commands', 'develop.md'), 'My own command\n');
+    const result = getAdapter('opencode').generateSkillCommands(path.join(tmpDir, '.agents'));
+    assert.deepStrictEqual(result.skipped, ['develop']);
+    assert.deepStrictEqual(result.created, ['review']);
+    assert.strictEqual(fs.readFileSync(path.join(tmpDir, '.agents', 'commands', 'develop.md'), 'utf8'), 'My own command\n');
+  });
+
+  it('drops the V2-invalid `model: -` placeholder from installed agents', () => {
+    fs.mkdirSync(path.join(tmpDir, '.agents', 'agents'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, '.agents', 'agents', 'developer.md'),
+      '---\nmodel: -\ndescription: Dev\nmode: subagent\n---\n\nbody\n'
+    );
+    getAdapter('opencode').postInstall(['opencode'], ctx);
+    const out = fs.readFileSync(path.join(tmpDir, '.agents', 'agents', 'developer.md'), 'utf8');
+    assert.doesNotMatch(out, /^model: -/m);
+    assert.match(out, /description: Dev/);
+    assert.match(out, /^body$/m);
+  });
+
+  it('dry run generates nothing', () => {
+    getAdapter('opencode').postInstall(['opencode'], { ...ctx, dryRun: true });
+    assert.strictEqual(fs.existsSync(path.join(tmpDir, '.agents', 'commands')), false);
+  });
+});
+
 describe('Dangling symlink removal on uninstall across harnesses', () => {
   let tmpDir;
 

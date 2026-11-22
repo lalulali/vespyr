@@ -11,7 +11,6 @@ capabilities:
   - ai-security-boundary
   - ai-cost-scaling
 origin: core
-model: -
 channeled_mentor: Rich Hickey + John Carmack + Chip Huyen + Martin Kleppmann
 description: Designs system architecture, tech stack, data models, API contracts, and produces ADRs
 version: "2.0"

@@ -107,7 +107,10 @@ test("Review04 - sandbox env excludes secrets; workspace keys win", async () => 
   const sandbox = createSandbox({ prefix: "test-review04-env-" });
   try {
     assert.strictEqual(sandbox.env.VESPYR_TEST_SECRET_PROBE, undefined, "secrets must not enter the sandbox");
-    assert.ok(sandbox.env.PATH, "PATH must pass through");
+    // Windows names the variable `Path`; compare case-insensitively so the
+    // assertion tests that PATH passes through, not its host-specific casing.
+    const pathKey = Object.keys(sandbox.env).find((k) => k.toUpperCase() === "PATH");
+    assert.ok(pathKey && sandbox.env[pathKey], "PATH must pass through");
     assert.strictEqual(sandbox.env.VESPYR_EVAL_SANDBOX, "1");
     const res = await sandbox.runCommand("node", ["-e", "console.log(process.env.VESPYR_WORKSPACE)"], {
       env: { VESPYR_WORKSPACE: "/evil", VESPYR_TEST_SECRET_PROBE: "s3cr3t", PATH: process.env.PATH }

@@ -6,7 +6,6 @@ capabilities:
   - competitor-research
   - motion-market-research
 origin: core
-model: -
 channeled_mentor: Clayton Christensen + Cindy Alvarez
 description: Researches market trends, TAM/SAM/SOM, competitive landscape, pricing, and strategic gaps
 version: "1.0"

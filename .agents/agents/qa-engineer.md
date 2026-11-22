@@ -13,7 +13,6 @@ capabilities:
   - ai-release-certification
   - adversarial-testing
 origin: core
-model: -
 channeled_mentor: James Bach + Michael Bolton + Shreya Shankar + Eugene Yan
 description: Writes and runs tests, ensures quality coverage, validates behavior against specs, manages AI evals and datasets
 version: "2.0"

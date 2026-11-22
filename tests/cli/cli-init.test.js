@@ -77,10 +77,11 @@ describe("Tier 0 Deterministic Init Test Suite (TL-INIT-04 / T0-INIT-01..04)", (
       "Kiro custom agents must be transpiled from .agents/agents as .json"
     );
 
-    assert.strictEqual(
+    // OpenCode is selected: its per-skill slash commands are generated at
+    // install time into .agents/commands/ (visible through .opencode -> .agents).
+    assert.ok(
       fs.existsSync(path.join(tmpDir, ".agents", "commands")),
-      false,
-      ".agents/commands/ directory must not exist in scaffolding"
+      "OpenCode skill slash commands must be generated in scaffolding"
     );
   });
 

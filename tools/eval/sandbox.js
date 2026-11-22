@@ -115,10 +115,21 @@ const ALLOWED_ENV_KEYS = new Set([
 // overridable by per-run env.
 const PROTECTED_ENV_KEYS = new Set(["VESPYR_WORKSPACE", "VESPYR_EVAL_SANDBOX"]);
 
+// Windows reports environment keys with its own casing (typically `Path`, not
+// `PATH`). Compare case-insensitively or the allowlist silently drops PATH and
+// every child command loses its executable search path. The original key casing
+// is preserved so the host still sees the variable it expects.
+function isAllowedEnvKey(k) {
+  return ALLOWED_ENV_KEYS.has(String(k).toUpperCase());
+}
+function isProtectedEnvKey(k) {
+  return PROTECTED_ENV_KEYS.has(String(k).toUpperCase());
+}
+
 function buildSandboxEnv() {
   const env = {};
   for (const [k, v] of Object.entries(process.env)) {
-    if (ALLOWED_ENV_KEYS.has(k)) env[k] = v;
+    if (isAllowedEnvKey(k)) env[k] = v;
   }
   return env;
 }
@@ -174,8 +185,9 @@ Sandbox environment active.
     // authoritative and cannot be overridden back out of the sandbox.
     const extra = {};
     for (const [k, v] of Object.entries(runOpts.env || {})) {
-      if (PROTECTED_ENV_KEYS.has(k)) continue;
-      if (ALLOWED_ENV_KEYS.has(k) || k.startsWith("VESPYR_")) extra[k] = v;
+      const upper = String(k).toUpperCase();
+      if (isProtectedEnvKey(k)) continue;
+      if (isAllowedEnvKey(k) || upper.startsWith("VESPYR_")) extra[k] = v;
     }
     return await runCommandWithTimeout(command, args, {
       cwd: tempDir,

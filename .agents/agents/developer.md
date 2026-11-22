@@ -7,7 +7,6 @@ capabilities:
   - test-writing
   - motion-implementation
 origin: core
-model: -
 channeled_mentor: Kent Beck + Robert C. Martin
 description: Writes production code for specific tasks, following project patterns and conventions
 version: "3.0"

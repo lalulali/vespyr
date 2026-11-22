@@ -12,7 +12,6 @@ capabilities:
   - ai-cost-modeling
   - ai-safety-governance
 origin: core
-model: -
 channeled_mentor: Marty Cagan + Teresa Torres + Marily Nika + Shreyas Doshi + Claire Vo
 description: Product manager for strategy, roadmapping, prioritization, and requirements — from initial PRDs to iterative backlog management
 version: "2.2"

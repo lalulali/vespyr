@@ -7,7 +7,8 @@
  *   node roundtable_eval.js points   --file <transcript.md>   (or pipe the block on stdin; Point Coverage Ledger gate)
  *   node roundtable_eval.js score   --dir <transcripts-dir> [--topics <topics.json>] [--json]
  *   node roundtable_eval.js log     --mode <native|solo|refused> [--tool <name>] [--topic "..."] [--agents "@a,@b"] [--note "..."]
- *       [--topic-id <rt-NNN>] [--synthesis <verdict>] [--coverage-exit <0|1|2>] [--model <name>] [--run-file <path>] [--duration-s <n>]
+ *       [--note-file <path>] [--topic-id <rt-NNN>] [--synthesis <verdict>] [--coverage-exit <0|1|2>] [--model <name>] [--run-file <path>] [--duration-s <n>]
+ *       (--note-file reads the note from disk; same caps as --note, for payloads too large for the OS command line)
  *   (log v2: --topic-id must join topics.json; native/solo require non-empty --agents; --run-file warns when absent)
  *   node roundtable_eval.js session begin --topic "..." --agents "@a,@b"  (open panel state)
  *   node roundtable_eval.js session update --turn <n> [--phase <name>]     (advance turn/phase)
@@ -1202,7 +1203,18 @@ function cmdLog(flags) {
     if (s.length > cap) console.warn(`[roundtable-eval] warn: --${name} truncated to ${cap} chars`);
     return s.slice(0, cap);
   };
-  const note = capField('note', flags.note ?? null, NOTE_CAP, NOTE_HARD);
+  // --note-file lets callers pass a note larger than the OS command-line limit
+  // (notably Windows' ~32767 chars). It is fed through the exact same cap logic.
+  let noteValue = flags.note ?? null;
+  if (flags['note-file'] !== undefined) {
+    try {
+      noteValue = fs.readFileSync(flags['note-file'], 'utf8');
+    } catch (err) {
+      console.error(`[roundtable-eval] cannot read --note-file: ${err.message}`);
+      process.exit(2);
+    }
+  }
+  const note = capField('note', noteValue, NOTE_CAP, NOTE_HARD);
   const synthesisFlag = capField('synthesis', flags.synthesis ?? null, SYNTHESIS_CAP, SYNTHESIS_HARD);
   const agents = flags.agents ? flags.agents.split(',').map((s) => s.trim()).filter(Boolean) : [];
   if ((flags.mode === 'native' || flags.mode === 'solo') && agents.length === 0) {

@@ -6,7 +6,6 @@ capabilities:
   - usability-test-preparation
   - motion-usability-research
 origin: core
-model: -
 channeled_mentor: Don Norman + Jakob Nielsen
 description: Evaluates usability, interaction patterns, information architecture, and accessibility through structured research methods
 version: "1.0"

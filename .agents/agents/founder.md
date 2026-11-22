@@ -6,7 +6,6 @@ capabilities:
   - decision-making
   - opportunity-assessment
 origin: core
-model: -
 channeled_mentor: Paul Graham + Ben Horowitz + Elon Musk + Steve Jobs
 description: Acts as a strategic founder — takes rough ideas, makes hard decisions, and produces a single validated concept before spending research cycles
 version: "2.1"
