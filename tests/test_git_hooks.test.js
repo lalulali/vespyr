@@ -36,6 +36,7 @@ test('setup_git_hooks: installs executable pre-commit hook in the TARGET repo', 
     const content = fs.readFileSync(hookPath, 'utf8');
     assert.match(content, /vespyr-managed pre-commit hook/, 'hook must carry the vespyr marker');
     assert.match(content, /npm test/, 'pre-commit hook must execute npm test');
+    assert.match(content, /npm run manifest:sync/, 'hook must point at the one-command manifest fix');
     assert.match(content, /exit \$RESULT/, 'pre-commit hook must propagate exit status');
     assert.match(content, /--no-verify/, 'hook must document the emergency bypass, not force it');
 
@@ -45,6 +46,15 @@ test('setup_git_hooks: installs executable pre-commit hook in the TARGET repo', 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('manifest automation: pretest detects drift, manifest:sync regenerates + stages', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.match(pkg.scripts.pretest, /verify/, 'every npm test must fail closed on a stale manifest');
+  assert.match(pkg.scripts['manifest:sync'], /bin\/cli\.js manifest/, 'sync must regenerate the manifest');
+  assert.match(pkg.scripts['manifest:sync'], /bin\/cli\.js verify/, 'sync must verify what it generated');
+  assert.match(pkg.scripts['manifest:sync'], /git add \.agents\/manifest\.json \.agents\/\.vespyr-manifest\.json/,
+    'sync must stage both manifest files so they land in the same commit');
 });
 
 test('setup_git_hooks: backs up a foreign pre-existing hook (never silently clobbers)', () => {

@@ -14,6 +14,7 @@
     "security/"
   ],
   "scripts": {
+    "pretest": "node bin/cli.js verify",
     "test": "node tests/run-all.js",
     "eval": "node bin/vespyr-eval.js run --mock",
     "eval:agents": "node bin/vespyr-eval.js run --suite agents/core-swarm --mock",
@@ -29,7 +30,8 @@
     "validate:frontmatter": "node .agents/scripts/validate_frontmatter.js",
     "worktree:create": "node .agents/scripts/worktree.js create",
     "worktree:clean": "node .agents/scripts/worktree.js clean",
-    "setup:hooks": "node .agents/scripts/setup_git_hooks.js"
+    "setup:hooks": "node .agents/scripts/setup_git_hooks.js",
+    "manifest:sync": "node bin/cli.js manifest && node bin/cli.js verify && git add .agents/manifest.json .agents/.vespyr-manifest.json"
   },
   "keywords": [
     "ai",

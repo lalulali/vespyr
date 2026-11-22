@@ -93,6 +93,18 @@ fi
 # (e.g. scratch repo initializations) do not inherit parent GIT_DIR/GIT_INDEX_FILE.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
+echo "Running pre-commit check: install manifest..."
+node bin/cli.js verify
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+  echo ""
+  echo "❌ Commit blocked: install manifest is stale (verify failed)."
+  echo "Fix it with: npm run manifest:sync — then include .agents/manifest.json in the SAME commit as the source change."
+  echo "Use 'git commit --no-verify' only in an emergency."
+  exit $RESULT
+fi
+
 echo "Running pre-commit check: npm test..."
 npm test
 RESULT=$?
@@ -104,7 +116,7 @@ if [ $RESULT -ne 0 ]; then
   exit $RESULT
 fi
 
-echo "✅ Pre-commit check passed: all tests green."
+echo "✅ Pre-commit check passed: all tests green, manifest current."
 exit 0
 `;
 

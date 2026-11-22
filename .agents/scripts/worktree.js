@@ -145,21 +145,43 @@ function list() {
 function remove(name, opts = {}) {
   const n = sanitizeName(name);
   const root = mainRoot();
+  const branch = `wt/${n}`;
   const wtPath = defaultPath(n);
-  const args = ['worktree', 'remove', wtPath];
-  if (opts.force) args.push('--force');
-  if (!gitOk(args, root)) {
-    // fall back: maybe created under a custom --path
-    const customPath = path.resolve(opts.path || `./${n}`);
-    git(['worktree', 'remove', customPath], root);
-    if (fs.existsSync(customPath)) fs.rmSync(customPath, { recursive: true, force: true });
-  } else if (fs.existsSync(wtPath)) {
+  const customPath = opts.path ? path.resolve(opts.path) : null;
+
+  // Resolve the registered path from git itself. Probing the guessed default
+  // path first made git print "fatal: ... is not a working tree" on every
+  // custom-path removal; guessing also dropped --force on the fallback branch,
+  // so a worktree with shared-state symlinks could not be removed at all.
+  let registered = null;
+  try {
+    const out = git(['worktree', 'list', '--porcelain'], root);
+    for (const block of out.split('\n\n')) {
+      const lines = block.trim().split('\n');
+      const branchLine = lines.find(l => l.startsWith('branch '));
+      if (branchLine && branchLine.slice('branch '.length).trim() === `refs/heads/${branch}`) {
+        const pathLine = lines.find(l => l.startsWith('worktree '));
+        if (pathLine) registered = pathLine.slice('worktree '.length).trim();
+        break;
+      }
+    }
+  } catch { /* fall back to the known paths */ }
+
+  const candidates = [...new Set([registered, wtPath, customPath].filter(Boolean))]
+    .filter(p => p === registered || fs.existsSync(p));
+  let removed = false;
+  for (const p of candidates) {
+    const args = ['worktree', 'remove', p];
+    if (opts.force) args.push('--force');
+    if (!gitOk(args, root)) continue;
+    removed = true;
     // Windows can leave the directory behind after git unregisters it when the
-    // shared-state symlinks are inside. git has already removed the worktree,
-    // so only the empty leftover directory is being cleaned here.
-    fs.rmSync(wtPath, { recursive: true, force: true });
+    // shared-state symlinks are inside.
+    if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
+    break;
   }
-  try { git(['branch', '-D', `wt/${n}`], root); } catch { /* branch may be merged or absent */ }
+  if (!removed) throw new Error(`could not remove worktree for ${branch}`);
+  try { git(['branch', '-D', branch], root); } catch { /* branch may be merged or absent */ }
   return true;
 }
 
