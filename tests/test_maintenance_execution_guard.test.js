@@ -541,20 +541,24 @@ test('the whole maintenance path runs guarded without touching product state', (
 
     // The only new mirror files are inside the run's maintenance artifact subtree.
     const mirrorDiff = treeDiff(mirrorBefore, snapshotTree(f.repoRoot));
+    // Windows yields backslash-separated relative paths; compare on `/` so the
+    // contract (files only under the exact run subtree) is OS-independent.
+    const toPosix = (p) => p.split(path.sep).join('/');
     const allowedPrefix = `artifacts/output/maintenance/${RUN_ID}/`;
     for (const relative of mirrorDiff.added) {
-      assert.ok(relative.startsWith(allowedPrefix), `unexpected new mirror file: ${relative}`);
+      assert.ok(toPosix(relative).startsWith(allowedPrefix), `unexpected new mirror file: ${relative}`);
     }
     assert.deepEqual(mirrorDiff.changed, [], 'no existing mirror file may change');
     assert.deepEqual(mirrorDiff.removed, [], 'no existing mirror file may be removed');
-    assert.deepEqual(mirrorDiff.added, [`${allowedPrefix}maintenance-plan-${PLAN_ID}-r1.md`]);
+    assert.deepEqual(mirrorDiff.added.map(toPosix), [`${allowedPrefix}maintenance-plan-${PLAN_ID}-r1.md`]);
 
     // The only new external-state files are the session record and the run event.
     const stateDiff = treeDiff(stateBefore, snapshotTree(f.stateRoot));
     for (const relative of stateDiff.added) {
+      const posix = toPosix(relative);
       assert.ok(
-        relative === 'sessions' || relative.startsWith('sessions/') ||
-        relative === 'runs' || relative.startsWith('runs/'),
+        posix === 'sessions' || posix.startsWith('sessions/') ||
+        posix === 'runs' || posix.startsWith('runs/'),
         `unexpected new external-state entry: ${relative}`,
       );
     }
@@ -563,7 +567,7 @@ test('the whole maintenance path runs guarded without touching product state', (
     const stateAfter = snapshotTree(f.stateRoot);
     const addedFiles = stateAfter
       .filter((entry) => entry.type === 'file' && stateDiff.added.includes(entry.relative))
-      .map((entry) => entry.relative)
+      .map((entry) => toPosix(entry.relative))
       .sort();
     assert.deepEqual(addedFiles, [
       `runs/${RUN_ID}/events/${eventOutput.eventId}.json`,
