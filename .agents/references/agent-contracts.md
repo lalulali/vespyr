@@ -155,3 +155,7 @@ Every frontmatter capability has exactly one row below with its own wiring. `tes
 2. **The "owns" column is non-negotiable.** An agent that tries to do work outside their column is overstepping. File a CR or escalate to `@founder`.
 
 3. **The "does NOT own" column lists who to delegate TO.** Use the table to find the right agent, not to find reasons to refuse work.
+
+## Community skills
+
+Optional skills fetched from other repositories at `init` or `update` (see `vespyr skill list`) each name one steward in `.agents/registry/external-skills.json`. The steward is the persona that reaches for the skill when a task falls in its domain. Where no persona owns the domain, the steward is `@founder`. A skill never overrides Core DNA or `GUARDRAILS.md`.

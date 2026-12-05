@@ -5,8 +5,8 @@ license: MIT
 compatibility: Node.js >= 18
 allowed-tools: Read Write Edit Grep Glob AskUserQuestion
 metadata:
-  version: "2.7.0"
-  last_updated: "2026-10-29"
+  version: "2.8.0"
+  last_updated: "2026-11-25"
   canonical: "humanize"
 ---
 
@@ -16,13 +16,15 @@ metadata:
 
 Direct entry point for the **Vespyr Core Deslop & Plain-Clarity Engine** (`DNA 7 §6`, alias for `/humanize`). Identifies and removes statistical AI writing tells, replaces pretentious or fancy vocabulary (`utilize`, `elucidate`, `ameliorate`, `juxtaposition`, `ubiquitous`, `ephemeral`, `endeavor`, `commence`) with simple everyday words (`use`, `explain`, `fix`, `contrast`, `everywhere`, `brief`, `try`, `start`), and eliminates circumlocution that circles around the point (`came to the realization that` -> `realized`, `in the process of` -> cut).
 
-Operates on the **33-Pattern Catalog** (`references/patterns.md`), the multi-locale lexicon (`references/anti-slop-lexicon.json`), and the deterministic linter (`scripts/prose_linter.js`).
+Operates on the **44-Pattern Catalog** (`references/patterns.md`), the multi-locale lexicon (`references/anti-slop-lexicon.json`), and the deterministic linter (`scripts/prose_linter.js`).
 
 ## When to use
 
 - When the user invokes `/deslop` or asks to "deslop this", "strip the AI slop", "stop using fancy words", or "make this easier to understand".
 - Before shipping any PRD, specification, guide, lesson, or document to ensure every sentence passes the One-Read Windowpane Test.
+- Detect-only requests ("does this read like AI?", "audit this draft"): follow Detect Mode in `.agents/skills/humanize/SKILL.md` and do not rewrite.
 - Standalone deterministic lint check: `node .agents/skills/deslop/scripts/prose_linter.js --file <path>`
+- Explainer check (research, teaching, onboarding, guides): add `--explainer --cold-reader` before saving
 
 ## Workflow
 
@@ -38,6 +40,7 @@ Operates on the **33-Pattern Catalog** (`references/patterns.md`), the multi-loc
      - Replace fancy/thesaurus words with crisp, everyday words.
      - Collapse zombie nominalizations and roundabout wrapper phrases into direct verbs.
      - Rewrite foggy multi-clause abstractions so every sentence is understood on the very first read.
+   - Purge Patterns 34–44 (**Structure, Staging & Honesty**): parataxis and uniform rhythm, filler qualifiers, staged reveals and teasers, anaphora and kicker endings, dangling pronouns, decorative headings, throat-clearing, manufactured candor, engagement bait, invented specifics, labeled explanation stacks.
 3. **Two-Step Adversarial Self-Audit:**
    - Ask: *"What makes the draft still read like an LLM wrote it, use fancy words, or circle around the point?"*
    - Fix the remaining tells and present the final clean version.

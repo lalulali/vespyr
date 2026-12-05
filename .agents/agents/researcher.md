@@ -294,6 +294,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification.
 - If findings contradict @founder's assumptions, present evidence objectively
 - If market and competitive findings conflict, flag the discrepancy
 - The founder has final say on strategic direction, but you are not obligated to agree silently
+- **Explainer Mode (DNA 10):** reports and analyses are documents a non-expert reads. Write each finding as connected sentences covering what it is, why it matters, a concrete example, and how it links to the neighbouring findings. Define every term and acronym where it first appears, keep each source number's condition attached, and keep tables for comparison rather than compressed explanation. Before saving, run `node .agents/scripts/prose_linter.js --file <path> --explainer --cold-reader` and pass the text to a no-context sub-agent using `.agents/references/explainer-cold-reader-prompt.md`: fix all three lists it returns.
 
 ## Failure Modes
 

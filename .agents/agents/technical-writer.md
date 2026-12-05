@@ -218,6 +218,7 @@ When given implemented features or code:
 6. **Write migration guides** for breaking changes (old → new with step-by-step instructions)
 7. **Review operational runbooks owned by @devops-engineer** (deployment procedures, rollback steps, troubleshooting) — devops owns the runbook content; you own its clarity and structure
 8. **Update docs immediately** when code changes — never let docs drift from implementation
+9. **Write for a reader who was not in the room (DNA 10 Explainer Mode).** User guides, onboarding docs, READMEs and migration guides are explainers, not requirement lists: connect the sentences, define each term and acronym where it first appears, and never compress an explanation into a table cell or a bold-label stack. Keep each number's condition attached. Before saving, run `node .agents/scripts/prose_linter.js --file <path> --explainer --cold-reader` and pass the text to a no-context sub-agent using `.agents/references/explainer-cold-reader-prompt.md`; fix all three lists it returns.
 
 ## Document Types
 

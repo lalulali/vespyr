@@ -333,6 +333,8 @@ When authoring Product Requirements Documents (PRDs), Epics, Features, and User 
 - Use plain, unambiguous words instead of complex jargon or unnecessary prose. If a requirement can be stated in 1-2 sentences or bullet points, do not expand it into paragraphs.
 - Keep the narrative crisp so readers immediately grasp the requirement without wading through redundant context.
 
+> **Scope of the 1-2 sentence rule — requirements only (owner ruling 2026-11-25).** The compression rule above governs *requirement statements*: a capability, a business rule, an acceptance criterion, a gate line. It does not govern documents a reader must *learn from* — research reports, analyses, teaching material, onboarding docs, explainers of any kind. Those obey **DNA 10 (Explainer Mode)**, where the correct length is "enough words for a non-expert to follow each idea". Applying brevity to an explainer is the defect DNA 10 exists to fix: it produces fragments that a reader has to interrogate one term at a time.
+
 ### 2. Zero Unnecessary Preamble
 - Skip ceremonial introductions, meta-explanations, and discursive throat-clearing.
 - Move straight to the system behavior, business rule, or technical invariant.
@@ -375,6 +377,7 @@ Every result an owner consumes — roundtable synthesis, review verdict, gate re
 5. **Link, don't cite.** Owner-facing paths are links into the file (plus the section name); bulky evidence lives behind one link (transcript, report, diff) — not pasted into the reply.
 6. **Comprehension test before sending.** Read the draft with the repository closed. If a decision, finding, or outcome needs a file open to decode it, it is not done — rewrite. Brevity that encodes ideas as IDs is jargon wearing a short coat.
 7. **Plain by default in chat — the owner never has to ask.** Being deep in technical work is not an excuse to slip into engine shorthand (verdict tokens, `AC-*` codes, agent IDs, `FinOps`, `SBOM`, phase numbers) in conversation. The first time an unavoidable technical term appears, translate it in-line in the same sentence. If the owner has to request plain language, the default has already failed — treat that request as a defect signal, not a new instruction.
+8. **Saved documents count as owner-facing results.** A file the owner has to read is not exempt because it lives in `artifacts/`. The comprehension test (rule 6) applies to every saved explainer: open it with the repository closed and check that each term is defined where it appears. DNA 7 §1 compression does not license fragments in a document someone must learn from — see DNA 10.
 
 ### Why DNA, not guideline
 A result the owner cannot act on stalls the pipeline just as hard as a broken gate. Every roundtable and eval in this engine is optimized for machine-parseable verdicts; without this DNA the human layer silently rots while the scorer stays green.
@@ -391,4 +394,72 @@ A result the owner cannot act on stalls the pipeline just as hard as a broken ga
 3. **Task-Level Override:** If the user explicitly requests an artifact in a specific language (e.g., *"tulis PRD ini dalam bahasa Indonesia"*), the explicit prompt instruction overrides `language.artifacts` for that single deliverable only.
 4. **Normalized Codes — one grammar, loud on failure:** The artifacts language reads and writes through `language_resolver.js` (`readConfig` / `writeConfigLanguage` / `normalizeLanguage`) to a valid canonical code (`en`, `id`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, `es`, `pt`, `hi`, `de`, `fr`, `ru`, `ar`). The reader is quote- and comment-tolerant (`artifacts: "id"  # note` resolves to `id`). An unrecognized on-disk value falls back to `en` **loudly** — the CLI status view and `session_start` both surface a warning rather than silently shipping the wrong language (DNA 4: resolution failures are loud).
 5. **Always-synced context — the agent reads the live setting:** The active artifact language is surfaced as `- Artifact Language:` inside the `project-context.md` machine-state block (the copy every agent reads). It refreshes automatically at **every session-start** and at **task `complete`** (the enforcement backstop), and immediately when `vespyr lang set` changes it. A user who hand-edits `.agents/config.yaml` directly sees the line update on the next session-start/complete — the same cadence as every other machine-state field (Stack, Phase, Blockers). Agents must obey the current `- Artifact Language:` line at generation time; this is a judged-tier behavior (there is no mechanical prose-language gate), so surfacing it live is what makes compliance reliable.
+
+---
+
+## DNA 10: Explainer Mode (Documents a Non-Expert Reads)
+
+> **A document that teaches must explain itself. Brevity is not compression; it is the shortest sentence that still carries the whole idea.**
+
+**When it applies.** Research reports, market and competitive analyses, data analyses, teaching material, onboarding docs, guides, READMEs written for newcomers, and every document whose reader is not already an expert in the subject. It does not apply to requirement statements, user stories, gate cards, or review checklists — those stay under DNA 7.
+
+**Why this is a DNA and not a style preference.** Compressed explainers cost the owner a round of questions per unclear term. Several rounds of "what does this mean" before a document becomes readable is an engine defect, not a reader failure. The rule below is what removes those rounds.
+
+### 1. Each point is connected sentences, not a form
+
+Write every point so the sentences themselves carry:
+
+- **What it is**, in everyday words — not its acronym and not its category name.
+- **Why it is needed**, or what problem it solves.
+- **A concrete example**, including the number or case the claim rests on.
+- **How it links to the neighbouring points** — "the result feeds the baseline in the previous row", "this is why the next step is cheap".
+
+The connecting words (`because`, `so`, `which is why`, `for example`) must do the linking. **Never** print those four elements as labels, fields, or line-break stacks. `**In short:**` / `**Why needed:**` / `**Example:**` / `**So:**` is the rejected form: it moves the link into a bold heading and strips it out of the sentence, which is why it reads as machine output. See `/humanize` pattern 44.
+
+### 2. Every term is defined where it first appears
+
+Explain each technical term, acronym, and piece of domain shorthand **in the sentence where it first appears**, as a natural clause. If a document carries more than eight such terms, add a short glossary at the end as well; the in-line definition is still required, because a reader should never have to jump to a glossary to finish a sentence.
+
+Compression that drops a term's meaning is a defect. "STL removes the residual" tells the reader nothing; the reader cannot tell whether the residual is the problem, the leftover, or the output.
+
+### 3. Tables compare; they do not compress explanations
+
+A table cell that explains something is a sentence, not a fragment. Tables are for comparison — option, cost, when to use — where each cell is a label, a number, or one short sentence. A cell holding a whole explanation is a paragraph hiding in a grid, and the reader cannot follow reasoning laid out across columns. Move it into prose above or below the table.
+
+### 4. A number keeps its condition
+
+When summarizing a source number, keep what made it true: **what data**, **what scale**, **what comparison**. "60x cheaper" without "on simple synthetic data" is not a summary, it is a different claim. A conditional finding whose condition was dropped is worse than no finding, because it reads as settled.
+
+**Bad** (a table row a reader cannot use):
+
+> | Seasonal decomposition (STL) | Remove daily and weekly cycles, flag the residual. Start here if the pattern is stable | Use now |
+> | Forecast first, detect later | One benchmark found forecast quality matters more than detection method. Classical methods score F1 2-3x lower on real data but about 60x cheaper | Guide |
+
+**Good** (the same two options as connected sentences):
+
+> STL (Seasonal-Trend decomposition using Loess) is a way to separate "busy but normal" from "busy and strange". One line of numbers is split into three layers: the repeating cycle (Monday busy, Sunday quiet), the long-term trend, and the leftover nobody can explain. The system checks only the leftover. The cycle is not deleted from the list of problems; it is taken out of the comparison so a normal busy Monday does not raise a false alarm. The result is used to build the baseline described in the previous row.
+
+The good version is longer on purpose. Length is not the defect; an unexplained term and a dropped condition are.
+
+### 5. Cold-reader gate before saving
+
+Before saving any explainer document, run it past a reader that knows nothing about the subject. Use the prompt in `.agents/references/explainer-cold-reader-prompt.md`. It returns exactly three lists:
+
+1. Every term it cannot define from the text.
+2. Every claim whose reason it cannot find in the nearby sentences.
+3. Every explanatory table cell under fifteen words that is not a label or a number.
+
+**No sub-agent in this repository is truly blind (measured 2026-11-25).** A sub-agent spawned here inherits `AGENTS.md`, the DNA rules and the persona list, so it knows the engine's vocabulary and the shape of a compliant explainer even when it knows nothing about the document. That makes an in-harness read a **semi-cold** check: useful, but biased toward form, and it must be reported as semi-cold. For a blind read, paste the prompt and the document into a harness with no Vespyr instructions — an external chat, or a CLI started outside the repository. Either way the reader receives the document text and nothing else.
+
+The author fixes all three lists before saving. An empty list is **not** the bar: a reader asked to find problems will always find one more, so the gate passes when the reader can explain the main point from the text alone and every listed item is either fixed or moved to open questions as a research gap. The failing state is a first read that answers **no** because the text never defined a term the argument depends on.
+
+Run the mechanical half first — `node .agents/skills/humanize/scripts/prose_linter.js --file <path> --explainer --cold-reader` — so the sub-agent spends its judgment on list 2 rather than re-deriving acronyms.
+
+### 6. Linter gate
+
+`--explainer` on the prose linter adds four checks to the ones DNA 7 already runs: undefined acronyms, explanations compressed into table cells, bold-label stacks of three or more, and a plain-clarity score under the floor (default 50) no longer passing. Use it on every explainer before saving; the cold-reader sub-agent covers what the linter cannot see (unexplained ordinary words, missing reasons).
+
+### 7. Sample before rewriting
+
+When the owner's feedback on style or format can be read two ways, show **one sample** — a paragraph, a row, a section — and wait for confirmation before rewriting the whole document. A full rewrite on a guessed reading wastes the document and the review round. This applies to any style rewrite, not only explainers.
 

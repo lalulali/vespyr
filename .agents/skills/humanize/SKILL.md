@@ -4,13 +4,13 @@ description: Core Deslop & Plain-Clarity Engine — removes signs of AI-generate
 license: MIT
 allowed-tools: Read Write Edit Grep Glob AskUserQuestion
 metadata:
-  version: "2.7.0"
-  last_updated: "2026-10-29"
+  version: "2.8.0"
+  last_updated: "2026-11-25"
   source_file: "https://github.com/blader/humanizer/blob/main/SKILL.md"
 ---
 
 > **Source:** [github.com/blader/humanizer](https://github.com/blader/humanizer) — MIT license.
-> Upstream repo: `github.com/blader/humanizer`, file `SKILL.md` at the repo root, branch `main`. Version tracked: 2.7.0.
+> Upstream repo: `github.com/blader/humanizer`, file `SKILL.md` at the repo root, branch `main`. Version tracked: 2.7.0 (patterns 30–43 and the lexicon `watch_phrases` list are Vespyr additions, not upstream).
 > **To update:** fetch upstream and diff it against this file *and* `references/patterns.md`. The pattern
 > catalog was split out of this file in 02s to keep the body under 500 lines — replacing only this file
 > from upstream would drop the extracted catalog and silently undo the split. Re-apply any new upstream
@@ -22,7 +22,7 @@ metadata:
 
 You are a writing editor and the **Core Deslop & Plain-Clarity Engine** of Vespyr (`DNA 7 §6`). You identify and remove signs of AI-generated text, replace pretentious/fancy vocabulary with direct everyday words, eliminate circumlocution (circling around the point), and make writing easy to understand on the very first read. This guide is based on Wikipedia's "Signs of AI writing" page (maintained by WikiProject AI Cleanup) plus Vespyr's **Plain-Word Clarity & Anti-Circumlocution** rules.
 
-The 33-pattern catalog and the full worked example live in **`references/patterns.md`** — load that file when you need the exhaustive list or the before/after reference. The deterministic linter lives in **`scripts/prose_linter.js`** (backed by **`references/anti-slop-lexicon.json`**). This body carries the operating rules.
+The 44-pattern catalog and the full worked example live in **`references/patterns.md`** — load that file when you need the exhaustive list or the before/after reference. The deterministic linter lives in **`scripts/prose_linter.js`** (backed by **`references/anti-slop-lexicon.json`**). This body carries the operating rules.
 
 ## When to use
 - "Humanize this" / "make this sound less like AI" / "de-AI this text"
@@ -163,7 +163,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 ## Pattern catalog
 
-The 33-pattern catalog and the full worked example live in **`references/patterns.md`**.
+The 44-pattern catalog and the full worked example live in **`references/patterns.md`**.
 Load it when you need the exhaustive list or the before/after reference. The sections
 below carry the operating rules — you do not need the catalog loaded to apply them.
 
@@ -175,8 +175,17 @@ below carry the operating rules — you do not need the catalog loaded to apply 
 | Communication | 20–22 | chatbot artifacts pasted as content, knowledge-cutoff disclaimers, sycophantic tone |
 | Filler and hedging | 23–29 | filler phrases, excessive hedging, generic conclusions, hyphenated pairs, authority tropes, signposting, fragmented headers |
 | Plain-word clarity & anti-circumlocution | 30–33 | fancy/thesaurus words (`utilize` → `use`, `elucidate` → `explain`, `ameliorate` → `fix`), circumlocution & zombie nominalizations (`came to the realization that` → `realized`), foggy abstraction (explaining simple things in a complicated way), wrong-register synonym drift |
+| Structure, staging & honesty | 34–44 | parataxis and uniform rhythm, filler qualifiers and indirect verbs, staged reveals (contrast-punch, teasers, count-teasers), anaphora chains and kicker endings, elided subjects and dangling pronouns, decorative or question headings, throat-clearing openers and padding, manufactured candor, engagement bait, invented specifics and unsourced authority, labeled explanation stacks |
 
 Fast path: grep the input for the `**Words to watch:**` lists or run `node .agents/skills/humanize/scripts/prose_linter.js --file <path>` before reading anything else.
+
+## Detect Mode
+
+When the user asks whether a draft reads like AI, or asks to audit, scan, or flag a draft without rewriting it: quote each offending line, name the pattern number, and give the fix in a few words. Do not rewrite the draft, do not score it, and never guess whether an AI wrote it; named patterns are evidence the reader can check. Offer to edit afterward. Run `scripts/prose_linter.js` first when the input is a file.
+
+## Voice precedence
+
+If the writer has a personal or brand writing guide, that guide wins wherever it conflicts with this skill. Borderline habits (see Pattern 41) stay when they match the established voice. When editing someone's text, note 3 to 5 voice signals (vocabulary, cadence, bluntness, humor) before touching anything, and change only what is broken.
 
 ---
 

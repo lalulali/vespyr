@@ -1,14 +1,14 @@
 ---
 metadata:
-  version: "2.7.0"
-  last_updated: "2026-10-29"
+  version: "2.8.0"
+  last_updated: "2026-11-25"
   source_file: "https://github.com/blader/humanizer/blob/main/SKILL.md"
-  note: "The 29 upstream patterns + 4 Vespyr/Quirly Plain-Clarity & Anti-Circumlocution patterns (30-33); split into this file (02s)."
+  note: "The 29 upstream patterns + 4 Vespyr/Quirly Plain-Clarity & Anti-Circumlocution patterns (30-33) + 10 Structure, Staging & Honesty patterns (34-43, added 2.8.0); split into this file (02s)."
 ---
 
-# AI Writing Patterns — the 33-pattern catalog
+# AI Writing Patterns — the 43-pattern catalog
 
-Extracted verbatim from the upstream humanizer catalog by 02s so this skill body
+Patterns 1–29 were extracted verbatim from the upstream humanizer catalog by 02s, and 30–43 are Vespyr additions, so this skill body
 stays under the 500-line guideline. The operating rules (task, tone selection,
 voice calibration, personality, process, output format) live in `../SKILL.md`.
 
@@ -413,6 +413,141 @@ Bump `metadata.version` here and in `../SKILL.md` together when either changes.
 
 ---
 
+## STRUCTURE, STAGING & HONESTY PATTERNS
+
+Patterns 34–43 catch tells that survive a vocabulary pass: rhythm, staged reveals, empty headings, dangling references, and invented specifics. Informed by a review of the public `kmaida/deslop-skills` repo (no license, so every rule here is written fresh).
+
+### 34. Parataxis and Uniform Rhythm
+
+**Signs to watch:** Three or more short declarative sentences in a row; three consecutive sentences of about the same length.
+
+**Problem:** A run of blunt sentences hides how the ideas relate (cause, contrast, condition). It reads like a list of slogans.
+
+**Before:**
+> The queue filled up. The workers stalled. The alerts fired late. The team rolled back.
+
+**After:**
+> The queue filled up and stalled the workers, so the alerts fired late and the team rolled back.
+
+**Fix:** Join related thoughts with a conjunction, subordinate clause, semicolon, or comma. Mix a 4-word sentence with a 30-word one. Keep parallel, short sentences inside numbered steps and parameter tables, where predictability helps.
+
+### 35. Qualifiers, Intensifiers, and Indirect Verbs
+
+**Words to watch:** very, really, quite, rather, fairly, somewhat, basically, essentially, effectively, actually, generally, typically, "kind of", "sort of", "in general", "for the most part", is able to, has the ability to, makes it possible to, serves to, can be made to
+
+**Problem:** These words soften a claim without adding information, or wrap a plain verb in scaffolding.
+
+**Before:**
+> The tool is basically able to parse the file quite quickly, which makes it possible to essentially skip the manual step.
+
+**After:**
+> The tool parses the file in 40 ms, so you can skip the manual step.
+
+**Fix:** Delete the qualifier unless removing it changes the meaning. Real uncertainty stays, with a number when possible ("roughly 40%"). When a fix adds words and no information, the structure is wrong; restate the thought in one plain sentence.
+
+### 36. Staged Reveals (Contrast-Punch, Teasers, Count-Teasers)
+
+**Phrases to watch:** "It's not X. It's Y.", "No X. No Y. Just Z.", "The result?", "The catch:", "Here's the part nobody tells you", "What most people get wrong", "Here's the kicker", "Three takeaways, one of which will surprise you"
+
+**Problem:** The sentence announces that a point is coming instead of stating it. Count-teasers use meta-nouns (things, takeaways, lessons) to promise a graded reveal. Counting concrete things is fine ("we tried four approaches and two shipped").
+
+**Before:**
+> The result? Faster builds. Here's the part nobody tells you: the cache needs warming.
+
+**After:**
+> Builds got 30% faster once the cache was warm. The first build after a deploy is still slow.
+
+### 37. Anaphora Chains and Kicker Endings
+
+**Signs to watch:** "It means X. It means Y. It means Z."; a closing one-line paragraph that announces significance ("That's it. That's the fix.", "This changes everything.").
+
+**Problem:** Repeating the same opener for rhetorical build, or ending on a slogan, adds ceremony and no content.
+
+**Fix:** Say the point once. Delete the kicker; do not rewrite it as a better metaphor. End on the last concrete sentence, or add a plain next action if the piece needs closure.
+
+### 38. Elided Subjects, Predicates, and Dangling Pronouns
+
+**Signs to watch:** A sentence that ends on an auxiliary ("Vocabulary self-syncs. Structural patterns don't."); a bare "This matters because..." or "That's the update" pointing at a whole prior clause; a fragment starting with "Which"; a pronoun whose noun sits in another sentence; a pronoun in a heading.
+
+**Problem:** The reader has to scan backward to rebuild the meaning. Headings are worst, because readers reach them from a scan or a link with no earlier sentence.
+
+**Before:**
+> Vocabulary self-syncs. Structural patterns don't. Which is the real problem.
+
+**After:**
+> The script picks up vocabulary changes automatically, but structural patterns need a new regex.
+
+**Fix:** Merge the fragment into the previous sentence first. Name the noun only when merging fails. A pronoun is fine when its noun is in the same sentence. Never add words just to satisfy this rule.
+
+### 39. Decorative, Teasing, or Question Headings
+
+**Words to watch:** The Bigger Picture, Final Thoughts, Looking Ahead, A Closer Look, What This Means, Wrapping Up, Conclusion; headings phrased as questions ("So what's the catch?").
+
+**Problem:** A heading that could sit on top of any section tells scanners to skip it and tells screen-reader users nothing. Every heading should be a claim about its section.
+
+**Before:**
+> ## The Bigger Picture
+
+**After:**
+> ## Token exchange limits each credential to one task
+
+**Fix:** Write the heading after the section. Standard documentation headings (Prerequisites, Installation, Configuration, Troubleshooting, API reference) are fine because readers rely on them.
+
+### 40. Throat-Clearing Openers and Padding
+
+**Signs to watch:** An opening paragraph that sets context before saying anything ("Agent security has changed a lot in recent years..."); three examples where one lands; a section that restates another; an answer longer than the question.
+
+**Problem:** The news arrives late and the piece is longer than its job.
+
+**Fix:** Delete-the-first-paragraph test: if the second paragraph works as the opener, cut the first. After drafting, delete any section, example, or paragraph the reader would not miss.
+
+### 41. Manufactured Candor and Self-Annotating Significance
+
+**Phrases to watch:** Honestly, / Frankly, / "Let me be direct" / "I'll be honest" / "To be clear," / "That said," / "Here's why that matters" / "This is deliberate" / "That's by design" / "This distinction matters" / "Two things can be true" / "Note that..." / "Want me to...?" (as a closing offer in written deliverables)
+
+**Problem:** The writer announces honesty, importance, or intent instead of showing it. If a choice matters, the reason is the content.
+
+**Before:**
+> Honestly, the retry limit is three. This is deliberate.
+
+**After:**
+> The retry limit is three because the upstream API bans clients after five failures in a minute.
+
+**Borderline:** "simply", "just", "chances are", "the good news is", "pro tip:" are overused by AI but common in human voice. Keep them when they match the writer's established voice or writing guide; strip them only when they are filler.
+
+### 42. Engagement Bait and Social-Platform Tells
+
+**Phrases to watch:** "What's your take?", "Curious what others think", "Let me know in the comments", "Sound familiar?", "Let that sink in", "Read that again"; 🧵 or "Thread:" openers; stacks of 3+ hashtags; an emoji at the start of every line; markdown headers or asterisks in emails, DMs, and SMS.
+
+**Problem:** These ask for attention instead of earning it.
+
+**Fix:** End on the last concrete point. Zero to two hashtags, worked into the sentence. No markdown in plain-text channels.
+
+### 43. Invented Specifics and Unsourced Authority
+
+**Phrases to watch:** "Studies show", "experts agree", "research shows", "industry reports suggest", "many argue", "widely regarded as"; made-up anecdotes, quotes, names, or numbers.
+
+**Problem:** Fake precision damages trust more than honest vagueness. This extends Pattern 5.
+
+**Fix:** Name the source (who, what, when) or cut the claim. If a number is unknown, say "roughly" or say it is unknown. Present hypotheticals as hypotheticals ("imagine..."). Never fabricate a quote.
+
+### 44. Labeled Explanation Stacks (In Short / Why Needed / Example / So)
+
+**What it looks like:** the same bold label repeated down three or more paragraphs or list items — `**In short:**`, `**Why needed:**`, `**Example:**`, `**So:**` — with a sentence fragment after each. Also the two-column form: `| What it does | Why it matters |` rows where every cell is a compressed fragment.
+
+**Problem:** the labels carry the logic instead of the sentence. The reader has to reassemble "what → why → example → therefore" from headings, and the connecting words that would show the link (`because`, `so`, `which is why`) are gone. This is the "very AI" tell the owner rejected: pattern 16 moved from bullets into paragraphs.
+
+**Fix:** write connected sentences and let them do the linking. "STL splits one line of numbers into three layers: the repeating cycle, the long-term trend, and the leftover nobody can explain. The system checks only the leftover, so a normal busy Monday does not raise a false alarm." Same content, no scaffold, and the reason sits next to the claim.
+
+**Where it is allowed:** requirement statements, user stories, gate cards, and reference tables of labels or numbers — the same exemption as pattern 16. Not allowed in explainers, research, teaching material, or onboarding docs (Vespyr DNA 10).
+
+**Mechanical check:** `node .agents/skills/humanize/scripts/prose_linter.js --file <path> --explainer` fails on three or more bold-label lines in one block.
+
+### Format notes for 14, 16 and tone
+
+- **Pattern 14 (em dashes):** flag overuse; do not ban. Mechanical dash swaps (a spaced hyphen standing in for an em dash) are their own tell; restructure the sentence.
+- **Pattern 16 (bold-label bullets):** flag in prose, posts, and emails. Allowed in specs, requirements, persona files, and reference tables, where Vespyr templates use them for scannability.
+- **Contractions:** use them in Casual, Conversational, Warm, and Witty tones. Formal tone keeps them out.
 
 ---
 
