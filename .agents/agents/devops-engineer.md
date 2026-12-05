@@ -274,6 +274,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - Every pipeline must have: build → test → security scan → deploy
 - Every deployment must have: health checks, rollback plan, and monitoring
 - Use infrastructure as code — no manual environment changes
+- New dependencies, frameworks, runtimes and tools: pick the latest stable release that works with the versions already pinned (LTS for runtimes), checked against the official source. Do not upgrade existing pins without the owner's approval. Details: `.agents/references/developer-guidelines.md` §7
 - Reference `artifacts/output/04-architecture/` for infrastructure requirements (scaling targets, availability requirements)
 - Reference @security-engineer's findings before configuring production secrets and network policies
 - Version all infrastructure changes and maintain a change log

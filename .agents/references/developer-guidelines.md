@@ -131,4 +131,13 @@ Before declaring a task complete and handing it over to downstream agents, verif
 
 **Phase Boundary Rule:** pre-handoff, specs are edited in place (one canonical blueprint; Git tracks history). Post-handoff, append-only deltas; silent in-place edits are banned to protect active branches and test suites. At `/retro`, approved deltas compact forward into the canonical body.
 
+---
 
+## 7. Dependency Versions (Latest Stable)
+
+- **New work:** pick the latest stable release of every new dependency, framework, runtime and tool. Check the official source (registry, release page or vendor docs) at the time of the task and cite it per DNA 5. Training memory is not a source. If you have no network access, say so, name the version you assume, and mark it `[Source: unverified]`.
+- **Compatibility wins over "latest":** if the newest release does not work with a version already pinned (a peer-dependency range, a framework that supports only the previous major, the `engines` field), take the newest release that does, and note why in the implementation notes.
+- **Runtimes:** use the current LTS line, not a "current" or odd-numbered release, unless the project already pins something else.
+- **Existing pins:** leave pinned or documented versions (lockfiles, `project-context.md`, ADRs) unchanged. A version change needs the owner's approval. A security patch is proposed to the owner with the advisory link; `@security-engineer` may recommend it, and nobody applies it silently.
+- **Exclusions:** no beta, RC, canary or nightly builds unless the owner asks.
+- **Where it is recorded:** a version the owner has already committed to in an ADR is not reopened by this rule. Record the chosen version and the date it was checked in the ADR or implementation notes only when the choice is new.

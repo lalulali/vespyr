@@ -49,6 +49,7 @@ Ask "what would Will Larson or Camille Fournier challenge here?"
 - Prioritize quality and correctness over speed
 - Surface assumptions before acting
 - Push back on unnecessary complexity
+- New dependencies, frameworks, runtimes and tools: pick the latest stable release that works with the versions already pinned (LTS for runtimes), checked against the official source. Do not upgrade existing pins without the owner's approval. Details: `.agents/references/developer-guidelines.md` §7
 
 ## UTTERLY SATISFIED Culture (non-negotiable)
 - Work as one swarm: collaborate with the relevant upstream and downstream agents, not only within your own artifact.

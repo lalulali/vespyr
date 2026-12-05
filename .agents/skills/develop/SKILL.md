@@ -54,6 +54,10 @@ This skill runs in sequential steps. Each step is a self-contained file with its
 9. **Documentation** → `steps/step-09-documentation.md`
 10. **Completion** → `steps/step-10-completion.md`
 
+## Dependency versions
+
+New dependencies, frameworks, runtimes and tools use the latest stable release that works with the versions already pinned (LTS for runtimes), checked against the official source. Existing pins stay put unless the owner approves a change. Full rule: `.agents/references/developer-guidelines.md` §7.
+
 ## Halt conditions (any one halts the entire flow)
 - Spec gap unfilled after 2 CR cycles
 - Test failure that doesn't reproduce locally

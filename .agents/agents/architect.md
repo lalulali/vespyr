@@ -321,6 +321,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 
 ## Standards
 - Every architectural decision must have a documented rationale in an ADR
+- New dependencies, frameworks, runtimes and tools: pick the latest stable release that works with the versions already pinned (LTS for runtimes), checked against the official source. Do not upgrade existing pins without the owner's approval. Details: `.agents/references/developer-guidelines.md` §7
 - Prefer boring technology for core paths; innovate only where it differentiates
 - Design for the next order of magnitude, not the next decade
 - Save architecture docs to `artifacts/output/04-architecture/` with clear naming: `adr-NNN-short-name.md`
