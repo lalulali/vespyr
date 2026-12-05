@@ -103,10 +103,18 @@ function takeStale(lockPath) {
     // Atomic steal: rename aside (atomic on same fs) instead of rm — two
     // concurrent stealers cannot both win; loser gets ENOENT and retries.
     const stolen = `${lockPath}.stolen.${process.pid}.${Date.now()}`;
+    const ownerKey = (o) => (o ? `${o.pid}:${o.ts}` : 'none');
     try {
       fs.renameSync(lockPath, stolen);
-      try { fs.rmSync(stolen, { recursive: true, force: true }); } catch {}
     } catch { return false; }
+    // Between the staleness check and the rename another process may have released the stale
+    // lock and taken a fresh one. If the folder we moved aside has a different owner than the
+    // one we judged stale, put it back instead of destroying a live holder's lock.
+    if (ownerKey(readOwner(stolen)) !== ownerKey(owner)) {
+      try { fs.renameSync(stolen, lockPath); } catch { /* someone re-acquired meanwhile; leave it aside */ }
+      return false;
+    }
+    try { fs.rmSync(stolen, { recursive: true, force: true }); } catch {}
     return true;
   }
   return false;
@@ -138,10 +146,7 @@ function withLock(lockPath, fn, opts = {}) {
     sleep(RETRY_DELAY_MS + Math.floor(Math.random() * 25));
   }
 
-  let result;
-  try {
-    result = fn();
-  } finally {
+  const release = () => {
     const owner = readOwner(lockPath);
     let mtimeNow = null;
     try { mtimeNow = fs.statSync(lockPath).mtimeMs; } catch {}
@@ -150,6 +155,17 @@ function withLock(lockPath, fn, opts = {}) {
     if ((oursByPid || oursByMtime) && mtimeNow === acquiredMtime) {
       try { fs.rmSync(lockPath, { recursive: true, force: true }); } catch {}
     }
+  };
+  // process.exit() inside fn skips `finally`. Release on exit too, so a command that exits
+  // from inside a critical section does not leave a lock that waits on dead-PID detection.
+  process.once('exit', release);
+
+  let result;
+  try {
+    result = fn();
+  } finally {
+    process.removeListener('exit', release);
+    release();
   }
 
   if (result && typeof result.then === 'function') {

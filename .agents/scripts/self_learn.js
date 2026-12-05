@@ -119,8 +119,8 @@ function refreshWitnessIfActive(p, filePath) {
   if (!fs.existsSync(p.witness)) return;
   try {
     const { signFiles } = require('./memory_check');
-    if (typeof signFiles === 'function') signFiles([filePath], p.root);
-  } catch { /* non-blocking if witness helper unavailable */ }
+    if (typeof signFiles === 'function') signFiles(p.root, [path.relative(p.root, filePath)]);
+  } catch (e) { process.stderr.write(`[self_learn] witness refresh failed: ${e.message}\n`); }
 }
 
 /** Tier 1: parse dated episodes from .agents/state/episodes.ndjson. */
@@ -206,31 +206,33 @@ function loadPatterns(p) {
 /** Sync existing [PATTERN] occurrences and last_seen against recent episodes. */
 function syncPatternsFromEpisodes(p, episodes) {
   if (!fs.existsSync(p.patterns) || !episodes.length) return 0;
-  let patterns = loadPatterns(p);
-  if (!patterns.length) return 0;
-  let updated = 0;
-  let text = readIf(p.patterns);
-  for (const pat of patterns) {
-    const key = clusterKey(pat.title);
-    if (!key) continue;
-    const matched = episodes.filter((ep) => clusterKey(ep.title) === key);
-    if (!matched.length) continue;
-    const maxDate = matched.map((e) => e.date).sort().pop();
-    const nextOcc = Math.max(pat.occurrences, matched.length);
-    const nextSeen = maxDate > pat.last_seen ? maxDate : pat.last_seen;
-    const mergedAgents = [...new Set([...pat.agents, ...matched.map((e) => e.agent)])];
-    if (nextOcc === pat.occurrences && nextSeen === pat.last_seen && mergedAgents.length === pat.agents.length) continue;
-    const newHeader = `### [PATTERN] ${pat.title} [promoted: ${pat.promoted}] [date: ${nextSeen}] [occurrences: ${nextOcc}] [agents: ${mergedAgents.join(', ')}] [agent: @self-learning] [last_seen: ${nextSeen}]`;
-    text = text.replace(pat.rawHeader, newHeader);
-    updated++;
-  }
-  if (updated > 0) {
-    withLock(p.lock, () => {
+  // Read, compute and write inside one lock hold: a memory_write append between a read taken
+  // outside the lock and the write would otherwise be overwritten with the stale snapshot.
+  return withLock(p.lock, () => {
+    const patterns = loadPatterns(p);
+    if (!patterns.length) return 0;
+    let updated = 0;
+    let text = readIf(p.patterns);
+    for (const pat of patterns) {
+      const key = clusterKey(pat.title);
+      if (!key) continue;
+      const matched = episodes.filter((ep) => clusterKey(ep.title) === key);
+      if (!matched.length) continue;
+      const maxDate = matched.map((e) => e.date).sort().pop();
+      const nextOcc = Math.max(pat.occurrences, matched.length);
+      const nextSeen = maxDate > pat.last_seen ? maxDate : pat.last_seen;
+      const mergedAgents = [...new Set([...pat.agents, ...matched.map((e) => e.agent)])];
+      if (nextOcc === pat.occurrences && nextSeen === pat.last_seen && mergedAgents.length === pat.agents.length) continue;
+      const newHeader = `### [PATTERN] ${pat.title} [promoted: ${pat.promoted}] [date: ${nextSeen}] [occurrences: ${nextOcc}] [agents: ${mergedAgents.join(', ')}] [agent: @self-learning] [last_seen: ${nextSeen}]`;
+      text = text.replace(pat.rawHeader, () => newHeader);
+      updated++;
+    }
+    if (updated > 0) {
       atomicWrite(p.patterns, text);
       refreshWitnessIfActive(p, p.patterns);
-    });
-  }
-  return updated;
+    }
+    return updated;
+  });
 }
 
 function countAdrRefs(p, pattern) {
@@ -270,7 +272,7 @@ function promotePattern(p, args) {
       const nextSeen = existing.last_seen > seen ? existing.last_seen : seen;
       const mergedAgents = [...new Set([...existing.agents, ...agents])];
       const newHeader = `### [PATTERN] ${existing.title} [promoted: ${existing.promoted}] [date: ${nextSeen}] [occurrences: ${nextOccurrences}] [agents: ${mergedAgents.join(', ')}] [agent: @self-learning] [last_seen: ${nextSeen}]`;
-      text = text.replace(existing.rawHeader, newHeader);
+      text = text.replace(existing.rawHeader, () => newHeader);
     } else {
       const d = today();
       text += `\n### [PATTERN] ${title} [promoted: ${d}] [date: ${seen}] [occurrences: ${occurrences}] [agents: ${agents.join(', ')}] [agent: @self-learning] [last_seen: ${seen}]\n\n**Status:** active\n`;
@@ -327,7 +329,7 @@ function promoteInstinct(p, args) {
     let text = readIf(p.instincts) || '# Instincts\n\n## Active Instincts\n\n## Demoted Instincts\n';
     const entry = `### [${id}] ${pattern.title}\n**Source pattern:** ${pattern.title}\n**Promoted:** ${today()}\n**Evidence:** ${adrRefs} ADR references\n**Status:** active\n\n`;
     const marker = '## Demoted Instincts';
-    if (text.includes(marker)) text = text.replace(marker, entry + marker);
+    if (text.includes(marker)) text = text.replace(marker, () => entry + marker);
     else text += '\n' + entry;
     atomicWrite(p.instincts, text);
     return { id, title: pattern.title, adrRefs };
@@ -344,7 +346,9 @@ function demoteInstinct(p, args) {
     if (!section) throw new Error(`Instinct not found: ${id}`);
     if (section.demoted) throw new Error(`${id} is already demoted`);
     const moved = `### [${id}] ${section.title}\n**Demoted:** ${today()}\n**Reason:** ${reason}\n**Status:** archived\n\n`;
-    text = text.replace(section.raw, '').replace('## Demoted Instincts', '## Demoted Instincts\n\n' + moved);
+    text = text.replace(section.raw, () => '');
+    if (text.includes('## Demoted Instincts')) text = text.replace('## Demoted Instincts', () => '## Demoted Instincts\n\n' + moved);
+    else text = text.replace(/\s*$/, '') + '\n\n## Demoted Instincts\n\n' + moved;
     atomicWrite(p.instincts, text);
     return { id, reason };
   });

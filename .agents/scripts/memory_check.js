@@ -29,6 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { withLock } = require('./lib/lock');
 
 const DEFAULT_DIR = path.join('artifacts', 'memory');
 const WITNESS_REL = path.join('.agents', 'state', 'witness.json');
@@ -251,9 +252,14 @@ function loadWitness(root) {
 function saveWitness(root, registry) {
   const file = witnessPath(root);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
+  const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(registry, null, 2) + '\n', 'utf8');
   fs.renameSync(tmp, file);
+}
+
+/** Load-modify-save of the registry must not interleave across sessions. */
+function withWitnessLock(root, fn) {
+  return withLock(path.join(root, '.agents', 'state', 'witness.lock'), fn);
 }
 
 function normalizeRel(root, input) {
@@ -266,6 +272,10 @@ function hashFile(abs) {
 }
 
 function signFiles(root, inputs) {
+  return withWitnessLock(root, () => signFilesLocked(root, inputs));
+}
+
+function signFilesLocked(root, inputs) {
   const registry = loadWitness(root);
   if (registry === null) return 2;
   let signed = 0;
@@ -307,8 +317,13 @@ function verifyOne(root, registry, rel) {
     return { ok: true, unsigned: false, warning: false, blocked: false };
   }
 
-  const n = Number(entry.warnings || 0) + 1;
-  entry.warnings = n;
+  // Count distinct modified states, not verify runs: checking the same unchanged-since-last-look
+  // file again must not turn one edit into "modification #2".
+  if (entry.lastSeen !== current) {
+    entry.warnings = Number(entry.warnings || 0) + 1;
+    entry.lastSeen = current;
+  }
+  const n = Number(entry.warnings || 0);
   if (n >= 2) {
     console.log(`[INTEGRITY-BLOCK] ${rel} — modification #${n} since signing (was ${String(entry.sha256).slice(0, 8)}, now ${current.slice(0, 8)}). Review the change and re-sign.`);
     return { ok: false, unsigned: false, warning: false, blocked: true };
@@ -318,14 +333,18 @@ function verifyOne(root, registry, rel) {
 }
 
 function verifyFiles(root, inputs) {
+  return withWitnessLock(root, () => verifyFilesLocked(root, inputs));
+}
+
+function verifyFilesLocked(root, inputs) {
   const registry = loadWitness(root);
   if (registry === null) return 2;
   let failed = 0, touched = false;
   for (const input of inputs) {
     const rel = normalizeRel(root, input);
-    const before = registry[rel] ? registry[rel].warnings : undefined;
+    const before = registry[rel] ? `${registry[rel].warnings}|${registry[rel].lastSeen}` : undefined;
     const r = verifyOne(root, registry, rel);
-    if (registry[rel] && registry[rel].warnings !== before) touched = true;
+    if (registry[rel] && `${registry[rel].warnings}|${registry[rel].lastSeen}` !== before) touched = true;
     if (r.blocked) failed++;
   }
   if (touched) saveWitness(root, registry);
@@ -333,14 +352,18 @@ function verifyFiles(root, inputs) {
 }
 
 function runWitnessCheck(root) {
+  return withWitnessLock(root, () => runWitnessCheckLocked(root));
+}
+
+function runWitnessCheckLocked(root) {
   const registry = loadWitness(root);
   if (registry === null) return 2;
   let ok = 0, warnings = 0, unsigned = 0, blocked = 0, missing = 0, touched = false;
 
   for (const rel of Object.keys(registry)) {
-    const before = registry[rel] ? registry[rel].warnings : undefined;
+    const before = registry[rel] ? `${registry[rel].warnings}|${registry[rel].lastSeen}` : undefined;
     const r = verifyOne(root, registry, rel);
-    if (registry[rel] && registry[rel].warnings !== before) touched = true;
+    if (registry[rel] && `${registry[rel].warnings}|${registry[rel].lastSeen}` !== before) touched = true;
     if (r.blocked) blocked++;
     else if (r.warning) warnings++;
     else if (r.unsigned) unsigned++;

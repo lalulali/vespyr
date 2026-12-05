@@ -194,6 +194,21 @@ function extractHeadersFromMarkdown(filePath) {
   return headers;
 }
 
+// A title that reverses another ("Do not use JWT", "Drop JWT") or changes a version
+// ("Postgres 16" vs "Postgres 15") shares almost every word with the original but records a
+// DIFFERENT decision. Treating it as a duplicate blocks the very write that corrects the record.
+const REVERSAL_WORDS = new Set(['not', 'no', 'never', 'drop', 'dropped', 'remove', 'removed', 'revert', 'reverted', 'replace', 'replaced', 'deprecate', 'deprecated', 'stop', 'disable', 'disabled', 'without', 'instead', 'rollback']);
+
+function polarityDiffers(a, b) {
+  const words = (t) => String(t).toLowerCase().replace(/[^a-z0-9.\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const wa = words(a), wb = words(b);
+  const negA = wa.some((w) => REVERSAL_WORDS.has(w));
+  const negB = wb.some((w) => REVERSAL_WORDS.has(w));
+  if (negA !== negB) return true;
+  const nums = (ws) => ws.filter((w) => /\d/.test(w)).sort().join(',');
+  return nums(wa) !== nums(wb);
+}
+
 function dedupeCheck(title, targetFile, threshold = 0.85, possibleThreshold = 0.65) {
   const headers = extractHeadersFromMarkdown(targetFile);
 
@@ -217,7 +232,7 @@ function dedupeCheck(title, targetFile, threshold = 0.85, possibleThreshold = 0.
   // Sort by score for debugging
   allScores.sort((a, b) => b.score - a.score);
 
-  if (bestScore >= threshold) {
+  if (bestScore >= threshold && bestMatch && !polarityDiffers(title, bestMatch)) {
     return {
       status: 'duplicate',
       match: bestMatch,
@@ -227,7 +242,7 @@ function dedupeCheck(title, targetFile, threshold = 0.85, possibleThreshold = 0.
     };
   }
 
-  if (bestScore >= possibleThreshold) {
+  if (bestScore >= possibleThreshold || (bestScore >= threshold && bestMatch)) {
     return {
       status: 'possible_duplicate',
       match: bestMatch,
@@ -287,5 +302,6 @@ module.exports = {
   ngramSimilarity,
   expandSynonyms,
   tokenize,
+  polarityDiffers,
   extractHeadersFromMarkdown
 };

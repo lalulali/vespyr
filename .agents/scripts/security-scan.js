@@ -986,7 +986,8 @@ function main() {
       if (e.code !== 'ENOENT') walkFaults.push({ path: file.full, op: 'read', code: e.code || String(e) });
       continue;
     }
-    if (content.indexOf('\0') !== -1) continue;
+    // A NUL byte must not hide a file from the scan: strip NULs and scan the rest.
+    if (content.indexOf('\0') !== -1) content = content.replace(/\0/g, '');
 
     const lines = content.split('\n');
 

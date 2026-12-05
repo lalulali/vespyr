@@ -90,7 +90,15 @@ const SECRET_PATTERNS = [
   { name: 'Google AI Key', regex: /\bAIza[0-9A-Za-z\-_]{35}\b/g },
   { name: 'Slack Token', regex: /\bxox[baprs]-[A-Za-z0-9\-_]{8,}\b/g },
   { name: 'Stripe Key', regex: /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}\b/g },
-  { name: 'Env Assignment', regex: /^\s*(?:export\s+)?(?:API[_-]?KEY|SECRET|PASSWORD|TOKEN)\s*=\s*[A-Za-z0-9\-_.~+/=]{8,}\s*$/gmi },
+  { name: 'Env Assignment', regex: /^\s*(?:export\s+)?[A-Za-z0-9_]*(?:API[_-]?KEY|SECRET|PASSWORD|PASSWD|TOKEN)\s*=\s*[A-Za-z0-9\-_.~+/=]{8,}(?=\s|$)/gmi },
+  { name: 'Inline Env Assignment', regex: /\b[A-Za-z0-9_]*(?:API[_-]?KEY|SECRET|PASSWORD|PASSWD|TOKEN)\s*=\s*[A-Za-z0-9\-_.~+/=]{12,}(?=\s|$)/g },
+  { name: 'GitHub Fine-Grained Token', regex: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g },
+  { name: 'GitLab Token', regex: /\bglpat-[A-Za-z0-9_-]{16,}\b/g },
+  { name: 'npm Token', regex: /\bnpm_[A-Za-z0-9]{30,}\b/g },
+  { name: 'URL Credentials', regex: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+:[^\s@/]+@/gi },
+  { name: 'Authorization Header', regex: /\bauthorization\s*:\s*(?:bearer|basic|token)\s+[A-Za-z0-9\-_.~+/=]{12,}/gi },
+  { name: 'AWS Secret Key', regex: /\baws_secret_access_key\s*[:=]\s*['"]?[A-Za-z0-9/+=]{30,}['"]?/gi },
+  { name: 'Password Assignment', regex: /\b(?:password|passwd|pwd)\s*[:=]\s*[^\s'",;]{8,}/gi },
   { name: 'High Entropy', regex: /['"][A-Za-z0-9\-_.~+/=]{32,}['"]/g },
   { name: 'Private Key', regex: /-----BEGIN [^-]*(?:PRIVATE KEY|SECRET KEY)[^-]*-----[\s\S]*?-----END [^-]*(?:PRIVATE KEY|SECRET KEY)[^-]*-----/g },
   { name: 'JWT Token', regex: /\beyJ[A-Za-z0-9-_=]{10,}\.[A-Za-z0-9-_=]{10,}\.[A-Za-z0-9-_.+/=]*\b/g },
@@ -98,7 +106,8 @@ const SECRET_PATTERNS = [
 ];
 
 function scrubSecrets(text) {
-  let clean = text;
+  // Invisible format characters (zero-width joiner etc.) can split a key so no pattern matches.
+  let clean = String(text).replace(/\p{Cf}/gu, '');
   for (const { name, regex } of SECRET_PATTERNS) {
     clean = clean.replace(regex, `[REDACTED_SECRET: ${name}]`);
   }
@@ -112,11 +121,19 @@ const INJECTION_PATTERNS = [
 ];
 
 function sanitizeContent(text) {
-  let clean = text
-    .replace(/<\|im_start\|>|<\|im_end\|>|\[SYSTEM DIRECTIVE\]/gi, '')
-    .replace(/<\/?HISTORICAL_MEMORY_DATA[^>]*>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/[\u200B\u200C\uFEFF\u202E]/g, '');
+  // Strip every invisible format character FIRST (zero-width, bidi controls, soft hyphen), then
+  // repeat the removals until nothing changes, so a token split by a comment or a hidden character
+  // cannot re-form after one pass ("<|im<!-- -->_start|>").
+  let clean = String(text).replace(/\p{Cf}/gu, '');
+  for (let i = 0; i < 5; i++) {
+    const before = clean;
+    clean = clean
+      .replace(/<\|im_start\|>|<\|im_end\|>|\[SYSTEM DIRECTIVE\]/gi, '')
+      .replace(/<\/?HISTORICAL_MEMORY_DATA[^>]*>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<!--[\s\S]*$/, '');
+    if (clean === before) break;
+  }
   for (const pat of INJECTION_PATTERNS) {
     clean = clean.replace(new RegExp(pat.re.source, pat.re.flags.includes('g') ? pat.re.flags : pat.re.flags + 'g'), '[SANITIZED_INSTRUCTION_OVERRIDE]');
   }
@@ -209,6 +226,11 @@ function setEntryStatus({ file, headerMatch, status, agent }) {
   }
 
   return withLock(MEMORY_LOCK, () => {
+    // The file was read before the lock. If anyone appended since, writing our snapshot back
+    // would silently erase their entry, so refuse and let the caller retry.
+    if (fs.readFileSync(filePath, 'utf8') !== raw) {
+      return { error: `${file} changed while the status was being set; nothing written. Retry.` };
+    }
     const sid = resolveSessionId();
     const remaining = lines.slice(0, startIdx).concat(block, lines.slice(endIdx));
     atomicWriteFileSync(filePath, remaining.join('\n').replace(/\n{3,}/g, '\n\n'), 'utf8');
@@ -371,9 +393,15 @@ function reclassifyEntry({ from, to, headerMatch, agent, reason }) {
   const agentMatch = titleLine.match(/\[agent:\s*(@[^\]]+)\]/);
   const contentBody = body.split('\n').slice(1).join('\n').trim();
 
-  const scrubbed = sanitizeContent(contentBody || title);
+  // buildEntry writes its own Status and Session lines; keeping the old ones would duplicate them.
+  const scrubbed = sanitizeContent(
+    (contentBody || title).split('\n').filter((l) => !/^\*\*(?:Status|Session):\*\*/.test(l.trim())).join('\n').trim() || title
+  );
 
   const result = withLock(MEMORY_LOCK, () => {
+    if (fs.readFileSync(fromPath, 'utf8') !== raw) {
+      return { error: `${from} changed while the entry was being moved; nothing written. Retry.` };
+    }
     const sid = resolveSessionId();
 
     // Destination dedupe — refuse to create a second copy of the same lesson.

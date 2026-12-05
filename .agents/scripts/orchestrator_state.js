@@ -170,8 +170,10 @@ function flushDecisionsToLessonsUnlocked({ dryRun = false } = {}) {
     const decl = s.body.find((l) => /^\s*\*\*Supersedes:\*\*/.test(l));
     if (!decl) continue;
     const target = decl.replace(/^\s*\*\*Supersedes:\*\*\s*/, '').replace(/\s+/g, ' ').trim();
-    const match = sections.find((x) => x.header.startsWith(target) || target.startsWith(x.header));
-    if (match) supersededTargets.add(match.header);
+    // A target must name exactly one live entry. An empty or very short target (or one that is a
+    // prefix of several headers) would otherwise retire whichever section happens to come first.
+    const matches = target.length < 8 ? [] : sections.filter((x) => x.header.startsWith(target) || target.startsWith(x.header));
+    if (matches.length === 1) supersededTargets.add(matches[0].header);
     else result.unresolvedSupersedes.push(target.slice(0, 70));
   }
 
@@ -231,7 +233,10 @@ function flushDecisionsToLessonsUnlocked({ dryRun = false } = {}) {
     const domain = titleMatch ? titleMatch[1].trim() : s.domain;
     const title = titleMatch ? titleMatch[2].trim() : s.header;
     const bodyText = s.body.slice(1).join('\n').replace(/\*\*Status:\*\*.*$/m, '').trim();
-    if (lessons.includes(title)) { consume.add(s.header); continue; } // already recorded
+    // "Already recorded" means an existing lesson with this exact title, not any text that contains it
+    // (an empty or short title is a substring of everything, which deleted decisions unrecorded).
+    const recorded = new Set([...lessons.matchAll(/^###\s+\[[A-Z ]+\]\s*(.*?)(?:\s*\[date:|\s*$)/gm)].map((m) => m[1].replace(/\s+/g, ' ').trim().toLowerCase()));
+    if (title.trim() && recorded.has(title.replace(/\s+/g, ' ').trim().toLowerCase())) { consume.add(s.header); continue; }
     const lesson =
       `\n### [LESSON] ${title} [date: ${s.date || 'unknown'}] [agent: @memory-controller]\n` +
       `**Decision:** ${s.reason}. Originally a [${domain}] entry in active-decisions.md.\n\n` +
@@ -618,7 +623,11 @@ function readState() {
     try {
       return normalizePhases(JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
     } catch (e) {
-      // Corrupt JSON: fall through to YAML mirror, then auto-init.
+      // Corrupt JSON: keep a copy before anything overwrites it (the YAML fallback is lossy and the
+      // next writeState() would replace the broken file), say so loudly, then fall through.
+      const saved = `${STATE_FILE}.corrupt-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+      try { fs.copyFileSync(STATE_FILE, saved); } catch { /* best effort */ }
+      process.stderr.write(`[pipeline-state] ${STATE_FILE} is not valid JSON (${e.message}). A copy was saved to ${saved}. Falling back to the lossy sprint-status.yaml mirror.\n`);
     }
   }
   const yamlState = readYaml();

@@ -77,8 +77,8 @@ function normalizeTool(input) {
   const name = String(input.tool_name || input.toolName || input.name || '');
   switch (name.toLowerCase()) {
     case 'bash': case 'shell': case 'powershell': return 'Bash';
-    case 'write': case 'create': return 'Write';
-    case 'edit': case 'str_replace_editor': case 'apply_patch': return 'Edit';
+    case 'write': case 'create': case 'fs_write': case 'write_file': case 'create_file': return 'Write';
+    case 'edit': case 'str_replace_editor': case 'apply_patch': case 'str_replace': case 'multiedit': case 'edit_file': return 'Edit';
     default: return name;
   }
 }
