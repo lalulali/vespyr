@@ -68,7 +68,7 @@ Load memory context:
 @memory-controller load help-me [next step navigation]
 ```
 
-Read `artifacts/memory/project-context.md`, `artifacts/output/pipeline-state.json`, and `artifacts/output/sprint-status.yaml` (its human-readable mirror) to determine:
+Read `artifacts/memory/project-context.md` to orient. The pipeline snapshot (phase, blockers, change requests) is taken once, in Step 3 (`orchestrator_state.js status` and `next`), so do not read `pipeline-state.json` or `sprint-status.yaml` separately. Together they determine:
 - Project Name, Type, and Active Phase
 - Current Phase (Validation / Discovery / Research / Strategy / Architecture / Planning / Execution / Launch / Iteration / Documentation / Retro)
 - Operation Mode (`autonomous` or `semi-autonomous`)

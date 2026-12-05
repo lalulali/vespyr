@@ -15,7 +15,7 @@ Create a slide-by-slide presentation deck outline complete with visual cues and 
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step presentation`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 4d`
 
 ### 1. Read Knowledge Map
 
@@ -24,7 +24,7 @@ Read `artifacts/output/teaching/knowledge-map.md`. Map modules and sub-concepts 
 ### 2. Mandatory Interactive Intake Prompt
 
 > [!IMPORTANT]
-> **Mandatory User Question Gate**: `@shifu` **MUST NOT** silently choose or assume presentation options. These 4 questions are asked in **Phase 1** of `/craft-lesson` (before any research). If you are running `step-04d-presentation.md` standalone and the 4 parameters were NOT collected in Phase 1, `@shifu` **MUST ask the user** the 4 Presentation Intake Questions before proceeding to step 3 (unless the user explicitly provided all 4 parameters in their initial prompt):
+> **Mandatory User Question Gate**: `@shifu` **MUST NOT** silently choose or assume presentation options. Question 1 (audience) is answered by Phase 1's audience calibration, and questions 2-4 are asked in **Phase 1** of `/craft-lesson` (before any research). If you are running `step-04d-presentation.md` standalone and the 4 parameters were NOT collected in Phase 1, `@shifu` **MUST ask the user** the 4 Presentation Intake Questions before proceeding to step 3 (unless the user explicitly provided all 4 parameters in their initial prompt):
 
 1. **Audience Scope & Profile**: Is this Internal (Company/Team roles & topic level) or External (Public/Course target group & background)?
 2. **Presentation Style Archetype**: 🎓 *EdTech Masterclass*, 🎯 *Executive Briefing*, 🌟 *Keynote Narrative*, 🛠️ *Technical Deep-Dive*, 📚 *Educational Workshop*, 💼 *Product Pitch*, or ⚡ *Lightning Blitz*?
@@ -61,6 +61,6 @@ node .agents/scripts/orchestrator_state.js complete --agent shifu --artifact art
 This refreshes `project-context.md` (Session Activity, Phase/Blockers/Repository/Stack) and records the milestone. Do NOT defer recording to the end of the workflow — if the user stops after this format, context must already reflect it.
 
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step presentation`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 4d`
 
 

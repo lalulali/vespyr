@@ -16,7 +16,7 @@ Gather authoritative domain knowledge, mental models, core trade-offs, and pract
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step research`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 2a`
 
 ### 1. Delegate Research Task
 
@@ -48,6 +48,6 @@ Present the extracted research summary and scope boundaries to the user:
 ```
 
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step research`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 2a`
 
 

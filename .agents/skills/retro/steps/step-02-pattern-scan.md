@@ -37,7 +37,7 @@ Flag when an episode appears:
 - Under different contexts (different features, different cycles)
 
 ## Output
-`artifacts/output/09-retro/pattern-scan.md` — list of recurring patterns with source references.
+A "Patterns" section of `artifacts/output/09-retro/retro-digest.md` (written in step 4) — list of recurring patterns with source references. No separate file: nothing reads one.
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 2`

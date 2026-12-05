@@ -120,6 +120,3 @@ Compaction is **word-based**, matching `.agents/scripts/compaction_guard.js` (th
 
 `project-context.md` is never compacted (static file). When a file exceeds its threshold, the oldest `resolved`/`stale` entries are archived. Archived entries remain searchable via `@memory-controller search`.
 
-## State machine integration
-
-After write: `node .agents/scripts/orchestrator_state.js complete --agent memory-controller --artifact {file}`

@@ -71,7 +71,7 @@ The gate verdict locks FIRST — route from the locked verdict, never reshape th
 - Pass `artifacts/output/01-discovery/brainstorming-session.md` path + the sharpened topic as the subject in either case. Grill-me = one mind going deep (proposer's conviction); roundtable = N independent minds colliding (what no single persona can think).
 - Log every override as `[ROUTING-OVERRIDE: default -> chosen -- reason]` **in the session document and the `[BRAINSTORM]` memory entry** — append-only routing record, never in chat (owner `@tech-lead` counts markers per rolling 10 sessions alongside the router log). If overrides exceed ~20% over a rolling 10 sessions, the threshold rule gets revisited (recalibrate count vs kill default).
 
-Write the session output — sharpened topic, method used, key ideas, gate verdict, open questions — to `artifacts/output/01-discovery/brainstorming-session.md`, then record to memory:
+The session file is already written (Step 4). Record the same outcome to memory:
 
 ```
 @memory-controller write active-decisions.md
@@ -184,7 +184,6 @@ Exit 0 conformant · 1 failures · 2 usage/IO error, fail-closed.
 
 ## State machine integration
 
-At start: Run `node .agents/scripts/orchestrator_state.js status`
 At end: Run `node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 01-discovery/brainstorming-session.md`
 
 ## Handoff

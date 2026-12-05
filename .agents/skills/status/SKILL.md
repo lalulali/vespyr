@@ -41,18 +41,14 @@ This returns a health snapshot of all memory files — sizes, entry counts, arch
 
 Read `artifacts/memory/session-summaries/latest.md` directly (it's concise, safe to load in full).
 
-### Step 4: Check active blockers and CRs
-
-Cross-reference `project-context.md` blockers, `@memory-controller load blockers` output, and the registered blockers and open change requests in `pipeline-state.json`.
-
-### Step 5: Report
+### Step 4: Report
 
 Return a concise, premium status card:
 
 ```
 ## Project Status: {project.name} ({project.type})
 **Active Phase:** {current_phase (validation / exploration / design / development)}
-**Operation Mode:** {from project-context.md}
+**Operation Mode:** {from the Operation Mode line in artifacts/memory/project-context.md}
 
 ### Active Blockers
 {list blockers from pipeline-state.json's blockers list, or "None"}

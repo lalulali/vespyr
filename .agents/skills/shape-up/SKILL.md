@@ -78,12 +78,7 @@ The chat reply is the human surface: plain wording and a link, never a token or 
 (`.agents/references/vespyr-dna.md` §Two surfaces).
 
 ## State & memory integration
-At start, run: `node .agents/scripts/orchestrator_state.js status`
-
-**At start:** Load context before context scan (step-01):
-```
-@memory-controller load founder [shape-up — {idea or feature name}]
-```
+Step 01 loads memory and reads the pipeline status once; this file does not repeat it.
 
 At end: `node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 01-discovery/shaped-brief.md`
 **Memory:** Final step closes with `@memory-controller session-write` — mandatory per GUARDRAILS §Session Continuity.

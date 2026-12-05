@@ -17,7 +17,7 @@ Find what's incomplete. A brief with a verdict but no user specificity, or a pro
 
 ## Process
 > **Tracker:** `node .agents/scripts/step_tracker.js begin --skill validate-idea-edit --step 2`
-`@founder` evaluates each section against these criteria:
+`@founder` evaluates only the sections the user named in step 1b (step 3b revises only those). Mark every other section "not in scope" without grading it. Criteria:
 
 1. **Problem statement** — Is it specific? Can you name a real person with this problem?
 2. **Demand evidence** — Is there a behavioral signal beyond "people say it's interesting"?

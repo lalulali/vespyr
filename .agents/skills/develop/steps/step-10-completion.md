@@ -27,25 +27,12 @@ Finalize the development cycle: verify all completion criteria, write the state,
    not in scope, useless here. Reaching step 10 means the sign-off is in scope, so an absent file
    is a missing deliverable.
 
-   It fails on: no bracketed verdict; `[NO-GO]`; `[GO]` with named conditions; `[GO]` with open
-   findings; `[CONDITIONAL]` with no conditions, or a condition with no owner or no date; a
-   citation to an artifact that does not exist; and a coverage report older than the newest
-   source change.
-
    **Never weaken the gate to pass it.** Fix the sign-off. If a rule is genuinely wrong for this
    project, say so in the handoff rather than editing the rule.
 
-2. Confirm all completion criteria are met:
-   - All tasks in execution plan are complete
-   - Code review passes with no blocking issues
-   - QA validates all acceptance criteria pass (AC-H, AC-U, AC-E)
-   - PM signs off on the feature
-   - Documentation is updated
-   - Security audit passes (if applicable — zero Critical/High)
-   - Performance benchmarks within SLAs (if applicable)
+2. The completion criteria were each gated by an earlier step (6a fidelity, 7 quality gates, 8 PM verification, 9 documentation), so they are not re-ticked by hand here.
 3. Write final `stepsCompleted` to `artifacts/output/05-execution/develop-state.md`.
-4. Run `node .agents/scripts/orchestrator_state.js complete --agent developer --artifact 05-execution/{feature}.md`.
-5. Run `node .agents/scripts/orchestrator_state.js next`.
+4. Run `node .agents/scripts/orchestrator_state.js next`. (`/develop`'s state-machine section already records completion once.)
 
    **Confirm it advanced — or record why it did not. Do not force it.** The phase advances only
    if the pipeline state was seeded by the earlier phases. A tree initialised fresh reports
@@ -72,7 +59,6 @@ Finalize the development cycle: verify all completion criteria, write the state,
    blockers: [list any unresolved blockers]
    ```
 
-5. `@memory-controller status` — report memory file health.
 
 ## Handoff
 - Feature ready to ship → load `launch` skill

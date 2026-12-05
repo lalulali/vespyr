@@ -62,6 +62,9 @@ Write `artifacts/output/02-research/root-cause-analysis.md`:
 | Category | Factor | Impact |
 |----------|--------|--------|
 
+## Validation
+{how this root cause would be checked: the observation, test or data that would confirm it, and what result would disprove it}
+
 ## Next Steps
 - Root cause validated → load `/unpack-problem` or `/shape-up`
 - Need more data → load `/explore-idea`

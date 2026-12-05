@@ -53,10 +53,7 @@ These criteria are the engineering contract. Their quality is decided **now**, i
 - Every user story carries a complete, resolved AC Coverage Self-Audit (all 16 categories)
 - Every story defines at least one acceptance criterion, and every `AC-…` its self-audit cites is one that story actually writes
 - Every Feature's state model names its illegal transitions, and every one of them points at a criterion that exists in the document
-- Every AC referenced in a self-audit resolves to a criterion that story defines
-- Every Feature carries a state model whose illegal transitions each name a criterion
 - All user stories strictly follow the PRD and product spec
-- Cross-validation checklist passes (PM agent Step 4)
 - **Template conformance (mechanical):** `node .agents/scripts/template_conformance.js check --mode create` exits 0. A flat story list, missing Epic/Feature hierarchy, missing per-story metadata, single-line (non-Gherkin) ACs, a dangling self-audit reference, or a Feature without a state model all fail this gate — fix before proceeding. Reasoning smells print as warnings and do not fail the build, but read them.
 
 ## Output

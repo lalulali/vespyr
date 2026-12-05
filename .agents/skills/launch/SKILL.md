@@ -141,5 +141,5 @@ At start: `node .agents/scripts/orchestrator_state.js status`. If uninitialized,
 **Status:** active
 ```
 
-At end: `node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact 06-launch/launch-log.md`
+Step 5 records `launch-log.md` and `post-launch-report.md` where they are written; this file does not repeat the calls.
 **Memory:** Step 05 closes with `@memory-controller session-write` — mandatory per GUARDRAILS §Session Continuity.

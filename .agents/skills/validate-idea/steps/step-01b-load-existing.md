@@ -21,14 +21,7 @@ Read the existing brief, understand its current state, and confirm what the user
 3. Ask the user: **"What specifically do you want to refine? The problem statement, the user, the solution, or the verdict?"**
 
 ## Prerequisites check
-Confirm the brief sections are intact:
-- Problem statement
-- Proposed solution
-- Target user
-- Value proposition
-- Verdict (GO/RESHAPE/NO-GO)
-
-If any core section is missing, flag it immediately — the brief may be corrupted or incomplete. In that case, recommend re-running in create mode.
+If a core section (problem, solution, target user, value proposition or verdict) is missing, flag it immediately: the brief may be corrupted or incomplete, so recommend re-running in create mode.
 
 ## Output
 Loaded brief with user's edit targets identified.

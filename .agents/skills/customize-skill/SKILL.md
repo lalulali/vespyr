@@ -103,17 +103,6 @@ Read the current `SKILL.md` frontmatter and body before editing. Understand the 
    git diff -- .agents/skills/help-me/skills-catalog.json
    ```
 
-### Step 6: Log the Change
-
-Append to `artifacts/memory/active-decisions.md`:
-
-```markdown
-### [DECISION] Customized Skill: <skill-name> [date: YYYY-MM-DD]
-**Changes:** {summary of what was changed and why}
-**Path:** .agents/skills/<skill-name>/SKILL.md
-**Trigger impact:** {new/updated trigger phrases}
-```
-
 ---
 
 ## Troubleshooting & Edge Cases
@@ -143,4 +132,3 @@ Append to `artifacts/memory/active-decisions.md`:
 
 - Updated `SKILL.md` (and any support files) under `.agents/skills/<skill-name>/` — the single source of truth
 - `.agents/skills/help-me/skills-catalog.json` regenerated if a `description` changed
-- `artifacts/memory/active-decisions.md` (audit log entry)

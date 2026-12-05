@@ -19,7 +19,7 @@ Review execution quality, team process, product alignment, and architecture. Sur
 - Were spikes effective at reducing unknowns?
 - What patterns caused rework (spec gaps, architecture unknowns, scope creep)?
 
-**Output:** `artifacts/output/09-retro/execution-review.md`
+**Output:** an "Execution review" section of `retro-digest.md` (step 4)
 
 ## 3b. Process Review
 `@product-manager` reviews team process:
@@ -29,7 +29,7 @@ Review execution quality, team process, product alignment, and architecture. Sur
 - Were the right agents involved at the right times?
 - Were any agents idle when they could have been productive?
 
-**Output:** `artifacts/output/09-retro/process-review.md`
+**Output:** an "Process review" section of `retro-digest.md` (step 4)
 
 ## 3c. Product Review
 `@product-manager` and `@product-designer` review product alignment:
@@ -38,7 +38,7 @@ Review execution quality, team process, product alignment, and architecture. Sur
 - Were there design-spec mismatches that caused rework?
 - What user feedback has come in since launch?
 
-**Output:** `artifacts/output/09-retro/product-review.md`
+**Output:** an "Product review" section of `retro-digest.md` (step 4)
 
 ## 3d. Architecture Review
 `@architect` reviews architectural decisions:
@@ -47,7 +47,7 @@ Review execution quality, team process, product alignment, and architecture. Sur
 - What technical debt was incurred, and is it acceptable?
 - Are there architectural changes needed before the next cycle?
 
-**Output:** `artifacts/output/09-retro/architecture-review.md`
+**Output:** an "Architecture review" section of `retro-digest.md` (step 4)
 
 All reviews use template `.agents/templates/memory/retrospective-template.md`.
 

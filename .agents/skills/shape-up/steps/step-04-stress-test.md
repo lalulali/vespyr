@@ -31,7 +31,7 @@ Push for: a specific technical risk. If the user says "it's straightforward," as
 Push for: a specific failure mode. If the user says "we'll handle it," ask how.
 
 ### F3: Scope vs. value
-**Ask:** "If you could only ship ONE thing from this plan and it had to deliver value on its own — what would it be?"
+**Ask:** Reuse the single capability the user named in step 3. Ask the question again only if step 3 did not produce one: "If you could only ship ONE thing from this plan and it had to deliver value on its own — what would it be?"
 
 Push for: a single capability. If the user names 2+, they haven't found the wedge yet.
 

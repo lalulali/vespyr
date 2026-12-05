@@ -15,7 +15,7 @@ Synthesize extracted concepts into a single authoritative **Master Knowledge Map
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step structure`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 3`
 
 ### 1. Tag Objectives with Bloom's Taxonomy
 
@@ -76,7 +76,7 @@ Present Knowledge Map summary to user and request approval before generating for
 > *"Master Knowledge Map generated at `artifacts/output/teaching/knowledge-map.md`. Approve map to proceed with format generation? [Approve / Modify]"*
 
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step structure`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 3`
 
 
 **Pedagogical structuring:** sequence modules by dependency and Bloom level; every module declares its prerequisite, and no module introduces a concept before its foundation is taught.

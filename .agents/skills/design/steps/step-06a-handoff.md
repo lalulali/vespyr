@@ -37,27 +37,13 @@ Final review, architect phase gate, Kanban seeding, and handoff to develop.
 - No blocking open questions remain ✓
 - UX sign-off (if applicable) ✓
 
-## Template conformance validator (blocking)
+## Mechanical gates (blocking)
 
-The handoff is blocked until this command exits 0 — it is the mechanical enforcement of the two template-conformance checklist lines above (prose "✓" is not sufficient):
+Run the batch once: `node .agents/scripts/gate_preflight.js --root . --track <track> --prototype <file> --json`. It runs `template_conformance.js`, `anti_generic_check.js` and the other read-only gates with their own flags and reports every failure in one pass, so the two checks below are not run separately. The handoff is blocked until it exits 0; prose "✓" above is not sufficient.
 
-```bash
-node .agents/scripts/template_conformance.js check --mode create --json
-```
-
-A compact/off-template `requirements.md` (missing §§1–14, FR/NFR tables) or a flat `user-stories.md` (no Epic/Feature hierarchy, missing metadata, single-line ACs) fails this gate. Fix the documents against their templates — do not waive.
-
-**Also read the `warnings` array in that `--json` output before you hand off.** Warnings never change the exit code — they mark reasoning that deserves a second look, not defects: a story marking 13+ of 16 risk categories N/A, the same N/A reason reused across 3+ stories, or every story carrying an identical criterion count. Each one is a document that was filled in rather than thought through. Ignoring them defeats the reason they exist, so read them and either fix the reasoning or say explicitly why it is sound.
-
-## Anti-generic validator (blocking)
-
-The handoff is blocked until this command exits 0 — it is the mechanical enforcement of the two `design.md` checklist lines above (prose "✓" is not sufficient):
-
-```bash
-node .agents/scripts/anti_generic_check.js check --json
-```
-
-A `design.md` with a banned navy dark surface, a missing/placeholder signature differentiator, an unfilled taste brief, a starter Inspiration shelf, or — for a motion-led Product context (Vibrant Brand-First / Conversion Storefront) — empty Motion tables with no recorded skip, fails this gate. This is the enforcement for the reported "always ends up traditional design" defect. Fix by restarting from the brief — do not waive.
+- **Template conformance:** a compact or off-template `requirements.md` (missing §§1-14, FR/NFR tables) or a flat `user-stories.md` (no Epic/Feature hierarchy, missing metadata, single-line ACs) fails. Fix the documents, do not waive.
+- **Anti-generic:** a `design.md` with a banned navy dark surface, a missing or placeholder signature differentiator, an unfilled taste brief, a starter Inspiration shelf, or (for a motion-led context) empty Motion tables with no recorded skip fails. Restart from the brief; do not waive.
+- **Read the `warnings` array too.** Warnings never change the exit code. They mark reasoning that deserves a second look: a story marking 13+ of 16 risk categories N/A, the same N/A reason reused across 3+ stories, or every story carrying an identical criterion count. Fix the reasoning or say explicitly why it is sound.
 
 ## Motion spec validator (blocking when motion is in scope)
 

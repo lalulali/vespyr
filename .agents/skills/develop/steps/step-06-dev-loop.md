@@ -123,8 +123,7 @@ Follow these explicit step-by-step state transitions for every task during the d
 4. **Integration Complete (Review → Done)**:
    - When `@tech-lead` merges the approved branch and integration tests pass, move entry under `### Done`.
    - Change checkmark to completed (`- [x]`).
-   - Record completion timestamp and calculate cycle time:
-     `[Completed: YYYY-MM-DD HH:mm] [Cycle Time: X hours Y mins]` (where `Cycle Time = Completed Time - Started Time`).
+   - Record the completion timestamp: `[Completed: YYYY-MM-DD HH:mm]`. (No cycle time: nothing reads it.)
 
 ## Loop limit
 Max 2 review cycles per task. After 2 cycles of unresolved issues, escalate to `@tech-lead`.

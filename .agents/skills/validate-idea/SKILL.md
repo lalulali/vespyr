@@ -90,8 +90,7 @@ zero-friction round is visible in the transcript instead of hiding in prose:
 [SPC: <one-line adversarial probe> → <survived | cracked: what gave>]
 ```
 
-A round that closes with no `[SPC:]` line and no red flag is an unexamined round. Coverage is
-exercised by `evals/suites/invariants/validate-idea-no-go.json`.
+A round that closes with no `[SPC:]` line and no red flag is an unexamined round.
 
 ## Session durability (long Socratic sessions)
 

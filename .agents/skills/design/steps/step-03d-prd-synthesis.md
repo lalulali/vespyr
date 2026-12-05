@@ -64,8 +64,6 @@ This is a recommendation, not a gate — do not block handoff on it (a hard gate
 - Any required PRD or user-story template section/field is missing
 - **`node .agents/scripts/template_conformance.js check --mode reverse` exits non-zero** (mechanical enforcement of the full-template gate — a compact/off-template substitute fails here)
 - Any authored statement without a ledger row or `[OPEN]` row (grounding violation)
-- **A story missing its AC Coverage Self-Audit block, or a self-audit whose category lines are not resolved (bare `N/A`, placeholder, or blank instead of an AC reference or a concrete `N/A because …`) — caught by `template_conformance.js`. The gate never counts ACs; it checks that each risk category was actually reasoned about.**
-- **A self-audit cites an `AC-…` that the story does not define** — the category was resolved on paper against a criterion that does not exist. Fix the reference or write the criterion.
 - **Any AC in reverse mode is missing its `[prototype L-NN]` / `[derived]` source tag** — the tag is what keeps a derived criterion from inventing a capability.
 - **A Feature has no state model, or an illegal transition names no criterion** — illegal transitions are where reverse-mode coverage fails, and per-story reasoning cannot see them.
 - **A `[DEFERRED TO SPEC]` ledger row is missing from the Deferred-Evidence AC Focus block** — the rows no prototype could witness are the ones most likely to have thin coverage.

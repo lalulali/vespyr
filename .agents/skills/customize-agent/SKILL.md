@@ -127,22 +127,11 @@ Check the JSON output:
 
 Report to the user:
 ```
-Customization applied to @<agent>:
+Override written for @<agent> (no runtime reads .agents/custom yet; see the Known gap above):
   temperature: 0.1 → 0.5
   model: unchanged (claude-sonnet-4.6)
 
 Override file: .agents/custom/<agent>.toml
-```
-
-### Step 6: Log the Change
-
-Append to `artifacts/memory/active-decisions.md`:
-
-```markdown
-### [DECISION] Customized @<agent> [date: YYYY-MM-DD]
-**Changes:** {summary of what was changed and why}
-**Override file:** .agents/custom/<agent>.toml
-**Status:** active
 ```
 
 ---
@@ -179,4 +168,3 @@ Append to `artifacts/memory/active-decisions.md`:
 ## Output Artifacts
 
 - `.agents/custom/<agent>.toml` (the override file)
-- `artifacts/memory/active-decisions.md` (audit log entry)

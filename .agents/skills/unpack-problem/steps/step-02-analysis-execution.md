@@ -19,7 +19,7 @@ This step invokes the 4 standalone design thinking skills as sub-steps. Each is 
 
 | Analysis | Sub-skill | Output file |
 |----------|-----------|-------------|
-| Root cause | `/root-cause` | `root-cause-analysis.md` |
+| Root cause | `/root-cause` | `root-cause-analysis.md` → **Validation** (how this root cause would be checked) |
 | Empathy | `/empathy-map` | `empathy-map.md` |
 | Journey | `/journey-map` | `journey-map.md` |
 | JTBD + HMW | `/jtbd` | `jtbd-hmw.md` |
@@ -61,8 +61,8 @@ readers get silently incompatible documents.
 | `journey-map.md` | Phases before / at / after the pain point, each with: user goal, action, touchpoint, emotion, friction → the moment the pain is created → where a fix would land |
 | `jtbd-hmw.md` | **Template exists** — `.agents/templates/discovery/jtbd-hmw.md`. Use it; do not improvise. JTBD must follow "When {context}, I want to {action}, so I can {outcome}", and every HMW question must be open-ended |
 
-Every row also carries the resolved `[AUTO-DRAFT: …]` or `[USER-SOURCED: …]` label and its riskiest
-assumption.
+Every row also carries the resolved `[AUTO-DRAFT: …]` or `[USER-SOURCED: …]` label, an `**Evidence basis:**` line, and its riskiest
+assumption (the canvas gate requires the evidence-basis line).
 
 Log the resolved tier: `node .agents/scripts/roundtable_eval.js log --mode <native|solo|refused> --tool unpack-problem --topic "{problem statement}" --agents "@product-manager,@user-researcher"`.
 
@@ -90,13 +90,17 @@ If the problem brief reveals that user research is needed before analysis can be
 
 ## Output validation
 
-After producing all artifacts, verify — each line is a real check, not a vibe:
+After producing all artifacts, run the mechanical canvas gate on each one. It checks the depth of the root-cause chain, all four empathy quadrants, the before/during/after journey, the JTBD template and open-ended HMW questions, so none of that is re-checked by hand here:
 
-- Root cause is deeper than the symptom (at least 3 whys deep)
-- Empathy map has entries in all 4 quadrants
-- Journey map covers before/during/after the pain point
-- JTBD statements follow the "When/I want to/so I can" template
-- HMW questions are open-ended (not yes/no)
+```bash
+node .agents/scripts/discovery_canvas_check.js check --kind root-cause --file artifacts/output/02-research/root-cause-analysis.md --json
+node .agents/scripts/discovery_canvas_check.js check --kind empathy-map --file artifacts/output/02-research/empathy-map.md --json
+node .agents/scripts/discovery_canvas_check.js check --kind journey-map --file artifacts/output/02-research/journey-map.md --json
+node .agents/scripts/discovery_canvas_check.js check --kind jtbd --file artifacts/output/02-research/jtbd-hmw.md --json
+```
+
+The gate cannot see these three, so check them yourself:
+
 - **Every artifact carries its `[AUTO-DRAFT: …]` or `[USER-SOURCED: …]` label** and names its riskiest assumption
 - **Every artifact matches its declared shape contract** in §Artifact shape contracts
 - No artifact asserts an observed user fact or an attributed quote that no human supplied

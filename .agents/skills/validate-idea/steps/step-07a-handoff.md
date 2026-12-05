@@ -40,8 +40,7 @@ Only run this when a verdict was actually issued. On an incomplete session, leav
 untouched and say why.
 
 ## Memory closeout
-`@memory-controller write active-decisions.md` — persist the verdict (bracketed) and key premises.
-`@memory-controller session-write` — summarize decisions, next step, blockers.
+Write the verdict and the session summary once, with the templates in `SKILL.md` §Memory integration (bracketed verdict token, key premises, next step, blockers).
 
 ## Handoff routing
 - **GO** → load `explore-idea`. The validation brief feeds into research. Research agents focus on the open questions listed in the brief.

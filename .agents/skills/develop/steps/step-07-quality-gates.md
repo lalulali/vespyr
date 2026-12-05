@@ -122,30 +122,7 @@ parses the verdict, cross-checks it against `qa-report.md`, recomputes the conte
 signature, checks today's date, and verifies cited evidence. Generate the signature with
 `node .agents/scripts/qa_check.js signature` after the final report write.
 
-**This file is the terminal gate of the pipeline, and until now nothing produced it.** `/develop`'s
-Done-when required it, `/launch` halts when it is "missing or is not `GO`/`CONDITIONAL`", and
-`qa-engineer.md` specified its contents — but no step, script, or template in the engine wrote
-it. `/develop` would report completion and `/launch` would then halt on a document nobody had
-been asked to author.
-
-Requirements, all enforced by `develop_completion_check.js`:
-
-- **A bracketed verdict** — `VERDICT: [GO]`, `[CONDITIONAL]`, or `[NO-GO]`. Bracketed because
-  `tools/eval/lib/ast.js` reads that form. An unbracketed sentence is not a verdict.
-- **`[NO-GO]` cannot complete a cycle.** It is a verdict, not a completion.
-- **`[GO]` with named conditions is a contradiction** — a condition is a blocking finding, so
-  that state is `[CONDITIONAL]`.
-- **`[CONDITIONAL]` requires every condition to carry an owner and a date.** An unowned
-  condition is a wish; an undated one will be renewed silently.
-- **Every cited artifact must exist on disk.** A sign-off citing evidence that is not present
-  is uncited, not signed off (DNA 5).
-- **Deferrals are capped here.** A deferral row in the coverage report carries an owner and a
-  date; at sign-off it closes or becomes a named condition. It may not be renewed silently.
-- **The coverage report must be newer than the newest source change.** A stale report describes
-  code that no longer exists — `qa-engineer.md` already required the refresh, and nothing
-  enforced it until this gate.
-- **Coverage is counted, not felt.** If no wired tool produced a number, record
-  `coverage: unmeasured` as a spec gap. Never write a percentage you cannot reproduce.
+The rules (bracketed verdict, `[NO-GO]` cannot complete, `[CONDITIONAL]` needs an owner and a date per condition, cited artifacts must exist, deferrals capped, coverage report newer than the newest source change, coverage counted not felt) are enforced by `develop_completion_check.js` and spelled out in the sign-off template. Do not restate them here.
 
 ## 7g. UTTERLY SATISFIED collaboration gate
 

@@ -240,7 +240,6 @@ node .agents/scripts/orchestrator_state.js complete --agent product-manager --ar
 node .agents/scripts/orchestrator_state.js complete --agent product-designer --artifact 07-iteration/iteration-spec.md
 node .agents/scripts/orchestrator_state.js complete --agent architect --artifact 07-iteration/iteration-adr.md
 node .agents/scripts/orchestrator_state.js complete --agent tech-lead --artifact 07-iteration/iteration-plan.md
-node .agents/scripts/orchestrator_state.js complete --agent developer --artifact 07-iteration/iteration-results.md
 ```
 
-Record only the artifacts actually produced. The `iteration-results.md` triggers an automatic code-graph refresh (because the producing agent is `developer`), so the next iteration's planning has a current dependency view.
+Record only the artifacts actually produced. `iteration-results.md` is recorded in step 05, where it is written; that call triggers an automatic code-graph refresh (because the producing agent is `developer`), so the next iteration's planning has a current dependency view.

@@ -16,21 +16,21 @@ metadata:
 
 Direct entry point for the **Vespyr Core Deslop & Plain-Clarity Engine** (`DNA 7 §6`, alias for `/humanize`). Identifies and removes statistical AI writing tells, replaces pretentious or fancy vocabulary (`utilize`, `elucidate`, `ameliorate`, `juxtaposition`, `ubiquitous`, `ephemeral`, `endeavor`, `commence`) with simple everyday words (`use`, `explain`, `fix`, `contrast`, `everywhere`, `brief`, `try`, `start`), and eliminates circumlocution that circles around the point (`came to the realization that` -> `realized`, `in the process of` -> cut).
 
-Operates on the **44-Pattern Catalog** (`references/patterns.md`), the multi-locale lexicon (`references/anti-slop-lexicon.json`), and the deterministic linter (`scripts/prose_linter.js`).
+Operates on the **44-Pattern Catalog** (`.agents/skills/humanize/references/patterns.md`), the multi-locale lexicon (`.agents/skills/humanize/references/anti-slop-lexicon.json`), and the deterministic linter (`.agents/skills/humanize/scripts/prose_linter.js`). This alias carries no copies of them.
 
 ## When to use
 
 - When the user invokes `/deslop` or asks to "deslop this", "strip the AI slop", "stop using fancy words", or "make this easier to understand".
 - Before shipping any PRD, specification, guide, lesson, or document to ensure every sentence passes the One-Read Windowpane Test.
 - Detect-only requests ("does this read like AI?", "audit this draft"): follow Detect Mode in `.agents/skills/humanize/SKILL.md` and do not rewrite.
-- Standalone deterministic lint check: `node .agents/skills/deslop/scripts/prose_linter.js --file <path>`
+- Standalone deterministic lint check: `node .agents/skills/humanize/scripts/prose_linter.js --file <path>`
 - Explainer check (research, teaching, onboarding, guides): add `--explainer --cold-reader` before saving
 
 ## Workflow
 
 1. **Run the Deterministic Linter (if operating on a file):**
    ```bash
-   node .agents/skills/deslop/scripts/prose_linter.js --file <path>
+   node .agents/skills/humanize/scripts/prose_linter.js --file <path>
    ```
 2. **Execute the Full Humanize & Plain-Clarity Pass:**
    Follow the complete workflow in `.agents/skills/humanize/SKILL.md`:

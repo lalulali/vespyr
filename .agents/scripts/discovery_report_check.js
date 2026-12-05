@@ -221,10 +221,11 @@ function check(root, reportPath, jsonMode) {
     sources,
     failures,
     knownGap:
-      'problem-space-brief.md and usability testing data are declared inputs with NO producer in ' +
-      'this repo. They are disclosed rather than required, because a hard requirement with no ' +
-      'producer makes the skill permanently unsatisfiable — the qa-signoff.md deadlock. Usability ' +
-      'testing in particular is a real capability gap, not a wiring bug.',
+      'Usability testing data is a declared input with no producer in this repo, and ' +
+      'problem-space-brief.md (written by /unpack-problem) may not exist yet. Both are disclosed ' +
+      'rather than required, because a hard requirement with no producer makes the skill ' +
+      'permanently unsatisfiable — the qa-signoff.md deadlock. Usability testing in particular is ' +
+      'a real capability gap, not a wiring bug.',
     note:
       'Provenance and input conformance only. This cannot verify the synthesis — whether the ' +
       'connections drawn between findings are real, or whether the report is fit to show a ' +

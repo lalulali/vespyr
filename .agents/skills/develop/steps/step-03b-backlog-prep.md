@@ -15,6 +15,8 @@ output_contract:
 ## Goal
 Produce the execution plan: task breakdown, estimates, dependencies, and parallelism decisions. This document gates all development work.
 
+**If `/plan` already wrote it, reuse it.** When `artifacts/output/05-planning/execution-plan.md` exists and `node .agents/scripts/execution_plan_check.js --require-plan` exits 0, do not regenerate the plan and do not run the `complete` call below (`/plan` already did). Run `node .agents/scripts/worktree.js list` first and create worktrees only for parallel slots that have none, reusing the names `/plan` allocated; a run that does both must not end with two sets.
+
 ## Inputs
 - `artifacts/output/03-strategy/user-stories.md`
 - `artifacts/output/05-planning/kanban.md` — **may not exist yet.** This step runs *before*

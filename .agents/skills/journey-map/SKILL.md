@@ -62,22 +62,12 @@ Write `artifacts/output/02-research/journey-map.md`:
 | 1. Awareness | {where} | {what} | 😃/😐/😟 {why} | {pain} | {fix} |
 
 ## Emotional Arc
-| Stage | Emotion | Intensity (1-5) | Driver |
-|-------|---------|------------------|--------|
-| Awareness | 😃/😐/😟 | {n} | {why} |
-| Consideration | 😃/😐/😟 | {n} | {why} |
-| Decision | 😃/😐/😟 | {n} | {why} |
-| Onboarding | 😃/😐/😟 | {n} | {why} |
-| Ongoing use | 😃/😐/😟 | {n} | {why} |
-| Exit | 😃/😐/😟 | {n} | {why} |
+Emotion per stage is in the Journey Stages table above; add its intensity (1-5) there, as `😟 {why} (4)`.
 
 **Arc summary:** {one line — where it peaks, where it bottoms out, and the single stage that flips it}
 
 ## Key Friction Points
 1. **{stage}:** {friction} — Impact: {High/Med/Low}
-
-## Priority Opportunities
-1. **{stage}:** {opportunity} — Effort: {High/Med/Low}, Impact: {High/Med/Low}
 ```
 
 ## Done when — checked mechanically

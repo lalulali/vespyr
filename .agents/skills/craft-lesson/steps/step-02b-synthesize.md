@@ -16,7 +16,7 @@ Extract, deconstruct, and structure existing unstructured material (draft notes,
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step synthesize`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 2b`
 
 ### 1. Read & Deconstruct Raw Material
 
@@ -47,6 +47,6 @@ Present the synthesis analysis and gap report to the user:
 ```
 
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step synthesize`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 2b`
 
 

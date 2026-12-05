@@ -135,21 +135,16 @@ Follow `.agents/references/citation-format.md` and `.agents/references/vespyr-dn
 ```
 node .agents/scripts/orchestrator_state.js session-start --agent <name> --domain <domain> --goal "{goal}"
 ```
+
+### Pipeline Bookkeeping (NON-NEGOTIABLE)
+After all deliverables are saved and memory writes are complete, run `node .agents/scripts/orchestrator_state.js complete --agent <name> --artifact <relative-path-to-artifact>`. If executing a skill with step files, run the `begin` and `complete` calls shown in each step file.
 ````
 
 Keep it minimal and role-specific. Do not copy blocks the agent doesn't need. Replace every placeholder before continuing: `icon` must be a single emoji, `description` at least 10 characters, `version` semver, and `origin` must be `core`, `custom`, or `module:<name>` — these are enforced by `validate_frontmatter.js`.
 
-### Step 4: Enrich with Standard Blocks
+### Step 4: Standard blocks
 
-Run the standard enrichment scripts to inject canonical sections. They take no arguments, process all agents in `.agents/agents/`, and are idempotent (they only add missing sections):
-
-```bash
-node .agents/scripts/add-identity-block.js
-node .agents/scripts/add-citation-protocol.js
-node .agents/scripts/add-pipeline-bookkeeping.js
-```
-
-Role-scoped script (`add-socratic-stance.js`) only applies to agents with a defined stance entry and will skip a new custom agent — write the `## Socratic Stance` section manually if the role is reasoning-based. (`add-delegation-contract.js` deleted 2026-09-09: it injected the banned trio mapping. Write capability-based delegation manually.)
+The `add-identity-block.js`, `add-citation-protocol.js` and `add-pipeline-bookkeeping.js` scripts only visit a fixed list of the built-in agents, so they never touch a new one. The Step 3 scaffold already carries the identity block, the Citation Protocol and the Pipeline Bookkeeping block. Write the `## Socratic Stance` section by hand if the role is reasoning-based. (`add-socratic-stance.js` only covers agents with a defined stance entry; `add-delegation-contract.js` was deleted 2026-09-09 because it injected the banned trio mapping, so write capability-based delegation manually.)
 
 ### Step 5: Write the Per-Agent Socratic Reference
 
@@ -178,17 +173,6 @@ Add the new agent to every catalog that lists personas:
 4. Confirm the identity block, socratic stance, and citation protocol are present.
 5. Confirm the agent writes its deliverables to its designated path under `artifacts/output/<phase-or-topic>/`.
 
-### Step 8: Log the Creation
-
-Append to `artifacts/memory/active-decisions.md`:
-
-```markdown
-### [DECISION] Created Agent: @<name> [date: YYYY-MM-DD]
-**Purpose:** {summary of role}
-**Path:** .agents/agents/<name>.md
-**Socratic file:** .agents/references/socratic/<name>.md
-```
-
 ---
 
 ## Troubleshooting & Edge Cases
@@ -197,7 +181,7 @@ Append to `artifacts/memory/active-decisions.md`:
 |---|---|---|
 | `resolve_agents.js` fails to parse | Malformed YAML frontmatter (bad indentation, unquoted special chars) | Fix frontmatter; validate against an existing agent file |
 | Agent doesn't load in harness | File not at `.agents/agents/<name>.md` or name mismatch with folder | File name MUST match `name` field (kebab-case) |
-| Missing standard sections | Enrichment scripts not run | Run the `add-*` scripts from Step 4 |
+| Missing standard sections | The scaffold blocks were dropped | Copy them back from the Step 3 scaffold or from an existing agent such as `developer.md` |
 | Role overlaps existing agent | No collision check performed | Re-check `agent-contracts.md`; extend the existing agent or narrow the new role's contract |
 
 ---
@@ -216,4 +200,3 @@ Append to `artifacts/memory/active-decisions.md`:
 - `.agents/agents/<name>.md` (the agent persona)
 - `.agents/references/socratic/<name>.md` (per-agent Socratic rules)
 - Updated catalogs: `AGENTS.md`, `agent-contracts.md`, `workflow.md`, `phase-table.md` (as applicable)
-- `artifacts/memory/active-decisions.md` (audit log entry)

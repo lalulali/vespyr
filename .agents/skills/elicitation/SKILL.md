@@ -28,7 +28,7 @@ Loads the method registry (`methods.csv`), matches the top 5 methods against the
 
 ## When invoked indirectly
 
-When another skill or process calls this one mid-flight, apply the methods to the section just produced, then return the enhanced content to the caller with the Critique coverage line. Do not open the options menu — an indirect invocation wants the work done, not a chooser.
+When another skill or process calls this one mid-flight, apply the methods to the section just produced, then return the enhanced content to the caller. Enumerate the section's critique points before executing and return the Critique coverage line with it (canon: `.agents/references/point-coverage.md`). Do not open the options menu — an indirect invocation wants the work done, not a chooser.
 
 ---
 
@@ -65,18 +65,6 @@ artifact, and whether a skip reason is honest. Those need a human who was in the
 
 ---
 
-## INTEGRATION (When Invoked Indirectly)
-
-When invoked from another prompt or process:
-
-1. Receive or review the current section content that was just generated
-2. Apply elicitation methods iteratively to enhance that specific content
-3. Return the enhanced version back when the user selects 'x' to proceed
-4. The enhanced content replaces the original section content in the output document
-5. Enumerate the section's critique points before executing and return the Critique coverage line with the enhanced content (canon: `.agents/references/point-coverage.md`)
-
----
-
 ## Harness-Neutral Delegation (Tiered Dispatch)
 
 Multi-persona methods derive their value from genuinely independent critique. In-context roleplay of multiple specialists is the opinion-merging failure mode — it is prohibited as a substitute for dispatch.
@@ -105,13 +93,6 @@ node .agents/scripts/resolve_agents.js
 
 The resolver scans `.agents/agents/*.md` and returns each agent's configuration, including `code` (filename), `human_name`, and `description` (title). This roster identifies the specialist personas available for dispatch (like `@architect`, `@security-engineer`, or `@qa-engineer`) when executing collaboration or critique methods (see Harness-Neutral Delegation).
 
-#### CSV Structure
-
-- **category:** Method grouping (core, structural, risk, etc.)
-- **method_name:** Display name for the method
-- **description:** Rich explanation of what the method does, when to use it, and why it's valuable
-- **output_pattern:** Flexible flow guide using arrows (e.g., "analysis → insights → action")
-
 #### Context Analysis
 
 - Use conversation history
@@ -121,7 +102,7 @@ The resolver scans `.agents/agents/*.md` and returns each agent's configuration,
 
 1. Run the method matching script to dynamically identify the top 5 most relevant elicitation methods for the current context (the active document, artifact name, or task details):
    ```bash
-   node .agents/scripts/match_methods.js --context "[sharpened topic from Step 0 + artifact name + current section]"
+   node .agents/scripts/match_methods.js --source elicitation --context "[sharpened topic from Step 0 + artifact name + current section]"
    ```
 2. Read the JSON output of the script to obtain the recommended methods.
 3. Present these 5 matched methods to the user in the options display format.
@@ -236,16 +217,7 @@ to tell which.
 - **Stop when the answer needs something that does not exist yet.** Some critique questions cannot be settled by re-reading the content — *"does this interaction feel right?"* and *"is this the right split?"* need something to react to. When a method's output would be guesswork, **say so and name what to build or measure first**, rather than producing confident-sounding critique. *Levered from `/grill-me`'s ungrillable boundary, 2026-10-14.*
 - **You are the sycophant here.** A critique that agrees with everything the artifact already says is not a critique — it is a summary with extra steps. If every method confirmed the existing draft, say that plainly; a no-change verdict is a legitimate outcome and a hollow one is not.
 - Focus on actionable insights
-- **Stay relevant:** Tie elicitation to specific content being analyzed (the current section from the document being created unless user indicates otherwise) and to the Step-0 sharpened topic. If the topic shifts mid-session, re-run Step 0 — never critique a moving target silently.
-- **Identify personas:** For multi-persona methods, identify each dispatched persona by name and source file; for single-persona methods, critique in-context and label the output as one perspective.
-- **Critical loop behavior:** Always re-offer the options card after each method execution
-- Continue until user selects 'x' to proceed with enhanced content, confirm or ask the user what should be accepted from the session
-- Each method application builds upon previous enhancements
 - **Content preservation:** Track all enhancements made during elicitation
-- **Iterative enhancement:** Each selected method (1-5) should:
-  1. Apply to the current enhanced version of the content
-  2. Show the improvements made
-  3. Return to the prompt for additional elicitations or completion
 
 ---
 

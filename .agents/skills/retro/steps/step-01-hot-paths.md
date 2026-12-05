@@ -45,7 +45,7 @@ Surfaces the top token consumers per phase, slowest agents, and optimization opp
 - Launch success rate, rollback frequency, mean time to deploy
 
 ## Output
-`artifacts/output/09-retro/data-collection.md` — use template `.agents/templates/memory/retrospective-template.md`
+A "Data collection" section of `artifacts/output/09-retro/retro-digest.md` (written in step 4) — use template `.agents/templates/memory/retrospective-template.md`. No separate file: nothing reads one.
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 1`

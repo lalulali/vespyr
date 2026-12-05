@@ -73,10 +73,9 @@ chat (`.agents/references/vespyr-dna.md` §Two surfaces). The gates read the fil
 ```bash
 node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 01-discovery/shaped-brief.md
 ```
-- `@memory-controller write active-decisions.md` (persist decisions).
 - `@memory-controller session-write` (summarize decisions, next steps, blockers).
 
 ## Delegation
-- **Memory:** @memory-controller for active-decisions and session-write
+- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill shape-up --step 6`

@@ -15,7 +15,7 @@ Produce a compact, highly scannable quick reference cheatsheet saved to `artifac
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step cheatsheet`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 4c`
 
 ### 1. Read Knowledge Map
 
@@ -47,6 +47,6 @@ node .agents/scripts/orchestrator_state.js complete --agent shifu --artifact art
 This refreshes `project-context.md` (Session Activity, Phase/Blockers/Repository/Stack) and records the milestone. Do NOT defer recording to the end of the workflow — if the user stops after this format, context must already reflect it.
 
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step cheatsheet`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 4c`
 
 

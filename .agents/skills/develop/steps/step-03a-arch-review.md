@@ -33,7 +33,7 @@ Max 2 revision cycles. After 2 cycles with unresolved gaps, escalate to `@founde
 
 
 ## Output
-Review notes in `artifacts/output/05-planning/` (inline with execution-plan prep).
+Findings go in the Risk Register section of `artifacts/output/05-planning/execution-plan.md` (or `none`). No separate review file.
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 3a`

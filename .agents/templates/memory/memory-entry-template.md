@@ -100,7 +100,7 @@ Google OAuth2 client ID was pending approval from the platform team. Blocked US-
 Three stories in Sprint 4 required rework because edge cases (concurrent session handling) were not in the acceptance criteria. @product-manager and @qa-engineer should review edge cases together before stories enter development. Add a "concurrent access" checklist item to the story template.
 
 **Status:** active
-**References:** artifacts/output/09-retro/execution-review.md
+**References:** artifacts/output/09-retro/retro-digest.md
 ```
 
 ### Bad entry — do not write like this

@@ -142,10 +142,7 @@ Invoke `@researcher market` to validate market potential:
 
 **Input:** validation brief or idea brief
 **Output:** `artifacts/output/02-research/market-analysis.md`
-**Completion:** Run immediately when complete:
-```bash
-node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/market-analysis.md
-```
+The step file records this artifact when it is written.
 
 #### Step 2b: Competitor Analysis ⟨parallel with 2a⟩
 
@@ -160,10 +157,7 @@ Invoke `@researcher competitive` to map the landscape:
 
 **Input:** validation brief or idea brief
 **Output:** `artifacts/output/02-research/competitive-analysis.md`
-**Completion:** Run immediately when complete:
-```bash
-node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/competitive-analysis.md
-```
+The step file records this artifact when it is written.
 
 #### Step 2c: User Research ⟨after 2b⟩
 
@@ -178,10 +172,7 @@ Invoke `@user-researcher` to validate user needs:
 
 **Input:** validation brief or idea brief + `artifacts/output/02-research/competitive-analysis.md`
 **Output:** `artifacts/output/02-research/user-personas.md`
-**Completion:** Run immediately when complete:
-```bash
-node .agents/scripts/orchestrator_state.js complete --agent user-researcher --artifact 02-research/user-personas.md
-```
+The step file records this artifact when it is written.
 
 ### Phase 3: Founder Review (gate)
 
@@ -263,15 +254,7 @@ Then run `next` to confirm the current phase expects exploration work.
 
 ### At End — Record Completion
 
-Record each artifact produced, in this order. The first one transitions the project out of validation; the rest record research outputs.
-
-```bash
-node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 01-discovery/idea-brief.md
-node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/market-analysis.md
-node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/competitive-analysis.md
-node .agents/scripts/orchestrator_state.js complete --agent user-researcher --artifact 02-research/user-personas.md
-node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 02-research/research-synthesis.md
-```
+Each artifact is recorded by the step that writes it: `idea-brief.md` in Phase 1 above, then `complete` in steps 02a, 02b, 02c and 03. Do not repeat the calls here.
 
 `research-synthesis.md` is last because it consumes all three research artifacts; recording it before they
 exist would put a gate on the state machine with no evidence behind it.

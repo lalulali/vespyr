@@ -23,17 +23,7 @@ Before stress-testing, catalog everything that's unverified, assumed, or unclear
 3. **Missing answers** — Q1-Q7 questions that were skipped or answered weakly.
 4. **Logical gaps** — conclusions that don't follow from the evidence presented.
 
-## Categorization
-Tag each open question by branch:
-- `[PRODUCT]` — product requirements, scope, features
-- `[ARCH]` — architecture, tech choices, trade-offs
-- `[EDGE]` — edge cases, failure modes, corner conditions
-- `[CODE]` — codebase logic, implementation details
-- `[COST]` — cost, timeline, resource assumptions
-- `[RISK]` — risk factors, unknowns, dependencies
-- `[SUCCESS]` — success criteria, measurability, signal
-
 ## Output
-A categorized inventory of open questions, ranked by severity (blocker / major / minor).
+A list of open questions, ranked by severity (blocker / major / minor). Step 02c seeds each of its own branch questions with the top open question found here, so no per-branch tagging is needed.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill validate-idea-validate --step 1`

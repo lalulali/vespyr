@@ -42,21 +42,19 @@ test('plain prose passes with no errors', () => {
   assert.equal(r.valid, true, r.errors.join('; '));
 });
 
-test('linter and lexicon copies are identical across skills and .agents/', () => {
+test('linter and lexicon copies are identical between humanize and .agents/, and deslop carries none', () => {
   const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
   const copies = [
     '.agents/skills/humanize/scripts/prose_linter.js',
-    '.agents/skills/deslop/scripts/prose_linter.js',
     '.agents/scripts/prose_linter.js',
   ].map(read);
   assert.ok(copies.every((c) => c === copies[0]), 'prose_linter.js copies differ');
   const lex = [
     '.agents/skills/humanize/references/anti-slop-lexicon.json',
-    '.agents/skills/deslop/references/anti-slop-lexicon.json',
     '.agents/references/anti-slop-lexicon.json',
   ].map(read);
   assert.ok(lex.every((c) => c === lex[0]), 'anti-slop-lexicon.json copies differ');
-  assert.equal(read('.agents/skills/humanize/references/patterns.md'), read('.agents/skills/deslop/references/patterns.md'));
+  assert.ok(!fs.existsSync(path.join(ROOT, '.agents/skills/deslop/scripts')) && !fs.existsSync(path.join(ROOT, '.agents/skills/deslop/references')), 'deslop is an alias and must not carry copies');
 });
 
 test('phrase rules match whole phrases: "deserves to" and "preserves to" are not "serves to"', () => {

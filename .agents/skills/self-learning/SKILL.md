@@ -95,7 +95,6 @@ No action needed. `@memory-controller` loads `instincts.md` first at step 0.1 of
 ### 5. Maintain
 
 ```bash
-node .agents/scripts/self_learn.js scan                 # writes state/self-learning-digest.md
 node .agents/scripts/self_learn.js scan-patterns --stale  # last_seen > 90d AND occurrences < 3
 node .agents/scripts/self_learn.js instinct-cost --since=7d
 node .agents/scripts/self_learn.js demote-instinct --id=INS-001 --reason="..."
@@ -122,7 +121,6 @@ Stale patterns are archive candidates, not automatic deletions. Demotion is expl
 
 ## Done when
 
-- `scan` produced `state/self-learning-digest.md`.
 - Any promoted pattern shows `occurrences`, `agents`, and `last_seen`.
 - Any instinct has a source pattern, ADR evidence, and a human approval record.
 - Stale patterns and over-cap instincts have named owners (default: @retro Step 1).

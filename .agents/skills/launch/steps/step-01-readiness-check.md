@@ -21,26 +21,7 @@ node .agents/scripts/launch_readiness_check.js check --root . --require-readines
   --scan-allowlist security/reviewed-allowlist.json --json
 ```
 
-**BLIND /LAUNCH RUN 7, @security-engineer seat (P0): the command above used to omit
-`--scan-allowlist`, and with it omitted the gate can never pass on a repository that has a reviewed
-allowlist.** Measured on the same tree, same everything, one flag apart:
-
-| Invocation | Result |
-|---|---|
-| as previously documented | `verdict: FAIL`, 26 findings — the reviewed false positives read as live findings |
-| with `--scan-allowlist` | `verdict: FAIL`, **5 findings**, 21 suppressions |
-
-**Numbers move; re-run rather than quote.** The table above was measured on 2026-10-12 at 29
-suppressions, when the second row read `PASS`. On 2026-10-13 the owner ruled five allowlist entries
-out — agent-context docs that ship to every install, where a suppressed finding would have been
-invisible — giving **5 findings and 21 suppressions**. That row is now a **deliberate, ruled FAIL**,
-and `launch_readiness_check.js check … --require-scan` fails on it by design. Do not read a stale
-`PASS` in this table as current state; run the scan.
-
-A gate whose documented invocation cannot go green is a gate that gets worked around, which is why
-this security leg had never actually run against this tree. Always pass the flag when the repo has a
-reviewed allowlist — and note that **omitting it is fail-closed** (an unfiltered scan finds *more*,
-never fewer), so this is a documentation defect that makes the honest path look broken.
+Always pass `--scan-allowlist` when the repo has a reviewed allowlist: without it the gate can never pass there, and omitting it is fail-closed (an unfiltered scan finds more, never fewer). The scan result moves as the allowlist and the code change, so re-run it rather than quote an old count.
 
 `/launch` had **no mechanical gate at all** until now, and two of its checklist items were
 unfalsifiable. This gate exists to make them falsifiable:
@@ -79,12 +60,7 @@ security review", you have misread it. Two fields exist so you cannot:
 
 ### Findings a human already reviewed
 
-`--scan-allowlist <path>` points the gate at a reviewed allowlist. Use it when the repo has one:
-
-```bash
-node .agents/scripts/launch_readiness_check.js check --root . --require-readiness --require-scan \
-  --scan-allowlist security/reviewed-allowlist.json --json
-```
+`--scan-allowlist <path>` points the gate at a reviewed allowlist (see the command above).
 
 Two rules, both enforced:
 

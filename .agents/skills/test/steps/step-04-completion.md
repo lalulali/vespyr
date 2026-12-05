@@ -17,7 +17,7 @@ Produce the final test report and close the QA cycle.
 
 ### 4a. Compile test report
 
-`@qa-engineer` synthesizes all findings into a single report. Write `artifacts/output/05-execution/quality/test-report.md`:
+`@qa-engineer` synthesizes all findings into a single report. Run `node .agents/scripts/req_to_impl_check.js` once here (the sweep is repo-wide, so per-track runs return the same result) and list every orphan AC under "Orphan ACs" in the report; an unreferenced AC is a defect, not a detail. Write `artifacts/output/05-execution/quality/test-report.md`:
 
 ```markdown
 # Test Report
@@ -30,6 +30,9 @@ Produce the final test report and close the QA cycle.
 |-------|--------|--------|---------|----------|
 | Feature (02a) | {n} | {n} | {n} | {n}% |
 | Full-Cycle (02b) | {n} | {n} | {n} | N/A |
+
+## Orphan ACs
+{output of `req_to_impl_check.js`, or "none"}
 
 ## Enrichment Summary
 - Scenarios discovered: {n}

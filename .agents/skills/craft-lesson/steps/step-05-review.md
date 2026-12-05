@@ -15,7 +15,7 @@ Perform a comprehensive quality audit across all generated educational formats. 
 
 ## Workflow
 
-> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step review`
+> **Tracker:** `node .agents/scripts/step_tracker.js begin --skill craft-lesson --step 5`
 
 ### 1. Execute 3-Vector Quality Audit
 
@@ -64,6 +64,6 @@ Present the final completion report to the user with direct clickable links to a
 ## Delegation
 - **Memory:** @memory-controller for session-write
 
-> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step review`
+> **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 5`
 
 

@@ -99,10 +99,10 @@ narrative. What it can do is stop the narrative implying a verification that nev
 
 ### Known gap — declared inputs with no producer
 
-`problem-space-brief.md` and usability testing data are declared inputs that **no skill in this repo
-produces**. They are disclosed rather than required, deliberately: a hard requirement with no producer
-makes the skill permanently unsatisfiable, which is the `qa-signoff.md` deadlock. Usability testing in
-particular is a **real capability gap, not a wiring bug** — nothing here runs a usability study.
+Usability testing data is a declared input with **no producer** in this repo, and `problem-space-brief.md`
+(written by `/unpack-problem`) may not exist yet. Both are disclosed rather than required, deliberately: a
+hard requirement with no producer makes the skill permanently unsatisfiable, which is the `qa-signoff.md`
+deadlock. Usability testing in particular is a **real capability gap, not a wiring bug** — nothing here runs a usability study.
 
 Note on output naming: this skill emits `usability-report.md` **or** `user-research-report.md`,
 depending on whether usability data exists. They are mutually exclusive outputs of this skill, not

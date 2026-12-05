@@ -21,7 +21,7 @@ Persist updated design documents, record decisions, and hand off.
 2. Update dates and revision notes.
 3. Update `artifacts/output/03-strategy/gap-map.md` with the change record from step 03b —
    every revised section, and which finding it closed.
-4. Re-run the design review gate from `steps/step-06a-handoff.md` to confirm all checks pass.
+4. Run the mechanical gates once: `node .agents/scripts/gate_preflight.js --root . --track <track> --prototype <file> --json` (it covers the template, anti-generic and prototype checks). Do not re-run the whole handoff step here.
 
 ## Verdict — Review Gate
 
@@ -52,12 +52,6 @@ Next    : <next step, owner, and what happens to the K remaining>
 The **chat reply carries the plain sentence, the consequence, and the next action — never the
 token or a card field** (SKILL.md §Two surfaces). Bracket the token; the parser only reads
 bracketed forms.
-
-## Gate re-check
-- All artifacts present and valid?
-- No blocking open questions?
-- User stories still aligned with revised PRD?
-- If a prototype is in scope, does `prototype_collab_gate.js verify` still pass for the selected track and reviewed prototype hash?
 
 ## State machine
 ```bash

@@ -57,13 +57,13 @@ With personas and feature scope defined, `@product-manager` generates the PRD:
 - Feature list mapped to personas
 
 If in `semi-autonomous` mode and `FeatureDesignInteraction` is not `false`:
-- **Pause** and present the PRD to the user for validation
+- **Pause** only if the PRD adds scope the user did not already approve in step 01a (the feature list and scope were approved there); otherwise continue
 - Incorporate feedback until approved
 
 ## Gate check before proceeding
 - PRD contains measurable business goals
 - Every feature maps to ≥1 persona
-- PRD validated by user (if semi-autonomous)
+- PRD validated by user (only for scope added since step 01a)
 - Kernel self-validate: run the 8-rule check from `.agents/references/spec-law.md` against SPEC.md before handoff. Fix violations.
 - **Template conformance (mechanical):** `node .agents/scripts/template_conformance.js check --mode create` exits 0. A missing §§1–14 section, FR table, or NFR rows fails this gate — fix before proceeding. This step gates the PRD only; the user-stories half of the same check (per-story self-audit, per-Feature state model, source tags, deferred-evidence focus) is enforced at step 03a/03d and re-run at step-06a.
 

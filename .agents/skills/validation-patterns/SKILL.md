@@ -49,14 +49,7 @@ Load the selected method from `methods.csv`. Design the validation:
 
 ### Step 4: Execute and record
 
-Guide the user through execution. Record results:
-
-```
-@memory-controller write active-decisions.md
-### [VALIDATION] {method name} — {hypothesis} [date: YYYY-MM-DD] [agent: @founder]
-{method used, test design, results, verdict}
-**Status:** active
-```
+Guide the user through execution. Record results with the **Record template** below. It is the shape `validation_record_check.js` gates, so use it as written instead of a shorter form.
 
 ## Output artifacts
 
@@ -136,8 +129,7 @@ Exit 0 conformant · 1 failures · 2 usage/IO error, fail-closed.
 
 ## State machine integration
 
-At start: run `node .agents/scripts/orchestrator_state.js status`
-At end: run `node .agents/scripts/orchestrator_state.js complete --agent founder --artifact validation-results`
+This skill writes a memory entry, not an artifact file, so there is no `complete` call.
 
 ## Handoff
 

@@ -94,13 +94,7 @@ Record the executable set and the blocked set separately, each with its reason. 
 
 **No agent resolves a decision to unblock work.** The executor never selects an option for an owner decision, never records an owner-authored disposition on its own initiative, and never treats a passing check, a panel verdict, a technical review, or an approval claim as a decision. An owner decision stays blocking until the owner rules on it in their own evidence and the three artifacts below agree.
 
-A decision stops blocking dependent work only when three independent artifacts agree. The plan checker resolves a decision only when all three of the following hold:
-
-1. **The plan's own authorization artifact.** The plan carries exactly one `Repository-owner execution authorization` row. Its status cell is not `PENDING`, its scope or evidence cell names that decision ID, its evidence cell holds a real evidence reference, and its claim-status cell labels a recorded claim and never asserts authentication.
-2. **The plan's own decision row.** The plan's decision row for that ID is not `[OPEN]`.
-3. **The external recorded disposition claim.** External maintenance state holds a matching recorded disposition claim for that ID — `status: disposition-claim-recorded`, `claimStatus: not-independently-verified`, `actorTypeClaim: human`, with a non-empty disposition and a non-empty evidence reference — and the plan's decision row cites that same evidence reference.
-
-When all three hold, the decision stops blocking dependent tasks. It remains a recorded claim, never an authenticated approval. When only some hold, the decision stays blocking and the check names the artifact that is missing.
+A decision stops blocking dependent work only when the plan checker resolves it. The rule (the plan's authorization row, the plan's decision row and the external recorded disposition claim must all agree) is defined once in `maintenance-plan` step 3 and enforced by `maintenance_plan_check.js`; it is not restated here. When the checker does not resolve a decision, it stays blocking and the check names the missing artifact. A resolved decision remains a recorded claim, never an authenticated approval.
 
 An owner ruling still lands as a new plan revision, because the decision row and the authorization row live inside the plan: that revision carries the owner's disposition with its evidence, needs a fresh technical review and a fresh owner authorization bound to its own revision and digest, and runs as a new execution run. A plan that marks a decision resolved without the matching external disposition claim is rejected, and a decision whose plan row is still `[OPEN]` is never resolved.
 

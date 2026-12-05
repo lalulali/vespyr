@@ -219,19 +219,14 @@ script that has never run is a script that does not work.
    phantom skill or agent reference, an unbalanced fence, a box-drawing glyph outside a fence, a
    non-standard frontmatter key, a missing `metadata.last_updated`, a body that names a harness tool,
    or a rule that needs a question tool the declaration does not grant.
-2. **Trigger check** — read the description and answer honestly: does it name the slash command, the
-   phrases a user would actually type, and the near-miss cases that should *not* fire it? If you
-   cannot tell whether a sentence should trigger this skill or a neighbour, the description is not
-   finished.
-3. **Regenerate the catalog** so `/help-me` sees it:
+2. **Regenerate the catalog** so `/help-me` sees it:
    ```bash
    node .agents/scripts/compile_skills.js
    git diff -- .agents/skills/help-me/skills-catalog.json   # must list the new skill
    ```
    Note the compiler harvests every `artifacts/...` path the body *mentions*, reads included — see its
    header for that recorded limit.
-4. **Run the skill once for real**, on the kind of prompt it exists for. Reading a skill is not running
-   one.
+Trigger behaviour and a real run are checked in Step 6, so they are not repeated here.
 
 ### Step 6: Measure
 
@@ -279,19 +274,6 @@ something unproductive, the fix is usually deleting the instruction that caused 
 
 **Look for repeated work.** If every test run independently wrote the same helper, that is the signal
 to bundle it in `scripts/` — the empirical answer to "what belongs in this skill".
-
-### Step 7: Log it
-
-Append to `artifacts/memory/active-decisions.md`:
-
-```markdown
-### [DECISION] Created Skill: <skill-name> [date: YYYY-MM-DD]
-**Purpose:** {summary of capability}
-**Path:** .agents/skills/<skill-name>/SKILL.md
-**Router:** {yes — owns steps/, carries <!-- router-skill --> | no}
-**Benchmarks:** {suite file + count, or "none — <reason>"}
-**Harness needs:** {filesystem only | + subagents | + network | …}
-```
 
 ---
 

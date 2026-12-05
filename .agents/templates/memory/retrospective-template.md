@@ -2,7 +2,7 @@
 
 > **Used by:** Sarah (@product-manager)
 > **Feeds into:** process improvements, team knowledge base
-> **Save to:** `artifacts/output/09-retro/action-items.md` (summary) and supporting review docs
+> **Save to:** `artifacts/output/09-retro/action-items.md` (summary) and `artifacts/output/09-retro/retro-digest.md` (review sections)
 
 Use this template after any major phase, iteration cycle, or incident to extract lessons and improve for next time.
 
@@ -105,7 +105,7 @@ Use this template after any major phase, iteration cycle, or incident to extract
 - Were spikes effective? [Yes/Partially/No]
 - What patterns caused rework? [Analysis]
 
-**Full review:** `artifacts/output/09-retro/execution-review.md`
+**Full review:** the matching section of `artifacts/output/09-retro/retro-digest.md`
 
 ### 4.2 Product Review (from @product-manager)
 
@@ -115,7 +115,7 @@ Use this template after any major phase, iteration cycle, or incident to extract
 - Were there design-spec mismatches? [List]
 - What user feedback has come in? [Summary]
 
-**Full review:** `artifacts/output/09-retro/product-review.md`
+**Full review:** the matching section of `artifacts/output/09-retro/retro-digest.md`
 
 ### 4.3 Architecture Review (from @architect)
 
@@ -125,7 +125,7 @@ Use this template after any major phase, iteration cycle, or incident to extract
 - What technical debt was incurred? [List]
 - Are architectural changes needed before next cycle? [List]
 
-**Full review:** `artifacts/output/09-retro/architecture-review.md`
+**Full review:** the matching section of `artifacts/output/09-retro/retro-digest.md`
 
 ---
 
@@ -243,4 +243,4 @@ Based on retrospective findings:
 - Version: 1.0
 - Author: @product-manager
 - Date: ...
-- Depends on: `artifacts/output/09-retro/execution-review.md`, `artifacts/output/09-retro/product-review.md`, `artifacts/output/09-retro/architecture-review.md`, `artifacts/output/09-retro/process-review.md`
+- Depends on: the review sections of `artifacts/output/09-retro/retro-digest.md`

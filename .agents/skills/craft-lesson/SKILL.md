@@ -152,12 +152,11 @@ flowchart TD
 4. **Per-Format Mandatory Intake Gates (NON-NEGOTIABLE)**:
    > [!IMPORTANT]
    > Selecting a format — including via `--all` — does **NOT** waive its mandatory intake questions. `--all` only selects the formats; it never answers their audience/style/budget questions for you.
-   > If `presentation` is among the selected formats, `@shifu` **MUST ask the user the 4 Presentation Intake Questions** in this Phase 1, BEFORE any research, synthesis, or knowledge-map work:
-   > 1. **Audience Scope & Profile**: Internal (Company/Team roles & topic level) or External (Public/Course target group & background)?
-   > 2. **Presentation Style Archetype**: 🎓 *EdTech Masterclass*, 🎯 *Executive Briefing*, 🌟 *Keynote Narrative*, 🛠️ *Technical Deep-Dive*, 📚 *Educational Workshop*, 💼 *Product Pitch*, or ⚡ *Lightning Blitz*?
-   > 3. **Opening Hook Archetype**: ❓ *Socratic Question*, 💥 *Pain Point*, 📊 *Provocative Fact*, 📖 *Micro-Story*, 🎯 *Direct BLUF*, or ⚡ *Before vs. After Contrast*?
-   > 4. **Time & Slide Budget**: Target duration & slide count (e.g. 10 mins / 8 slides, 30 mins / 15 slides, 60 mins / 25 slides)? Calibrate to ~1.5–2 minutes per slide.
-   > Do NOT proceed to Phase 2 until all 4 are answered (unless the user explicitly supplied all 4 in their original prompt).
+   > If `presentation` is among the selected formats, `@shifu` **MUST ask the user the 3 Presentation Intake Questions** in this Phase 1 (audience is already set by the Universal Upfront Audience & Style Calibration above), BEFORE any research, synthesis, or knowledge-map work:
+   > 1. **Presentation Style Archetype**: 🎓 *EdTech Masterclass*, 🎯 *Executive Briefing*, 🌟 *Keynote Narrative*, 🛠️ *Technical Deep-Dive*, 📚 *Educational Workshop*, 💼 *Product Pitch*, or ⚡ *Lightning Blitz*?
+   > 2. **Opening Hook Archetype**: ❓ *Socratic Question*, 💥 *Pain Point*, 📊 *Provocative Fact*, 📖 *Micro-Story*, 🎯 *Direct BLUF*, or ⚡ *Before vs. After Contrast*?
+   > 3. **Time & Slide Budget**: Target duration & slide count (e.g. 10 mins / 8 slides, 30 mins / 15 slides, 60 mins / 25 slides)? Calibrate to ~1.5–2 minutes per slide.
+   > Do NOT proceed to Phase 2 until all 3 are answered (unless the user explicitly supplied all 3 in their original prompt).
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step 1`
 

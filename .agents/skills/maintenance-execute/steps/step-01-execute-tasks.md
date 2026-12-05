@@ -25,7 +25,7 @@ For each task in the executable set, in the plan's dependency order:
 
    Reverting means restoring the exact prior bytes of the changed file, running the test, observing the failure, and restoring the change. The tree must be identical to its changed state after the revert run. If the test does not fail on revert, the task is not proven: the test does not actually cover the change. Fix the test or the change, or report the task as not done. Never substitute a different test, a syntax check, or a lint run for the named behavior test.
 4. **Prove it for a non-code task.** Follow the manual steps the plan names and record the steps, the expected result, the observed result, the verifier, the date, and the revision.
-5. **Capture the after identity.** Record the full HEAD object ID again, and re-run the documented read-only manifest command to capture the per-file fingerprints of the plan's relevant paths after the change. Keep the before and after identities with the task, so a reviewer can see exactly what moved.
+5. **Capture the after identity.** Record the full HEAD object ID again after the change. Keep the before and after HEAD IDs with the task. The manifest of the plan's relevant paths is captured once, in the close step below.
 6. **Record the disposition.** Record the task disposition with an exact evidence reference to the retained output:
 
 ```sh
