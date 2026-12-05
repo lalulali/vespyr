@@ -41,7 +41,8 @@ Blockers: {any issues found during launch, or "none"}
 ```
 
 ## Output
-`artifacts/output/06-launch/launch-retro.md`
+- `artifacts/output/06-launch/launch-log.md`, from `.agents/templates/launch/launch-log-template.md`. Put the retrospective answers above in its closing section.
+- `artifacts/output/06-launch/post-launch-report.md`, from `.agents/templates/launch/post-launch-report-template.md`. The launch phase gate and `/iterate` both require it, and no earlier step writes it.
 
 ## State machine
 Record only the artifacts actually produced. The post-launch report is the critical one — once recorded, `iterate` becomes the natural next skill.
@@ -50,7 +51,6 @@ node .agents/scripts/orchestrator_state.js complete --agent product-manager --ar
 node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact 06-launch/go-nogo-decision.md
 node .agents/scripts/orchestrator_state.js complete --agent devops-engineer --artifact 06-launch/launch-log.md
 node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact 06-launch/post-launch-report.md
-node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact 06-launch/launch-retro.md
 ```
 
 ## Handoff

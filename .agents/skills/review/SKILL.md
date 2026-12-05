@@ -93,11 +93,6 @@ Any one halts the review and escalates to `@tech-lead`:
 artifact, so there is nothing on disk for a checker to read. Whether the review was thorough is a
 human judgement — the same limit `/code-reviewer` carries in the `develop` loop.
 
-## State machine integration
-
-At start: Run `node .agents/scripts/orchestrator_state.js status`
-At end: Run `node .agents/scripts/orchestrator_state.js complete --agent code-reviewer --artifact code-review`
-
 **At completion:** Write session summary — mandatory:
 ```
 @memory-controller session-write [agent: @code-reviewer]

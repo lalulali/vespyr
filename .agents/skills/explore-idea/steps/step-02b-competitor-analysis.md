@@ -38,10 +38,4 @@ do not improvise a different structure, because the synthesis step and any downs
 
 Run immediately when complete: `node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/competitive-analysis.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2b competitor analysis findings.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
-
 

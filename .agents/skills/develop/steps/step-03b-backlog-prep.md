@@ -81,10 +81,5 @@ Update `artifacts/output/05-planning/kanban.md` with the Task Assignment table (
 
 **Spike hazard:** If step 5 (Spike) later changes the execution plan (new tasks, split tasks, dependency changes), the worktrees created here may be stale. Step 6.1 includes a re-validation gate for this scenario. If spike findings invalidate the worktree plan, step 6 will halt and escalate back to `@tech-lead` for re-allocation.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3b backlog preparation and execution plan.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 3b`

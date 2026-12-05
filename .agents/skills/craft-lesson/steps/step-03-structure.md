@@ -75,14 +75,8 @@ Write the file:
 Present Knowledge Map summary to user and request approval before generating formats in Phase 4:
 > *"Master Knowledge Map generated at `artifacts/output/teaching/knowledge-map.md`. Approve map to proceed with format generation? [Approve / Modify]"*
 
-## Memory closeout
-- `@memory-controller session-write` — record master knowledge map structure progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step structure`
-
 
 
 **Pedagogical structuring:** sequence modules by dependency and Bloom level; every module declares its prerequisite, and no module introduces a concept before its foundation is taught.

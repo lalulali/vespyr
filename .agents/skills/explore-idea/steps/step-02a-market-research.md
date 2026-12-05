@@ -48,10 +48,4 @@ which matches only literal brackets, so the market gate would reach no telemetry
 
 Run immediately when complete: `node .agents/scripts/orchestrator_state.js complete --agent researcher --artifact 02-research/market-analysis.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2a market research findings.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
-
 

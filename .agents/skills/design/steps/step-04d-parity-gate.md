@@ -64,9 +64,6 @@ had nothing to copy, guessed `parity_gate.js`, and got MODULE_NOT_FOUND.p the **
 ## Output
 `artifacts/output/03-strategy/parity-report.md` — selected track + collaboration link + metrics + 10-class table + deferrals + baseline hash + sampling + delta; `check` exits 0.
 
-## Handoff reminder — AC enrichment (recommended, not blocking)
-This gate proves the spec matches the prototype; it does NOT prove the acceptance criteria are deep. First-pass reverse-mode ACs can still be thin on failure and edge handling. If the owner wants a second pair of eyes on the reasoning, mention `/elicitation` on `user-stories.md` → **AC Enrichment Sweep** (crosses each component against the 16 risk categories and attacks the state model's illegal transitions). It is optional — step-03d has already run the sweep, the per-Feature state model and the deferred-evidence focus, so the structure is there. Record run-or-deferred in the parity report. Do not block handoff on it.
-
 ## Halt conditions
 - `template_conformance.js check --mode reverse` exits 1 (off-template PRD or user-stories) — fix, never waive
 - `template_version_guard.js check` exits 1 (template revision metadata copied into a generated document) — remove it and set the document version to 1, never waive

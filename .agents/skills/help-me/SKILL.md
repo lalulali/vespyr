@@ -36,7 +36,7 @@ If either is missing, the project is uninitialized. **Do not call `@memory-contr
 **Path A — User asked a specific question** (e.g., "what skills are available?", "how does vespyr work?", "what's the difference between /design and /develop?"):
 
 - Read `.agents/skills/help-me/skills-catalog.json` for the skill index
-- Read `.agents/AGENTS.md` if you need framework context (phases, agents, guardrails)
+- Read `AGENTS.md` if you need framework context (phases, agents, guardrails)
 - Answer their question directly, citing the relevant skills/agents by name
 - **Prototype-first intent** (e.g., "I have a prototype, help me create the document", "I built this in Figma/Stitch — turn it into a PRD", "I have an HTML mock, generate requirements"): this is `/design` **reverse mode**, not a from-scratch start. Route it:
   - If they built the prototype **outside Vespyr** (Figma export, Google Stitch, hand-coded HTML) → tell them to place it in `artifacts/input/prototype/` and run `/design`. This is the **imported** sub-track: it reverse-derives the SPEC.md kernel from the prototype (no prior PRD or product-manager flow needed), then synthesizes `requirements.md` + `user-stories.md` through the Evidence Ledger and parity gate. Every requirement traces back to something observable in their prototype.

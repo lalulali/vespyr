@@ -31,10 +31,5 @@ Write `artifacts/output/07-iteration/iteration-backlog.md` using template:
 .agents/templates/planning/iteration-backlog-template.md
 ```
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2 opportunity identification and iteration backlog.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill iterate --step 2`

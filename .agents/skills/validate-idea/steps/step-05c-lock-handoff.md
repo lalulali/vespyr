@@ -31,7 +31,6 @@ node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 0
 
 ## Memory closeout
 - `@memory-controller write lessons-learned.md` — capture validation insights, patterns, and Socratic techniques that worked well.
-- `@memory-controller write active-decisions.md` — ensure all branch decisions are persisted (continued from step 04).
 - `@memory-controller session-write` — summarize the validation session: what was validated, key decisions, next step, unresolved gaps.
 
 ## Handoff routing

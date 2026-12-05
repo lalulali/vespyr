@@ -33,10 +33,5 @@ Confirm the deployed feature works in production. Catch deployment issues before
 - Record failure in launch-log
 - Invoke `incident` skill if user-facing impact
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3 smoke test results and validation status.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill launch --step 3`

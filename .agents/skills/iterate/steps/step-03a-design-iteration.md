@@ -30,10 +30,5 @@ Write `artifacts/output/07-iteration/iteration-spec.md` using template:
 .agents/templates/product/product-spec-template.md
 ```
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3a design iteration specs.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill iterate --step 3a`

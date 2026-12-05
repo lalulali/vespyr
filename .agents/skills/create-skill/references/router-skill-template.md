@@ -80,7 +80,6 @@ threshold and name the escalation target.
 
 ## State machine integration
 At start: `node .agents/scripts/orchestrator_state.js status`
-At each step end: `node .agents/scripts/orchestrator_state.js step --name {step} --status {done|blocked}`
 At end: `node .agents/scripts/orchestrator_state.js complete --agent <agent> --artifact <path>`
 
 ## Output artifacts

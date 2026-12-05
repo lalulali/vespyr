@@ -82,6 +82,5 @@ If the user requests a phase switch:
    node .agents/scripts/orchestrator_state.js set-phase --phase {targetPhase}
    ```
    *(Note: This programmatically updates the current_phase, records it in the history, sets appropriate in-progress timestamps, and automatically syncs `artifacts/memory/project-context.md`'s `Phase:` field).*
-2. Log the change to `artifacts/memory/active-decisions.md`
-3. Load the corresponding skill for the new phase
+2. Load the corresponding skill for the new phase
 

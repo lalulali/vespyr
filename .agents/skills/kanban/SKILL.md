@@ -70,5 +70,4 @@ Update `artifacts/output/05-planning/kanban.md` and log critical status changes 
 
 ## State machine integration
 
-At start: run `node .agents/scripts/orchestrator_state.js status`
-At end: run `node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact kanban-update`
+At end: run `node .agents/scripts/orchestrator_state.js complete --agent product-manager --artifact 05-planning/kanban.md`

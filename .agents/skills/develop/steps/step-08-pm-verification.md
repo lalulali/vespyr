@@ -46,10 +46,5 @@ Max 2 rejection cycles:
 - **Accept** → proceed to step 9
 - **Reject** → log gaps, loop back to step 6 (dev loop)
 
-## Memory closeout
-- `@memory-controller session-write` — record step 8 PM verification outcome.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 8`

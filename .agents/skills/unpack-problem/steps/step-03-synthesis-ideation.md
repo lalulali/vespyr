@@ -47,9 +47,4 @@ Present concepts to the user. In guided/combination mode, report what each conce
 
 User selects primary concept (or combination). Document the selection with its verdict and rationale.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3 synthesis and selected solution concept.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 

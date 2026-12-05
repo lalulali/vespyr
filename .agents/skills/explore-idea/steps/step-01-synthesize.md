@@ -52,8 +52,4 @@ Before proceeding to Phase 2, verify:
 - [ ] At least 3 assumptions are identified with assigned researchers
 - [ ] Optional agent decisions are documented
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 synthesis and research brief creation.
 
-## Delegation
-- **Memory:** @memory-controller for project-context and session-write

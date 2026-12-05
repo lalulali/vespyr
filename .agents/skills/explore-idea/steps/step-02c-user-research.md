@@ -51,8 +51,4 @@ Run:
 node .agents/scripts/orchestrator_state.js complete --agent user-researcher --artifact 02-research/user-personas.md
 ```
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2c user research findings.
 
-## Delegation
-- **Memory:** @memory-controller for session-write

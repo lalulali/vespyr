@@ -50,11 +50,6 @@ node .agents/scripts/orchestrator_state.js complete --agent shifu --artifact art
 
 This refreshes `project-context.md` (Session Activity, Phase/Blockers/Repository/Stack) and records the milestone. Do NOT defer recording to the end of the workflow — if the user stops after this format, context must already reflect it.
 
-## Memory closeout
-- `@memory-controller session-write` — record video script completion milestone.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step video-script`
 

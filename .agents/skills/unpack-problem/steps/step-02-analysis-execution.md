@@ -101,8 +101,4 @@ After producing all artifacts, verify — each line is a real check, not a vibe:
 - **Every artifact matches its declared shape contract** in §Artifact shape contracts
 - No artifact asserts an observed user fact or an attributed quote that no human supplied
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2 analysis execution progress and generated artifacts.
 
-## Delegation
-- **Memory:** @memory-controller for session-write

@@ -66,7 +66,6 @@ New dependencies, frameworks, runtimes and tools use the latest stable release t
 
 ## State machine integration
 At start: `node .agents/scripts/orchestrator_state.js status`
-At each step end: `node .agents/scripts/orchestrator_state.js step --name {step-name} --status {done/blocked}`
 At end: `node .agents/scripts/orchestrator_state.js complete --agent developer --artifact 05-execution/{feature}.md`
 
 ## Memory integration

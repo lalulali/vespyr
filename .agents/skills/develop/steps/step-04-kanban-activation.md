@@ -38,15 +38,9 @@ PM confirms the prioritized backlog is correct and aligned with sprint deadlines
 
 Updated `artifacts/output/05-planning/kanban.md` with tasks in "To Do" — use template `.agents/templates/planning/kanban-template.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 4 kanban activation status.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 ## Halt condition
 PM does not sign off. Re-scope with `@product-manager` before continuing. If a prototype is in scope, `prototype_collab_gate.js verify` must also pass before moving frontend tasks to `To Do`.
-
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 4`

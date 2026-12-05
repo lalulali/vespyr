@@ -26,10 +26,5 @@ Invoke `@data-analyst` to collect and analyze post-launch data:
 - A/B test results (if any experiments are running)
 - Qualitative feedback (reviews, support conversations, user interviews)
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 analytics data collection progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill iterate --step 1`

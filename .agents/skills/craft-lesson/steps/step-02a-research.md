@@ -47,11 +47,6 @@ Present the extracted research summary and scope boundaries to the user:
 *Proceed to Phase 3 (Master Knowledge Map)? [Yes / Adjust Scope]*
 ```
 
-## Memory closeout
-- `@memory-controller session-write` — record research phase findings and scope.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step research`
 

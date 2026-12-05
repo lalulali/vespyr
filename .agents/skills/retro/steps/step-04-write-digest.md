@@ -37,10 +37,6 @@ Convert observations into concrete, owned, deadline-bound action items. An obser
 Use template `.agents/templates/memory/retrospective-template.md`.
 
 ## State machine
-## Memory closeout
-- `@memory-controller session-write` — record step 4 retro digest and action items.
 
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 4`

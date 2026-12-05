@@ -43,10 +43,5 @@ Run the same dev loop from `develop`:
 - `@qa-engineer` validates (max 2 QA cycles)
 - `@product-manager` verifies
 
-## Memory closeout
-- `@memory-controller session-write` — record step 4 plan execution progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill iterate --step 4`

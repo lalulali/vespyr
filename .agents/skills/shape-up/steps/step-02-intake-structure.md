@@ -54,10 +54,5 @@ The draft is internal (not yet the final artifact). It captures:
 - **Constraints:** Technical, budget, timeline, team, regulatory.
 - **Open questions:** What do we not know yet?
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2 intake & structure progress and draft context.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill shape-up --step 2`

@@ -97,10 +97,5 @@ Max 2 fix-test cycles per failure. If a failure persists after 2 fix attempts, e
 - Spec-gap-driven failure → file a CR to `@product-manager`
 - Auth/secrecy-driven failure → `@security-engineer`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2b full-cycle testing results.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill test --step 2b`

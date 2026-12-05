@@ -65,10 +65,5 @@ If test findings reveal requirements that the PRD/SPEC doesn't address, update `
 - Flagged as a spec gap, OR
 - Documented as "unreachable in practice" with justification
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3 criteria backport progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill test --step 3`

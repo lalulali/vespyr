@@ -48,10 +48,5 @@ Push for: switching cost awareness. The status quo is the real competitor.
 ## Escape hatch
 After **3+ questions**, the user can say "enough" or "move on." Remaining concerns are logged as open questions in the brief — they don't disappear, they become explicit deferrals.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 4 stress-test findings and open questions.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill shape-up --step 4`

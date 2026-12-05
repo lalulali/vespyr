@@ -47,8 +47,4 @@ Present to the user for confirmation.
 In guided mode: confirm the problem statement before proceeding.
 In automated/combination mode: confirm the problem statement, then explain the mode will auto-draft artifacts in step 02.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 intake progress and confirmed problem statement.
 
-## Delegation
-- **Memory:** @memory-controller for project-context and session-write

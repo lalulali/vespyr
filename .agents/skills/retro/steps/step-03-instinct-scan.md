@@ -51,10 +51,5 @@ Review execution quality, team process, product alignment, and architecture. Sur
 
 All reviews use template `.agents/templates/memory/retrospective-template.md`.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3 instinct scan progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 3`

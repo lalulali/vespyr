@@ -39,10 +39,5 @@ Flag when an episode appears:
 ## Output
 `artifacts/output/09-retro/pattern-scan.md` — list of recurring patterns with source references.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2 pattern scan progress.
-
-## Delegation
-- **Memory:** @memory-controller for project-context, lessons, notes, patterns, and session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 2`

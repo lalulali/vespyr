@@ -323,7 +323,7 @@ exist until this phase runs.
       `lightweight`. **If some delegation succeeded and some did not, that is `partial` +
       `delegated` — say so and name which tracks landed.**
 - [ ] Creative track: `motion-thesis.md` names the thesis and its proving moment (Phase 2b)
-- [ ] Creative track / external assets: `motion-assets_check.js check --require-assets --json` exits 0, and every asset carries a verified licence and a named fallback (Phase 3b)
+- [ ] Creative track / external assets: `motion_assets_check.js check --require-assets --json` exits 0, and every asset carries a verified licence and a named fallback (Phase 3b)
 - [ ] Accessibility authority: `@ux-researcher` signs off on the motion accessibility plan for full pipelines
 
 **Shader and WebGL prompts are legitimate here, and the property check handles them.** A

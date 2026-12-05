@@ -60,10 +60,5 @@ Write `artifacts/output/05-execution/quality/enrichment-findings.md`:
 
 **Non-negotiable:** QA must identify at least 3 newly discovered scenarios (edge cases, failure modes, or boundary conditions) not already covered by existing acceptance criteria. If fewer than 3, the PRD is unusually thorough — document this finding and proceed. If zero, the QA exploration was insufficient — repeat 1b with deeper Socratic probing.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 exploratory enrichment progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill test --step 1`

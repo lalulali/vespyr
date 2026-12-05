@@ -5,6 +5,7 @@ audience: @product-manager, @product-designer, @founder
 
 # Jobs-to-be-Done + HMW Canvas — {product/feature}
 **Date:** YYYY-MM-DD
+**Evidence basis:** {interviewed N / observed / analytics / support-tickets / survey / hypothesis — pick one, and label unvalidated content in the body}
 
 ## Job Stories
 | # | When {context} | I want to {functional job} | So I can {outcome} | Type |

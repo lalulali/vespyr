@@ -46,11 +46,6 @@ Present the synthesis analysis and gap report to the user:
 *Approve synthesis and proceed to Phase 3 (Master Knowledge Map)? [Yes / Modify]*
 ```
 
-## Memory closeout
-- `@memory-controller session-write` — record synthesis phase progress.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill craft-lesson --step synthesize`
 

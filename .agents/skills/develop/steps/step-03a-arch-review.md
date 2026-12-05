@@ -31,15 +31,9 @@ Confirm the architecture (or strategy specs if architecture was bypassed) suppor
 ## Loop limit
 Max 2 revision cycles. After 2 cycles with unresolved gaps, escalate to `@founder`.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3a architecture review results.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 ## Output
 Review notes in `artifacts/output/05-planning/` (inline with execution-plan prep).
-
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 3a`

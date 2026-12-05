@@ -12,14 +12,12 @@ output_contract:
 Initialize the validation session. Load project context and determine the user's mode and maturity.
 
 ## Goal
-Establish the validation environment: load memory, check for prior artifacts, and identify the user's context (startup/company/personal) and product maturity (greenfield/brownfield).
+Establish the validation environment: identify the user's context (memory is already loaded by the router in `SKILL.md`) (startup/company/personal) and product maturity (greenfield/brownfield).
 
 ## Process
 > **Tracker:** `node .agents/scripts/step_tracker.js begin --skill validate-idea-create --step 1`
-1. `@memory-controller load founder [idea validation]` — seed project context. If memory files don't exist yet (new project), proceed without context.
-2. Check `artifacts/output/` for prior validation briefs or design docs.
-3. Ask: **What's your context?** (startup / company / personal)
-4. Ask: **Is this greenfield or brownfield?** (new thing / improving existing thing)
+1. Ask: **What's your context?** (startup / company / personal)
+2. Ask: **Is this greenfield or brownfield?** (new thing / improving existing thing)
 
 ## Context modes
 | Mode | You are | Evidence bar |

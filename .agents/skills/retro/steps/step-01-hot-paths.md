@@ -47,10 +47,5 @@ Surfaces the top token consumers per phase, slowest agents, and optimization opp
 ## Output
 `artifacts/output/09-retro/data-collection.md` — use template `.agents/templates/memory/retrospective-template.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 retrospective data collection progress.
-
-## Delegation
-- **Memory:** @memory-controller for project-context, blockers, and session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill retro --step 1`

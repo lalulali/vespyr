@@ -35,10 +35,5 @@ Deploy the feature to production.
 - Verify feature flags and gradual rollout
 - Track real-time error rates and user impact
 
-## Memory closeout
-- `@memory-controller session-write` — record step 2 deployment status and release log.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill launch --step 2`

@@ -32,10 +32,5 @@ Only if architectural changes are needed — write `artifacts/output/07-iteratio
 
 If no changes needed, skip this artifact.
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3b architecture impact analysis.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill iterate --step 3b`

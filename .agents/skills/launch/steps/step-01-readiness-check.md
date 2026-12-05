@@ -155,10 +155,5 @@ The PM must not confirm GO while any active agent is `CHANGES REQUESTED` or `BLO
 - `artifacts/output/06-launch/release-readiness.md` — use template `.agents/templates/launch/release-readiness-template.md`
 - `artifacts/output/06-launch/go-nogo-decision.md` — use template `.agents/templates/launch/go-nogo-decision-template.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 1 readiness check results and GO/NO-GO decision.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill launch --step 1`

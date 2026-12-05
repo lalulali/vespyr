@@ -28,15 +28,9 @@ Ensure the feature is documented for both developers and end users. APIs, config
 - ADRs from `artifacts/output/04-architecture/`
 - User stories from `artifacts/output/03-strategy/user-stories.md`
 
-## Memory closeout
-- `@memory-controller session-write` — record step 9 documentation completion.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 ## Halt condition
 None — documentation is important but non-blocking. If the writer identifies a spec gap, file a follow-up task.
-
 
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill develop --step 9`

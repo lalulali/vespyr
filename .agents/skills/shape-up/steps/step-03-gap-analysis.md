@@ -48,10 +48,5 @@ For each assumption in the structured draft:
 | **Should-fix** | Design will be weaker without this | Resolve or explicitly defer with rationale |
 | **Nice-to-know** | Would improve the brief but not blocking | Log as open question |
 
-## Memory closeout
-- `@memory-controller session-write` — record step 3 gap analysis progress and identified gaps.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill shape-up --step 3`

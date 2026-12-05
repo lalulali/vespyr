@@ -61,11 +61,5 @@ Deferred items are NOT silent omissions. Each gets:
 If 3+ blocker-severity items are deferred without a clear unblock path, pause and ask:
 > "We have [N] unresolved blockers. Should we continue shaping, or do you need to step back and run `/validate-idea` or `/explore-idea` first?"
 
-## Memory closeout
-- `@memory-controller write active-decisions.md` — persist resolved decisions.
-- `@memory-controller session-write` — record step 5 decision alignment progress.
-
-## Delegation
-- **Memory:** @memory-controller for active-decisions and session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill shape-up --step 5`

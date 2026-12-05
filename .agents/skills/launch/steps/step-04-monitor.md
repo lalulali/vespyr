@@ -31,10 +31,5 @@ Track core metrics against success criteria from the PRD. Catch anomalies before
 - **Medium:** Hotfix path via `@developer` → `@code-reviewer` → `@qa-engineer`
 - **Low:** Log for next iteration via `iterate` skill
 
-## Memory closeout
-- `@memory-controller session-write` — record step 4 post-launch monitoring observations.
-
-## Delegation
-- **Memory:** @memory-controller for session-write
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill launch --step 4`
