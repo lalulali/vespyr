@@ -38,7 +38,7 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `02s-phase-1-skill-consistency-and-evals-coverage.md` | Skill consistency, evals reconciliation & defect fixes | Planned 2026-09-29 (full scope, owner-approved; 3 technical decisions delegated to + made by planner: evals for 5 uncovered skills only / delete 4 dead .mjs / warnings-not-gates. Folds correction: skill evals are 35/40 via `evals/suites/`, not near-absent) |
 | `02u-phase-1-agent-capability-and-teamwork.md` | Agent capability & teamwork | **Executed 2026-09-30 (owner Track C).** Audit → per-capability registry (101 caps, 7-check gate) → 9 drops + 1 rename → 5 new evidence artifacts → evals 60→65 → 19-seat native round-table (coverage 1.0, stability RESHAPE) → fix round → all 20 agents SATISFIED (`artifacts/docs/review/14-satisfaction-record.md`); suite 702/702; manifest 352. Uncommitted for owner review |
 | `03-phase-2-enablement.md` | Phase 2 enablement | Planned (v2.1) |
-| `03a-phase-2-external-skills-research-and-ingestion.md` | External skills research & ingestion | Planned |
+| `03a-phase-2-external-skills-research-and-ingestion.md` | External skills research & ingestion | Implemented, not committed; sign-offs pending |
 | `03b-phase-2-mcp-integration-plan.md` | MCP integration | Planned |
 | `03c-phase-2-multi-agent-orchestration.md` | Multi-agent orchestration | Planned |
 | `03d-phase-2-harness-integration.md` | Harness integration | Planned |

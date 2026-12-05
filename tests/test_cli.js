@@ -872,6 +872,7 @@ describe('Test 10: parseFlags()', () => {
       userNickname: null,
       stack: null,
       languageArtifacts: null,
+      externalSkills: null,
     });
   });
 

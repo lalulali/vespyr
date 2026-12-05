@@ -36,6 +36,7 @@ function createInstaller(deps) {
 		updateUserNickname,
 		writeManifest,
 		performGenerateManifest,
+		performVerify,
 		removeStaleManifestFiles,
 		detectInstalledHarnesses,
 		installGitHook,
@@ -426,6 +427,32 @@ function surgicallyCleanupAgentsDir(agentsTarget) {
 		}
 	}
 
+	// Delete community skills Vespyr itself fetched (listed in the lockfile) and the lockfile.
+	// Only the files it recorded go; anything the user added inside those folders stays.
+	try {
+		const ext = require("../../.agents/scripts/lib/external_skills.js");
+		const lock = ext.readLock(agentsTarget);
+		for (const [name, entry] of Object.entries(lock.skills)) {
+			const skillDir = path.join(agentsTarget, "skills", name);
+			for (const rel of Object.keys(entry.files || {})) {
+				const f = path.join(skillDir, rel);
+				if (!f.startsWith(skillDir + path.sep)) continue;
+				try { fs.rmSync(f, { force: true }); } catch {}
+			}
+			// Prune folders left empty, deepest first.
+			const prune = (d) => {
+				let kids;
+				try { kids = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+				for (const k of kids) if (k.isDirectory()) prune(path.join(d, k.name));
+				removeDirIfEmpty(d);
+			};
+			prune(skillDir);
+		}
+		if (fs.existsSync(ext.lockPath(agentsTarget))) fs.rmSync(ext.lockPath(agentsTarget), { force: true });
+	} catch {
+		/* no lockfile, or unreadable: nothing of ours to remove */
+	}
+
 	// Delete core skills
 	const skillsSrcDir = path.join(AGENTS_SRC, "skills");
 	const targetSkillsDir = path.join(agentsTarget, "skills");
@@ -460,6 +487,7 @@ function surgicallyCleanupAgentsDir(agentsTarget) {
 		"hooks",     // F2.1: lifecycle hook registry + README
 		"plugins",   // F2.3: static OpenCode plugin
 		"references",
+		"registry",
 		"scripts",
 		"templates",
 	];
@@ -584,6 +612,84 @@ function removeDirIfEmpty(dirPath) {
 	}
 }
 
+	// ---- External skills (03a): picked at init/update, fetched at a pinned commit ----
+	function externalSkillsLib() {
+		return require("../../.agents/scripts/lib/external_skills.js");
+	}
+
+	/** Names the user wants. Flags win; --yes and non-interactive shells pick nothing. */
+	async function selectExternalSkills(targetDir, flags) {
+		const none = { names: [], asked: false };
+		if (Array.isArray(flags.externalSkills)) return { names: flags.externalSkills, asked: false };
+		if (flags.yes || !process.stdin.isTTY || !process.stdout.isTTY) return none;
+		const ext = externalSkillsLib();
+		let catalog;
+		let lock;
+		try {
+			catalog = ext.loadCatalog(AGENTS_SRC);
+			lock = ext.readLock(path.join(targetDir, ".agents"));
+		} catch (e) {
+			logWarn(`External skills unavailable: ${e.message}`);
+			return none;
+		}
+		const list = ext.choices(catalog, lock).filter((c) => c.status !== "installed");
+		if (list.length === 0) return none;
+		return { names: await ext.promptSelection(list, askQuestion, { log }), asked: true };
+	}
+
+	/** Fetch, verify and write the chosen skills. Never throws; a failure skips that skill. */
+	async function applyExternalSkills(targetDir, names) {
+		if (!names || names.length === 0) return false;
+		if (R.dryRun) {
+			logDry(`Would fetch external skill(s): ${names.join(", ")} (pinned commit, hash-checked, safety-gated)`);
+			return false;
+		}
+		const ext = externalSkillsLib();
+		try {
+			const catalog = ext.loadCatalog(AGENTS_SRC);
+			const res = await ext.installSelected(path.join(targetDir, ".agents"), names, { catalog, log, logWarn });
+			if (res.skipped.length > 0) {
+				logWarn(`  ${res.skipped.length} external skill(s) skipped; the rest of the install is unaffected.`);
+			}
+			return res.installed.length + res.upgraded.length > 0;
+		} catch (e) {
+			logWarn(`External skills skipped: ${e.message}`);
+			return false;
+		}
+	}
+
+	/**
+	 * After harness files exist: re-pin the manifest (adapters write command stubs for the new
+	 * skills after the first pin), refresh the OpenCode list, and verify the whole tree.
+	 */
+	function finishExternalSkills(targetDir, touched, flags) {
+		if (R.dryRun) return;
+		const ext = externalSkillsLib();
+		const agents = path.join(targetDir, ".agents");
+		let installedCount = 0;
+		try {
+			installedCount = Object.keys(ext.readLock(agents).skills).length;
+		} catch {
+			/* corrupt lockfile: leave it for verify to report */
+		}
+		// A plain update changes nothing here, but the harness step just rewrote the command
+		// stubs for installed external skills, so the manifest still has to be re-pinned.
+		if (!touched && installedCount === 0) return;
+		performGenerateManifest(targetDir, flags);
+		try {
+			const r = ext.syncOpencodeSkills(path.join(targetDir, "opencode.json"), {
+				skillsDir: path.join(agents, "skills"),
+				catalog: ext.loadCatalog(AGENTS_SRC),
+				lock: ext.readLock(agents),
+				mode: "external",
+			});
+			if (r.changed) log(`  opencode.json: skill list updated (+${r.added.length} -${r.removed.length})`);
+		} catch (e) {
+			logWarn(`Could not update opencode.json skill list: ${e.message}`);
+		}
+		performVerify(targetDir, { json: false });
+	}
+
 async function performFreshInstall(targetDir, flags) {
 	log(`\n  Installing Vespyr v${VERSION} to ${targetDir}...\n`);
 
@@ -595,10 +701,13 @@ async function performFreshInstall(targetDir, flags) {
 	// Artifact language: conversation always mirrors the user (DNA 9 Rule 1),
 	// so the wizard only picks the artifacts (documents/code/commits) language.
 	let languageArtifacts = flags.languageArtifacts || null;
+	let externalSelection = Array.isArray(flags.externalSkills) ? flags.externalSkills : [];
+	let externalAsked = false;
+	let externalTouched = false;
 
 	if (!flags.yes) {
 		let currentStep = 0;
-		const steps = ["harnesses", "scope", "path", "method", "name", "language", "confirm"];
+		const steps = ["harnesses", "scope", "path", "method", "name", "language", "external", "confirm"];
 
 		while (currentStep < steps.length) {
 			const step = steps[currentStep];
@@ -697,6 +806,11 @@ async function performFreshInstall(targetDir, flags) {
 					wizardState.languageArtifacts = languageArtifacts;
 					currentStep++;
 				}
+			} else if (step === "external") {
+				const picked = await selectExternalSkills(targetDir, flags);
+				externalSelection = picked.names;
+				externalAsked = picked.asked;
+				currentStep++;
 			} else if (step === "confirm") {
 				clearScreen();
 				log(ASCII_ART);
@@ -709,6 +823,7 @@ async function performFreshInstall(targetDir, flags) {
 				log(`  Method:    ${method}`);
 				log(`  Name:      ${userNickname}`);
 				log(`  Artifacts language: ${languageArtifacts || "en"}`);
+				log(`  External skills: ${externalSelection.length ? externalSelection.join(", ") : "none"}`);
 				log(`  \x1b[2m────────────────────\x1b[0m\n`);
 
 				const confirmChoice = await askSingleChoice(
@@ -718,8 +833,9 @@ async function performFreshInstall(targetDir, flags) {
 				if (confirmChoice === 0) {
 					break;
 				} else if (confirmChoice === 1) {
-					// Back to the previous page (language), not the wizard start.
-					currentStep--;
+					// Back to the previous page, not the wizard start. The external-skills page
+					// is skipped silently when there was nothing to ask, so land on language then.
+					currentStep = externalAsked ? steps.indexOf("external") : steps.indexOf("language");
 				} else {
 					log("\n  Installation cancelled.\n");
 					process.exit(0);
@@ -754,7 +870,9 @@ async function performFreshInstall(targetDir, flags) {
 		}
 		fs.cpSync(AGENTS_SRC, agentsTarget, { recursive: true, dereference: true });
 		R.installed = true;
+		externalTouched = await applyExternalSkills(targetDir, externalSelection);
 	}
+	if (R.dryRun) await applyExternalSkills(targetDir, externalSelection);
 
 	writeVersionFile(targetDir);
 	// Pin the just-materialized tree: shipping the repo manifest would
@@ -774,6 +892,7 @@ async function performFreshInstall(targetDir, flags) {
 	bootstrapRootDocs(targetDir, projectName, selections);
 	performSyncDocs(targetDir, selections);
 	await installHarnesses(targetDir, selections, method);
+	finishExternalSkills(targetDir, externalTouched, flags);
 
 	if (languageArtifacts) {
 		try {
@@ -894,8 +1013,12 @@ async function performUpdate(targetDir, flags) {
 		log(`  Preserved ${customized} customized file(s) in .agents/.bak/`);
 	}
 
+	// External skills are chosen before the copy so the prompt shows what the new catalog offers.
+	const externalSelection = (await selectExternalSkills(targetDir, flags)).names;
+
 	removeStaleManifestFiles(targetDir);
 	fs.cpSync(AGENTS_SRC, agentsTarget, { recursive: true, dereference: true });
+	const externalTouched = await applyExternalSkills(targetDir, externalSelection);
 
 	// Restore user's custom config settings (language + step_tracking) if present.
 	// The cpSync above overwrote config.yaml with the shipped defaults, so any
@@ -923,6 +1046,7 @@ async function performUpdate(targetDir, flags) {
 	removeStaleClaudeMd(targetDir, installedHarnesses);
 
 	await installHarnesses(targetDir, installedHarnesses, method);
+	finishExternalSkills(targetDir, externalTouched, flags);
 
 	log(`  Updated from v${prevVersion || "unknown"} to v${VERSION}`);
 	log(`  Harnesses recompiled: ${installedHarnesses.join(", ") || "none"}`);

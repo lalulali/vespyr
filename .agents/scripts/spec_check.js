@@ -263,7 +263,7 @@ function isQuoted(val) {
  * Parse frontmatter with indentation awareness.
  * Returns { data, errors, body, bodyLineCount }.
  */
-function parseFrontmatter(content) {
+function parseFrontmatter(content, opts = {}) {
   const errors = [];
   const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (!match) return { errors: ['frontmatter delimiters (---) missing'], data: {}, body: content };
@@ -376,6 +376,23 @@ function parseFrontmatter(content) {
     }
 
     if (BLOCK_SCALARS.has(val)) {
+      // External skills (03a) are not written to our house style, and `description: >` is valid
+      // YAML that real harness parsers read. Fold it into one string. Our own skills keep the
+      // strict single-line rule, because our own tools use this scanner, not a YAML parser.
+      if (opts.allowBlockScalars && SCALAR_KEYS.includes(key)) {
+        const literal = val[0] === '|';
+        const parts = [];
+        let j = i + 1;
+        while (j < lines.length && (/^[ \t]/.test(lines[j]) || /^\s*$/.test(lines[j]))) {
+          parts.push(lines[j].trim());
+          j++;
+        }
+        const joined = literal ? parts.join(' ') : parts.join(' ');
+        data[key] = joined.replace(/\s+/g, ' ').trim();
+        if (!data[key]) errors.push(`${key} block scalar is empty`);
+        i = j;
+        continue;
+      }
       errors.push(`${key} uses a block scalar (| or >) — single-line value required`);
       data[key] = '';
       i++;
@@ -400,7 +417,7 @@ function parseFrontmatter(content) {
   return { data, errors, body, bodyLineCount: bodyLines.length };
 }
 
-function checkSkill(skillDir, report) {
+function checkSkill(skillDir, report, opts = {}) {
   const dirName = path.basename(skillDir);
   const skillFile = path.join(skillDir, 'SKILL.md');
   if (!fs.existsSync(skillFile)) {
@@ -409,7 +426,7 @@ function checkSkill(skillDir, report) {
   }
 
   const content = fs.readFileSync(skillFile, 'utf8');
-  const { data, errors, body, bodyLineCount } = parseFrontmatter(content);
+  const { data, errors, body, bodyLineCount } = parseFrontmatter(content, opts);
   const violations = errors.map((e) => `${dirName}: ${e}`);
   const warnings = [];
 

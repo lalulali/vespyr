@@ -55,6 +55,7 @@ const installerApi = createInstaller({
 	updateUserNickname,
 	writeManifest,
 	performGenerateManifest,
+	performVerify,
 	buildSourceManifest,
 	removeStaleManifestFiles,
 	detectInstalledHarnesses,
@@ -190,6 +191,7 @@ function parseFlags(argv) {
 		userNickname: null,
 		stack: null,
 		languageArtifacts: null,
+		externalSkills: null,
 	};
 
 	for (let i = 0; i < args.length; i++) {
@@ -224,6 +226,15 @@ function parseFlags(argv) {
 				process.exit(2);
 			}
 			flags.languageArtifacts = val;
+		} else if (arg === "--external-skills") {
+			const val = args[++i];
+			if (val === undefined || val.startsWith("-")) {
+				console.error("Missing value for flag: --external-skills");
+				process.exit(2);
+			}
+			flags.externalSkills = val.split(",").map((s) => s.trim()).filter(Boolean);
+		} else if (arg === "--no-external-skills") {
+			flags.externalSkills = [];
 		} else if (arg === "--spec") {
 			const val = args[++i];
 			if (val === undefined || val.startsWith("-")) {
@@ -999,9 +1010,16 @@ function removeStaleManifestFiles(targetDir) {
 
 	const next = buildSourceManifest(AGENTS_SRC);
 	const nextSet = new Set(next);
+	// External skills (03a) are fetched at install time, so they are not in the source tree.
+	// Without this guard every update would delete them and the lockfile.
+	let externalOwned = new Set();
+	try {
+		externalOwned = require("../.agents/scripts/lib/external_skills.js").lockProtectedPaths(agentsTarget);
+	} catch {}
 
 	for (const rel of prevList) {
 		if (nextSet.has(rel)) continue;
+		if (externalOwned.has(rel)) continue;
 		// Never delete backup litter or the manifests themselves here —
 		// backup sweep and manifest refresh own those paths.
 		const base = rel.split("/").pop();
@@ -1881,6 +1899,11 @@ async function main() {
 		}
 	}
 
+	if (process.argv[2] === "skill") {
+		const { executeSkillCommand } = require("./lib/skill_cmd.js");
+		process.exit(executeSkillCommand(process.argv.slice(3)));
+	}
+
 	if (process.argv[2] === "lang") {
 		const { executeLangCommand } = require("./lib/config_language_cmd.js");
 		const code = executeLangCommand(process.argv);
@@ -1935,12 +1958,15 @@ Commands:
   manifest             Generate .agents/manifest.json checksums file
   lang                 Manage the artifact output language (conversation always mirrors you)
   worktree <cmd>       Parallel-session worktrees: create <name> | list | remove <name> [--force]
+  skill list|audit     List installed skills (core and community) | run the safety gate on them
 
 Options:
   --dry-run            Preview all actions without making changes
   --yes, -y            Skip all interactive prompts, use defaults
   --target <path>      Specify installation directory
   --harness <names>    Pre-select harness(es), comma-separated
+  --external-skills <names>  Add community skills from the catalog (comma-separated; default none)
+  --no-external-skills       Skip the community-skills prompt
   --spec <path>        Custom path to audit-spec.json (for audit)
   --json               Output machine-readable JSON results
   --version, -v        Print version and exit

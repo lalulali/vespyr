@@ -1,6 +1,6 @@
 {
   "name": "vespyr",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "AI agent team installer — 20 specialized personas for product development",
   "bin": {
     "vespyr": "bin/cli.js",
@@ -15,6 +15,7 @@
   ],
   "scripts": {
     "pretest": "node bin/cli.js verify",
+    "skills": "node dev/skill-catalog.js",
     "test": "node tests/run-all.js",
     "eval": "node bin/vespyr-eval.js run --mock",
     "eval:agents": "node bin/vespyr-eval.js run --suite agents/core-swarm --mock",
