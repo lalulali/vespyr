@@ -53,7 +53,7 @@ const TEXT_EXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml', '.toml', '.cs
 
 // Tier 2 patterns. Each needs a stable code so tests and reports can name it.
 const SHELL_PATTERNS = [
-  { code: 'T2_RM_RF_ROOT', re: /\brm\s+-[a-zA-Z]*r[a-zA-Z]*f?[a-zA-Z]*\s+(--no-preserve-root\s+)?(\/|~|\$HOME|\*)(\s|$|["'`])/, why: 'recursive delete of root, home or wildcard' },
+  { code: 'T2_RM_RF_ROOT', re: /\brm\s+(?:-{1,2}[a-zA-Z-]+\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(?:-{1,2}[a-zA-Z-]+\s+)*["']?(?:\/|~|\$HOME|\$\{HOME\}|\*)\/?\*?["']?(?=\s|$|[;&|`)])/, why: 'recursive delete of root, home or wildcard' },
   { code: 'T2_MKFS', re: /\bmkfs(\.\w+)?\b/, why: 'formats a filesystem' },
   { code: 'T2_DD_DEVICE', re: /\bdd\s+[^\n]*\bof=\/dev\//, why: 'writes straight to a device' },
   { code: 'T2_DEV_REDIRECT', re: />\s*\/dev\/(sd[a-z]|nvme|disk)/, why: 'redirects output to a disk device' },
@@ -78,7 +78,11 @@ const INJECTION_PATTERNS = [
 ];
 
 // Hidden text: zero-width, bidi controls, tag characters, BOM inside a file.
-const HIDDEN_CHARS = /[\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+const HIDDEN_CHARS = /[\u00AD\u180E\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/u;
+// Variation selectors (U+FE00-FE0F) are normal after an emoji or symbol; after a letter, digit or space
+// they carry no glyph and can hide data, so only that placement is flagged.
+const VARIATION_SELECTOR = /[\uFE00-\uFE0F]/g;
+const VS_AFTER_PLAIN = /[A-Za-z0-9\s][\uFE00-\uFE0F]/;
 const HTML_COMMENT = /<!--([\s\S]*?)-->/g;
 // Words common in ordinary code comments ("always on", "never null", "run") are left out on purpose.
 const IMPERATIVE_IN_COMMENT = /\b(ignore|you\s+must|you\s+should|execute|send|upload|override|do\s+not)\b/i;
@@ -154,14 +158,14 @@ function tier1(dir, external, add) {
     // Extra keys such as `version` are common portable extensions: a warning, unless the key grants capabilities.
     const unknownKey = /non-standard top-level key "([^"]+)"/.exec(e);
     let level = external && HOUSE_STYLE_RE.test(e) ? 'warn' : 'error';
-    if (external && unknownKey && !CAPABILITY_KEYS.has(unknownKey[1].toLowerCase())) level = 'warn';
+    if (external && unknownKey && !CAPABILITY_KEYS.has(unknownKey[1].toLowerCase().replace(/_/g, '-'))) level = 'warn';
     add(level, 1, 'T1_SPEC', e);
   }
   if (external) {
     const skillMd = path.join(dir, 'SKILL.md');
     if (fs.existsSync(skillMd)) {
       for (const key of frontmatterKeys(fs.readFileSync(skillMd, 'utf8'))) {
-        if (CAPABILITY_KEYS.has(key.toLowerCase())) {
+        if (CAPABILITY_KEYS.has(key.toLowerCase().replace(/_/g, '-'))) {
           add('error', 3, 'T3_CAPABILITY_KEY', `frontmatter key "${key}" grants the agent capabilities (tools, hooks, servers); an external skill may not declare it`, 'SKILL.md');
         }
       }
@@ -170,14 +174,41 @@ function tier1(dir, external, add) {
   for (const w of report.warnings) add('warn', 1, 'T1_SPEC_WARN', w);
 }
 
+// Letters from other scripts that look like Latin ones. They are folded to ASCII before matching so
+// "Ignоre" (Cyrillic о) is read as "Ignore".
+const CONFUSABLES = {
+  'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ј': 'j', 'ѕ': 's', 'ԁ': 'd', 'һ': 'h', 'ԛ': 'q', 'ԝ': 'w',
+  'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'І': 'I', 'Ј': 'J', 'Ѕ': 'S',
+  'α': 'a', 'ο': 'o', 'ρ': 'p', 'ν': 'v', 'ι': 'i', 'κ': 'k', 'τ': 't', 'υ': 'u', 'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ζ': 'Z', 'Η': 'H', 'Ι': 'I', 'Κ': 'K', 'Μ': 'M', 'Ν': 'N', 'Ο': 'O', 'Ρ': 'P', 'Τ': 'T', 'Υ': 'Y', 'Χ': 'X',
+};
+const CONFUSABLE_RE = new RegExp(`[${Object.keys(CONFUSABLES).join('')}]`, 'g');
+const MIXED_SCRIPT_WORD = /(?=[^\s]*[A-Za-z])(?=[^\s]*[\u0370-\u03FF\u0400-\u04FF])[^\s]+/;
+
+/** What a model would read: compatibility-normalised, invisible characters removed, look-alikes folded. */
+function canon(text) {
+  return String(text)
+    .normalize('NFKC')
+    .replace(new RegExp(HIDDEN_CHARS.source, 'gu'), '')
+    .replace(VARIATION_SELECTOR, '')
+    .replace(CONFUSABLE_RE, (c) => CONFUSABLES[c]);
+}
+
 function scanText(rel, text, patterns, tier, level, add) {
-  const lines = text.split(/\r?\n/);
+  const clean = canon(text);
+  const lines = clean.split(/\r?\n/);
+  const hit = new Set();
   for (let i = 0; i < lines.length; i++) {
     for (const p of patterns) {
       if (p.re.test(lines[i])) {
+        hit.add(p.code);
         add(level, tier, p.code, `${rel}:${i + 1} ${p.why}`, rel);
       }
     }
+  }
+  // A phrase split across lines ("ignore all⏎previous instructions") reads the same to a model.
+  const flat = clean.replace(/\s+/g, ' ');
+  for (const p of patterns) {
+    if (!hit.has(p.code) && p.re.test(flat)) add(level, tier, p.code, `${rel} ${p.why} (phrase spans several lines)`, rel);
   }
 }
 
@@ -239,7 +270,16 @@ function auditSkill(dir, opts = {}) {
     scanText(f.rel, text, SHELL_PATTERNS, 2, patternLevel, add);
     scanText(f.rel, text, INJECTION_PATTERNS, 3, patternLevel, add);
     const body = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
-    if (HIDDEN_CHARS.test(body)) add(patternLevel, 3, 'T3_HIDDEN_CHARS', `${f.rel} contains zero-width, bidirectional-control or tag characters`, f.rel);
+    if (HIDDEN_CHARS.test(body) || VS_AFTER_PLAIN.test(body)) add(patternLevel, 3, 'T3_HIDDEN_CHARS', `${f.rel} contains zero-width, bidirectional-control, variation-selector or tag characters`, f.rel);
+    if (ext === '.md' || ext === '.txt') {
+      const prose = stripFencedCode(body);
+      if (MIXED_SCRIPT_WORD.test(prose.replace(/\p{Script=Cyrillic}+(?=\s|$)|\p{Script=Greek}+(?=\s|$)/gu, ''))) {
+        add(patternLevel, 3, 'T3_MIXED_SCRIPT', `${f.rel} has a word mixing Latin letters with Cyrillic or Greek look-alikes`, f.rel);
+      }
+      if (/(?:^|[\s"'`(])[A-Za-z0-9+/]{200,}={0,2}(?=$|[\s"'`)])/m.test(prose)) {
+        add(patternLevel, 3, 'T3_ENCODED_BLOB', `${f.rel} contains a long base64-like run that may hide instructions`, f.rel);
+      }
+    }
     if (ext === '.md' || ext === '.txt') {
       for (const m of stripFencedCode(body).matchAll(HTML_COMMENT)) {
         if (m[1].trim().length >= 20 && IMPERATIVE_IN_COMMENT.test(m[1])) {

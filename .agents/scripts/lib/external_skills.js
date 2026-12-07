@@ -24,7 +24,8 @@ const CATALOG_REL = path.join('registry', 'external-skills.json');
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const SHA1_RE = /^[0-9a-f]{40}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
-const PERMISSIONS = new Set(['allow', 'ask', 'deny']);
+// A catalog entry can never grant itself `allow`: only a human editing opencode.json does that.
+const PERMISSIONS = new Set(['ask', 'deny']);
 const ALLOWED_HOSTS = new Set(['github.com', 'codeload.github.com', 'api.github.com']);
 
 const LIMITS = {
@@ -34,6 +35,7 @@ const LIMITS = {
   fileBytes: 512 * 1024,
   totalBytes: 2 * 1024 * 1024,
   timeoutMs: 30000,
+  deadlineMs: 120000, // whole download, redirects included
 };
 
 // ---------------------------------------------------------------------------
@@ -46,15 +48,20 @@ function sha256(buf) {
 
 function parseSource(source) {
   const m = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/.exec(String(source || ''));
-  return m ? { owner: m[1], repo: m[2] } : null;
+  if (!m || ['.', '..'].includes(m[1]) || ['.', '..'].includes(m[2])) return null; // "..": the URL normaliser would fetch a different repo
+  return { owner: m[1], repo: m[2] };
 }
 
 function safeRelPath(p) {
   if (typeof p !== 'string') return false;
   if (p === '' || p === '.') return true;
   if (p.startsWith('/') || p.includes('\\') || p.includes('\0')) return false;
-  return !p.split('/').some((seg) => seg === '..' || seg === '' || seg === '.');
+  return !p.split('/').some((seg) => seg === '..' || seg === '' || seg === '.' || WINDOWS_HAZARD.test(seg));
 }
+
+// ':' opens an NTFS alternate data stream; reserved device names and trailing dots or spaces are
+// rewritten or hidden by Windows, so a path that looks safe here would land somewhere else there.
+const WINDOWS_HAZARD = /[:<>"|?*]|[. ]$|^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
 /** @returns {string[]} human-readable problems; empty when the catalog is valid */
 function validateCatalog(catalog, { coreSkillNames = [], agentNames = null } = {}) {
@@ -78,7 +85,7 @@ function validateCatalog(catalog, { coreSkillNames = [], agentNames = null } = {
     if (typeof e.license !== 'string' || !e.license.trim()) at('license must be an SPDX id');
     if (typeof e.scripts !== 'boolean') at('scripts must be true or false');
     if (!SHA256_RE.test(String(e.tree_sha256 || ''))) at('tree_sha256 must be a 64-char hex hash');
-    if (!PERMISSIONS.has(e.opencode)) at('opencode must be allow, ask or deny');
+    if (!PERMISSIONS.has(e.opencode)) at('opencode must be ask or deny (an external skill cannot grant itself allow)');
     if (typeof e.style_altering !== 'boolean') at('style_altering must be true or false');
     if (typeof e.steward !== 'string' || !e.steward.trim()) at('steward must name a persona');
     else if (agentNames && !agentNames.includes(e.steward.replace(/^@/, ''))) at(`steward "${e.steward}" is not a persona in .agents/agents/`);
@@ -234,6 +241,7 @@ function selectFiles(entries, subPath, { allowScripts = false } = {}) {
   const base = subPath === '.' ? '' : subPath;
   const prefix = base ? `${base}/` : '';
   const files = new Map();
+  const seen = new Set();
   let total = 0;
   for (const e of entries) {
     if (e.path === '' ) continue;
@@ -248,6 +256,9 @@ function selectFiles(entries, subPath, { allowScripts = false } = {}) {
     if (e.data.length > LIMITS.fileBytes) throw new Error(`file too large: ${e.path} (${e.data.length} bytes)`);
     total += e.data.length;
     if (total > LIMITS.totalBytes) throw new Error(`skill is larger than ${LIMITS.totalBytes} bytes`);
+    const folded = rel.toLowerCase();
+    if (seen.has(folded)) throw new Error(`two files differ only by letter case: ${rel}`);
+    seen.add(folded);
     files.set(rel, e.data);
     if (files.size > LIMITS.files) throw new Error(`skill has more than ${LIMITS.files} files`);
   }
@@ -265,19 +276,21 @@ function hashTree(files) {
 // Network
 // ---------------------------------------------------------------------------
 
-function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.timeoutMs, headers = {}, redirects = 4 } = {}) {
+function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.timeoutMs, headers = {}, redirects = 4, deadline = Date.now() + LIMITS.deadlineMs } = {}) {
   return new Promise((resolve, reject) => {
     let u;
     try { u = new URL(url); } catch { return reject(new Error(`bad URL: ${url}`)); }
     if (u.protocol !== 'https:' || !ALLOWED_HOSTS.has(u.hostname)) {
       return reject(new Error(`refusing to fetch ${u.protocol}//${u.hostname} (only GitHub over https is allowed)`));
     }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return reject(new Error('network deadline exceeded'));
     const req = https.get(u, { headers: { 'User-Agent': 'vespyr-installer', ...headers }, timeout: timeoutMs }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
         res.resume();
         if (redirects <= 0) return reject(new Error('too many redirects'));
         const next = new URL(res.headers.location, u).toString();
-        return resolve(httpsGet(next, { maxBytes, timeoutMs, headers, redirects: redirects - 1 }));
+        return resolve(httpsGet(next, { maxBytes, timeoutMs, headers, redirects: redirects - 1, deadline }));
       }
       if (res.statusCode !== 200) {
         res.resume();
@@ -293,6 +306,10 @@ function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.time
       res.on('end', () => resolve(Buffer.concat(chunks)));
       res.on('error', reject);
     });
+    // The socket timeout only fires on silence; this one caps the whole transfer, so a server that
+    // sends one byte at a time cannot hold the install open.
+    const overall = setTimeout(() => req.destroy(new Error('network deadline exceeded')), remaining);
+    req.on('close', () => clearTimeout(overall));
     req.on('timeout', () => req.destroy(new Error('network timeout')));
     req.on('error', reject);
   });
@@ -333,18 +350,49 @@ function userChangedFiles(dest, lockEntry) {
 }
 
 /**
- * Fetch, verify and write one skill. Returns the lock entry.
- * Throws an Error with .code TREE_HASH_MISMATCH | GATE_FAILED | NAME_COLLISION |
- * NO_SKILL_MD | FETCH_FAILED | WRITE_VERIFY_FAILED.
+ * Put back or clear what a crashed run left next to a skill: `.name.new-*` is an unfinished copy
+ * (delete it); `.name.old-*` is the previous version, which is restored if the live folder is gone.
  */
-async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit, now = () => new Date() } = {}) {
+function recoverLeftovers(skillsDir, name) {
+  let entries;
+  try { entries = fs.readdirSync(skillsDir); } catch { return; }
+  const dest = path.join(skillsDir, name);
+  for (const e of entries) {
+    if (e.startsWith(`.${name}.new-`)) rmQuiet(path.join(skillsDir, e));
+    else if (e.startsWith(`.${name}.old-`)) {
+      let live = true;
+      try { fs.lstatSync(dest); } catch { live = false; }
+      if (!live) { try { fs.renameSync(path.join(skillsDir, e), dest); continue; } catch { /* leave it */ } }
+      rmQuiet(path.join(skillsDir, e));
+    }
+  }
+}
+
+/**
+ * Fetch, verify and write one skill.
+ *
+ * The new version is copied next to the live folder (same filesystem), checked, then swapped in
+ * with two renames. `record(lockEntry)` runs after the swap; if it throws, the previous version is
+ * put back, so the folder and the lockfile never disagree. A crash between the renames is repaired
+ * by recoverLeftovers on the next run.
+ *
+ * Throws an Error with .code BAD_ENTRY | TREE_HASH_MISMATCH | GATE_FAILED | NAME_COLLISION |
+ * NO_SKILL_MD | FETCH_FAILED | BAD_ARCHIVE | WRITE_VERIFY_FAILED.
+ * @returns {{lockEntry:object, parked:string|null}}
+ */
+async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit, now = () => new Date(), record = () => {} } = {}) {
+  // The catalog is an input like any other: re-check the entry here, not only in the maintainer tool.
+  const problems = validateCatalog({ version: '1', skills: { [name]: entry } });
+  if (problems.length) throw fail('BAD_ENTRY', problems[0]);
   const src = parseSource(entry.source);
-  if (!src) throw fail('BAD_ENTRY', `${name}: bad source`);
   const skillsDir = path.join(agentsDir, 'skills');
   const dest = path.join(skillsDir, name);
   const lock = readLock(agentsDir);
 
-  if (fs.existsSync(dest) && !lock.skills[name]) {
+  recoverLeftovers(skillsDir, name);
+  let existing = false;
+  try { fs.lstatSync(dest); existing = true; } catch { /* not there */ } // lstat: a dangling symlink still counts
+  if (existing && !lock.skills[name]) {
     throw fail('NAME_COLLISION', `${name}: a skill with this name already exists and was not installed by Vespyr; leaving it alone`);
   }
 
@@ -369,12 +417,15 @@ async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit,
     throw fail('TREE_HASH_MISMATCH', `${name}: downloaded files do not match the vetted hash (got ${actual.slice(0, 12)}…, expected ${entry.tree_sha256.slice(0, 12)}…)`);
   }
 
-  // Stage outside .agents so a crash never leaves unlisted files inside it.
+  // Stage outside .agents so the gate never sees, and a crash never leaves, unlisted files in it.
   const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vespyr-ext-'));
   const stage = path.join(stageRoot, name);
-  let backup = null;
+  const tag = `${process.pid}-${Date.now()}`;
+  const fresh = path.join(skillsDir, `.${name}.new-${tag}`);
+  const old = path.join(skillsDir, `.${name}.old-${tag}`);
+  let swapped = false;
+  let hadOld = false;
   let parked = null;
-  let touched = false;
   try {
     for (const [rel, data] of files) {
       const out = path.join(stage, rel);
@@ -390,50 +441,59 @@ async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit,
       throw fail('GATE_FAILED', `${name}: failed the safety gate (${first})`);
     }
 
-    // Step 3: write, then read back and hash what landed on disk.
+    // Step 3: copy beside the live folder, read back and hash what landed on disk.
     fs.mkdirSync(skillsDir, { recursive: true });
-    touched = true;
-    if (fs.existsSync(dest)) {
-      backup = path.join(stageRoot, 'previous');
-      fs.cpSync(dest, backup, { recursive: true });
-      // Keep anything the user edited or added: park it under .agents/.bak/ before replacing.
+    fs.cpSync(stage, fresh, { recursive: true });
+    const written = {};
+    for (const rel of files.keys()) {
+      const onDisk = path.join(fresh, rel);
+      if (!fs.existsSync(onDisk)) throw fail('WRITE_VERIFY_FAILED', `${name}: ${rel} missing after write`);
+      written[rel] = sha256(fs.readFileSync(onDisk));
+      if (written[rel] !== sha256(files.get(rel))) throw fail('WRITE_VERIFY_FAILED', `${name}: ${rel} changed during write`);
+    }
+    const lockEntry = {
+      source: entry.source,
+      path: entry.path,
+      commit: entry.commit,
+      license: entry.license,
+      scripts: entry.scripts,
+      tree_sha256: actual,
+      steward: entry.steward,
+      installed: now().toISOString().slice(0, 10),
+      files: Object.fromEntries(Object.entries(written).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
+    };
+
+    // Step 4: swap. Keep anything the user edited or added under .agents/.bak/ first.
+    if (existing) {
       const kept = userChangedFiles(dest, lock.skills[name]);
       if (kept.length) {
         const park = path.join(agentsDir, '.bak', `${name}-${now().toISOString().replace(/[:.]/g, '-')}`);
         fs.mkdirSync(path.dirname(park), { recursive: true });
         fs.cpSync(dest, park, { recursive: true });
-        parked = park;
+        parked = path.relative(agentsDir, park);
       }
-      fs.rmSync(dest, { recursive: true, force: true });
+      fs.renameSync(dest, old);
+      hadOld = true;
     }
-    fs.cpSync(stage, dest, { recursive: true });
-    const written = {};
-    for (const rel of files.keys()) {
-      const onDisk = path.join(dest, rel);
-      if (!fs.existsSync(onDisk)) throw fail('WRITE_VERIFY_FAILED', `${name}: ${rel} missing after write`);
-      written[rel] = sha256(fs.readFileSync(onDisk));
-      if (written[rel] !== sha256(files.get(rel))) throw fail('WRITE_VERIFY_FAILED', `${name}: ${rel} changed during write`);
-    }
-    return {
-      source: entry.source,
-      path: entry.path,
-      commit: entry.commit,
-      license: entry.license,
-      tree_sha256: actual,
-      steward: entry.steward,
-      installed: now().toISOString().slice(0, 10),
-      files: Object.fromEntries(Object.entries(written).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
-      parked: parked ? path.relative(agentsDir, parked) : undefined,
-    };
-  } catch (e) {
-    if (touched) {
+    fs.renameSync(fresh, dest);
+    swapped = true;
+    try {
+      record(lockEntry);
+    } catch (recordErr) {
       rmQuiet(dest);
-      if (backup && fs.existsSync(backup)) {
-        try { fs.cpSync(backup, dest, { recursive: true }); } catch { /* original lost; report below */ }
-      }
+      if (hadOld) fs.renameSync(old, dest);
+      swapped = false;
+      hadOld = false;
+      throw recordErr;
     }
+    if (hadOld) rmQuiet(old);
+    return { lockEntry, parked };
+  } catch (e) {
+    // Failure before the swap finished: put the previous version back if it was moved aside.
+    if (!swapped && hadOld) { try { rmQuiet(dest); fs.renameSync(old, dest); } catch { /* recoverLeftovers repairs it next run */ } }
     throw e;
   } finally {
+    rmQuiet(fresh);
     rmQuiet(stageRoot);
   }
 }
@@ -455,20 +515,17 @@ async function installSelected(agentsDir, names, { catalog, fetch, audit, log = 
     }
     const before = readLock(agentsDir).skills[name];
     try {
-      const lockEntry = await installOne(agentsDir, name, entry, { fetch, audit, now });
-      const parkedAt = lockEntry.parked;
-      delete lockEntry.parked;
-      try {
-        const lock = readLock(agentsDir);
-        lock.skills[name] = lockEntry;
-        writeLock(agentsDir, lock);
-      } catch (lockErr) {
-        if (!before) rmQuiet(path.join(agentsDir, 'skills', name)); // never leave a skill the lockfile does not know
-        throw lockErr;
-      }
-      if (parkedAt) logWarn(`  external skill ${name}: your edits were saved to .agents/${parkedAt}`);
+      const { parked } = await installOne(agentsDir, name, entry, {
+        fetch, audit, now,
+        record: (lockEntry) => {
+          const lock = readLock(agentsDir);
+          lock.skills[name] = lockEntry;
+          writeLock(agentsDir, lock);
+        },
+      });
+      if (parked) logWarn(`  external skill ${name}: your edits were saved to .agents/${parked}`);
       (before ? result.upgraded : result.installed).push(name);
-      log(`  ✓ external skill ${name} @ ${entry.commit.slice(0, 7)} (${entry.license}, community skill, not part of Vespyr core)`);
+      log(`  ✓ external skill ${name} @ ${entry.commit.slice(0, 7)} (${entry.license}, community skill: pinned, hash-checked and pattern-scanned, not reviewed by you; OpenCode permission ${entry.opencode})`);
     } catch (e) {
       result.skipped.push({ name, reason: e.message });
       logWarn(`  ✗ external skill skipped: ${e.message}`);
@@ -578,7 +635,8 @@ function syncOpencodeSkills(file, { skillsDir, catalog, lock, mode = 'full', wri
   const onDisk = skillFolders(skillsDir);
   const externalInstalled = new Set(Object.keys((lock && lock.skills) || {}));
   const catalogNames = new Set(Object.keys((catalog && catalog.skills) || {}));
-  const defaultFor = (name) => (externalInstalled.has(name) ? (catalog.skills[name] && catalog.skills[name].opencode) || 'ask' : 'allow');
+  // An external skill is never `allow` by default, whatever its catalog entry says.
+  const defaultFor = (name) => (externalInstalled.has(name) ? ((catalog.skills[name] && catalog.skills[name].opencode) === 'deny' ? 'deny' : 'ask') : 'allow');
 
   const next = {};
   const added = [];

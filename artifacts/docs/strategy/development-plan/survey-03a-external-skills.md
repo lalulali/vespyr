@@ -2,9 +2,9 @@
 
 > **Date:** 2026-11-25  
 > **Part of:** `03a-phase-2-external-skills-research-and-ingestion.md` (milestone M7)  
-> **Method:** Repo facts (license, stars, last push) come from the GitHub API on 2026-11-25. Gate results come from `skill_audit.js` 1.0.0 run against each skill folder at the repo's latest commit that day. A gate pass is necessary, not sufficient: the three pilot skills were also read by hand (see "Read-through").
+> **Method:** Repo facts (license, stars, last push) come from the GitHub API on 2026-11-25.[^1] Gate results come from `skill_audit.js` 1.0.0 run against each skill folder at the repo's latest commit that day. A gate pass is necessary, not sufficient: the three pilot skills were also read by hand (see "Read-through").
 
-The first round surveyed 24 candidates and listed 3 pilots. The second round (below) added 11 more. Two of the 17 are the findings that matter most: `interaction-prd` cannot be ingested at all, and the gate passes a skill that a human reads as unsafe for Vespyr.
+The first round surveyed 24 candidates and listed 3 pilots. The second round (below) added 11 more, for 35 candidates in all. Two of them are the findings that matter most: `interaction-prd` cannot be ingested at all, and the gate passes a skill that a human reads as unsafe for Vespyr.
 
 ## Candidates
 
@@ -23,7 +23,7 @@ Disposition key: **CATALOG** (listed in `external-skills.json`), **CANDIDATE** (
 | 9 | 2 Product / UX | [`interaction-prd`](https://github.com/996pm/interaction-prd) | none | 34 | 2026-09-03 | not run | **REJECT** | No license. Ships a Python init script and a Node server, so it is not plain markdown. All text is Chinese. |
 | 10 | 2 Product / UX | [`one-line-prototype`](https://github.com/Sunnyshinnny776/one-line-prototype) | Apache-2.0 | 2 | 2026-11-15 | fail (HTML, CSS and SVG assets) | REFERENCE ONLY | The PRD plus prototype idea fits `@product-manager`, but the skill bundles HTML, CSS and SVG assets and the repo is also a Node package. 2 stars. |
 | 11 | 2 Product / UX | [`ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | 153,953 | 2026-11-24 | fail (747 KB data file over the limit) | REFERENCE ONLY | Large data files and scripts. A rule source for `@product-designer`, not an install. |
-| 12 | 2 Product / UX | [`deslop-ui`](https://github.com/kmaida/deslop-skills) | none | 17 | see 03a §9 | not run | REFERENCE ONLY | No license. Already handled by MERGE for the writing half. |
+| 12 | 2 Product / UX | [`deslop-ui`](https://github.com/kmaida/deslop-skills) | none | 17 | not recorded (repo has no license, so nothing could be listed) | not run | REFERENCE ONLY | No license. Already handled by MERGE for the writing half. |
 | 13 | 3 Engineering | [`superpowers`](https://github.com/obra/superpowers) | MIT | 326,178 | 2026-11-24 | not run | REFERENCE ONLY | A full software method per its description; likely overlaps `/develop`, `/plan`, `/review`. Not read. |
 | 14 | 3 Engineering | [`to-spec`](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec) | MIT | 332,539 | 2026-11-25 | fail (extra frontmatter key `disable-model-invocation`) | REJECT | Overlaps `/plan`. Fails the open spec. |
 | 15 | 3 Engineering | [`agent-skills`](https://github.com/addyosmani/agent-skills) | MIT | 120,312 | 2026-11-24 | not run | REFERENCE ONLY | The description suggests overlap with our developer and reviewer workflow. Not read. |
@@ -128,3 +128,5 @@ I fetched the exact pinned files for the three pilots. I read each `SKILL.md` he
 | `caveman` (JuliusBrussee) | `SKILL.md`, `README.md` | Shortens replies. Never changes code, paths, numbers or exact errors. Drops to full sentences for security warnings, irreversible actions, confusion, and anything saved outside chat. | Conflicts with DNA 8 when on. Off by default and labelled in the picker. The README's own measurement says the default `caveman` voice saves 3% of output tokens at the median against a plain "Answer concisely." prompt (single run, ten prompts, "inside the noise"); `ultracave` saves 35%. |
 
 The three skills print no commands to run and fetch nothing. Links are informational.
+
+[^1]: GitHub REST API, `GET /repos/{owner}/{repo}`, queried 2026-11-25. A sign-off reviewer re-queried five of the repos on 2026-12-07: the licenses matched; star counts and last-push dates had moved, as expected for a dated snapshot.

@@ -1,6 +1,6 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-07T02:06:26.489Z",
+  "generated_at": "2026-12-07T02:23:57.250Z",
   "file_count": 467,
   "files": {
     ".vespyr-manifest.json": "dc6ea3e360fec94c0c7b44904a4955f6c31c6bfaec6d9a83b53113124c645a21",
@@ -173,7 +173,7 @@
     "scripts/incident_record_check.js": "cdc79b6dc5b1f40716d2113f1ce96c9ca0f8392599eb902fe6f4a2751b9a6008",
     "scripts/launch_readiness_check.js": "a7e43c58127ccc2707bdcd429eea76c85ab072fbd8db1d1f15607f16da872aa7",
     "scripts/legal_safety_audit_check.js": "d6b8ab0793af0e11ac061f88a535381704f1351a96d6fd4611e58fa4c141cdd6",
-    "scripts/lib/external_skills.js": "5b62bf5a9f67459bf2e36625b347845ae3cba269b145a5f6e267ab9c48907675",
+    "scripts/lib/external_skills.js": "ab9d895013d73e550a0d6596232e68e951669f269c69fe14a8c59dde7bbe09db",
     "scripts/lib/flag_args.js": "f8cc501e1b9dd5f7a28a7edec04f77ce2a5b8c335fc7367ec0992f9f0d5c0c1c",
     "scripts/lib/frontmatter.js": "b1c1b80ce2308d42f21b3e1c404f545c3721aab4cdda8e19b1bb4679b593c49d",
     "scripts/lib/fs_atomic.js": "3aaebba182093f6221d7f50380b15a1f7fc88ef83d6afeaadedb1fd85ea616fa",
@@ -213,7 +213,7 @@
     "scripts/session_start.js": "853b7fd9b10b3ca1053d098471ba712813dcbc447a5ca6db1af108b39211b936",
     "scripts/setup_git_hooks.js": "5cd1d5d3ab9da9a5cfd0bf0bdae71978a68d833d1a1ca97436d7eb09998ef0a3",
     "scripts/shadcn_gate.js": "506a36c9737b873bee6fa77c3fdff4ae4e85e6ab99682fc8cfef63c5696785a6",
-    "scripts/skill_audit.js": "ff89a1f90f32bfe098297533670d7364187fdb70fa81d96798aa163aa682b8e8",
+    "scripts/skill_audit.js": "ea7ead8b5bfbb69441c70080866a3e74d64053ac90720c8f0b171abbb788d90c",
     "scripts/spec_check.js": "8b315972742258a696c5ac1ec915eea88d932eb8c25a61c563ce5b6265ba442d",
     "scripts/spec_parity.js": "6d33b4250f3be81a0446ec53a36a69df23d0c3fac561b15a496799a200d3b610",
     "scripts/step0_staleness.js": "e0734809cafca94ec66e958dc0285069a68fc39116bdf956a6fe9407f0e8299b",
@@ -472,6 +472,6 @@
     "workflow.md": "a3d0f64cfd8c85abd1f573952762df78b235614be66fc5b01ab5362e52eee191"
   },
   "files_root": {
-    "bin/cli.js": "8ba6ba88102421730ba127a020ff9b41b80fa71d1f77b95c03e12d2da9b30a03"
+    "bin/cli.js": "b8c2d39d306c7175d364b70143482aa19a3a0982d05ef669fc12a467c363fb54"
   }
 }

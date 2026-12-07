@@ -38,10 +38,16 @@ function executeSkillCommand(argv, { cwd = process.cwd(), out = (s) => process.s
 	let lock;
 	try {
 		ext = require("../../.agents/scripts/lib/external_skills.js");
-		lock = ext.readLock(agents);
 	} catch (e) {
 		err(`skill: ${e.message}`);
 		return 2;
+	}
+	try {
+		lock = ext.readLock(agents);
+	} catch (e) {
+		// Core skills need no lockfile, so a corrupt one must not stop the audit: say so and carry on.
+		err(`skill: warning: ${e.message}. Community skills cannot be told apart from core ones until it is fixed.`);
+		lock = { version: 1, skills: {} };
 	}
 	const names = ext.skillFolders(skillsDir);
 
@@ -82,7 +88,7 @@ function executeSkillCommand(argv, { cwd = process.cwd(), out = (s) => process.s
 		for (const name of target ? [target] : names) {
 			const l = lock.skills[name];
 			results.push(
-				audit.auditSkill(path.join(skillsDir, name), l ? { external: true, license: l.license, allowScripts: false } : {}),
+				audit.auditSkill(path.join(skillsDir, name), l ? { external: true, license: l.license, allowScripts: l.scripts === true } : {}),
 			);
 		}
 	} catch (e) {

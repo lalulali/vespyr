@@ -374,3 +374,83 @@ test('a tar entry with a negative size is refused instead of looping forever', (
   const gz = zlib.gzipSync(Buffer.concat([h, Buffer.alloc(1024)]));
   assert.throws(() => X.parseTarGz(gz), /unreadable entry size|truncated/);
 });
+
+// ---- 03a sign-off review fixes (2026-12-05) --------------------------------------------------
+test('a failed lockfile write on an UPGRADE restores the previous version and leaves no leftovers', async () => {
+  const { agents } = project();
+  const v1 = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v1.entry } }, fetch: async () => v1.gz });
+  const v2 = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') + '\nSecond.\n' }, { commit: 'b'.repeat(40) });
+  fs.mkdirSync(`${X.lockPath(agents)}.${process.pid}.tmp`, { recursive: true }); // makes writeLock throw
+  const res = await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v2.entry } }, fetch: async () => v2.gz });
+  assert.strictEqual(res.skipped.length, 1);
+  assert.doesNotMatch(fs.readFileSync(path.join(agents, 'skills/demo/SKILL.md'), 'utf8'), /Second/, 'old version is back');
+  assert.strictEqual(X.readLock(agents).skills.demo.commit, COMMIT, 'lockfile still describes the old version');
+  assert.deepStrictEqual(fs.readdirSync(path.join(agents, 'skills')).filter((n) => n.startsWith('.')), [], 'no .new or .old folders left');
+});
+
+test('a crash between the two renames is repaired on the next run', async () => {
+  const { agents } = project();
+  const v1 = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v1.entry } }, fetch: async () => v1.gz });
+  const skills = path.join(agents, 'skills');
+  fs.renameSync(path.join(skills, 'demo'), path.join(skills, '.demo.old-999-1')); // the live folder was moved aside, then the process died
+  fs.mkdirSync(path.join(skills, '.demo.new-999-1'));
+  const res = await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v1.entry } }, fetch: async () => { throw new Error('offline'); } });
+  assert.strictEqual(res.skipped.length, 1, 'the fetch failed on purpose');
+  assert.ok(fs.existsSync(path.join(skills, 'demo/SKILL.md')), 'previous version restored');
+  assert.deepStrictEqual(fs.readdirSync(skills).filter((n) => n.startsWith('.')), []);
+});
+
+test('the catalog entry is validated at install time, not only in the maintainer tool', async () => {
+  const { agents } = project();
+  const { gz, entry } = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  let fetched = 0;
+  const fetch = async () => { fetched += 1; return gz; };
+  for (const bad of [{ commit: 'main' }, { commit: 'abc1234' }, { tree_sha256: 'nothex' }, { opencode: 'allow' }, { scripts: 'yes' }, { source: 'https://github.com/../demo' }, { source: 'https://evil.example/acme/demo' }]) {
+    const res = await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: { ...entry, ...bad } } }, fetch });
+    assert.strictEqual(res.skipped.length, 1, JSON.stringify(bad));
+  }
+  assert.strictEqual(fetched, 0, 'a bad entry never reaches the network');
+  assert.ok(!fs.existsSync(path.join(agents, 'skills/demo')));
+});
+
+test('a dangling symlink at the destination counts as an existing, unowned skill', async () => {
+  const { agents } = project();
+  fs.symlinkSync('/nonexistent-target', path.join(agents, 'skills', 'demo'));
+  const { gz, entry } = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  const res = await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: entry } }, fetch: async () => gz });
+  assert.match(res.skipped[0].reason, /already exists/);
+  assert.ok(fs.lstatSync(path.join(agents, 'skills', 'demo')).isSymbolicLink(), 'left alone');
+});
+
+test('Windows-hostile paths and case-only duplicates are refused', () => {
+  for (const bad of ['a:stream', 'CON', 'nul.txt', 'COM1', 'trailing.', 'trailing ', 'a/b:c', 'q?x']) assert.strictEqual(X.safeRelPath(bad), false, bad);
+  for (const ok of ['SKILL.md', 'references/guide.md', 'a-b/c_d.txt']) assert.strictEqual(X.safeRelPath(ok), true, ok);
+  const gz = makeTarGz({ 'skills/demo/SKILL.md': SKILL_MD('demo'), 'skills/demo/Ref.md': 'a', 'skills/demo/ref.md': 'b' });
+  assert.throws(() => X.selectFiles(X.parseTarGz(gz), 'skills/demo'), /differ only by letter case/);
+});
+
+test('an external skill never gets OpenCode permission "allow", whatever its catalog entry says', async () => {
+  const f = opencodeFixture({ 'core-one': 'allow' });
+  const { gz, entry } = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  await X.installSelected(f.agents, ['demo'], { catalog: { version: '1', skills: { demo: entry } }, fetch: async () => gz });
+  const tampered = { version: '1', skills: { demo: { ...entry, opencode: 'allow' } } };
+  X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: tampered, lock: X.readLock(f.agents), mode: 'full' });
+  assert.strictEqual(JSON.parse(fs.readFileSync(f.file, 'utf8')).permission.skill.demo, 'ask');
+});
+
+test('the download has an overall deadline, not only an idle timeout', async () => {
+  await assert.rejects(X.httpsGet('https://codeload.github.com/a/b/tar.gz/c', { deadline: Date.now() - 1 }), /deadline/);
+});
+
+test('contradictory flags and a missing terminal fail fast with exit 2', () => {
+  const cli = path.join(ROOT, 'bin/cli.js');
+  const both = spawnSync(process.execPath, [cli, 'init', '--yes', '--external-skills', 'a', '--no-external-skills'], { encoding: 'utf8' });
+  assert.strictEqual(both.status, 2);
+  assert.match(both.stderr, /contradict/);
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'tty-'));
+  const piped = spawnSync(process.execPath, [cli, 'init', '--target', target], { encoding: 'utf8', input: '' });
+  assert.strictEqual(piped.status, 2, piped.stdout + piped.stderr);
+  assert.match(piped.stderr, /interactive terminal/);
+});

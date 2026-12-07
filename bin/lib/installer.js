@@ -641,7 +641,7 @@ function removeDirIfEmpty(dirPath) {
 	async function applyExternalSkills(targetDir, names) {
 		if (!names || names.length === 0) return false;
 		if (R.dryRun) {
-			logDry(`Would fetch external skill(s): ${names.join(", ")} (pinned commit, hash-checked, safety-gated)`);
+			logDry(`Would fetch external skill(s): ${names.join(", ")} (pinned commit, hash-checked, pattern-scanned; not reviewed by you)`);
 			return false;
 		}
 		const ext = externalSkillsLib();

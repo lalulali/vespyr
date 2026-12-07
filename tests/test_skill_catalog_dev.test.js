@@ -100,7 +100,7 @@ test('catalog add needs a steward', async () => {
 
 test('catalog bump moves the pin, recomputes the hash and keeps the opencode setting', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--opencode', 'allow'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--opencode', 'deny'], stubs()));
   const before = JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo;
   const v2 = { 'skills/demo/SKILL.md': SKILL('Second version.\n') };
   const s = stubs({ head: SHA2, tarballs: { [SHA1]: makeTarGz({ 'skills/demo/SKILL.md': SKILL() }), [SHA2]: makeTarGz(v2) } });
@@ -109,7 +109,7 @@ test('catalog bump moves the pin, recomputes the hash and keeps the opencode set
   const after = JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo;
   assert.strictEqual(after.commit, SHA2);
   assert.notStrictEqual(after.tree_sha256, before.tree_sha256);
-  assert.strictEqual(after.opencode, 'allow');
+  assert.strictEqual(after.opencode, 'deny');
 });
 
 test('catalog bump does nothing when already current, and refuses a bad new version', async () => {
@@ -142,4 +142,10 @@ test('catalog remove deletes one entry and rejects unknown names', async () => {
 test('tidy / check on this repo succeed because the OpenCode lists are in sync', async () => {
   delete process.env.SKILLS_CATALOG_FILE; // cmdCheck reads the real catalog through X.loadCatalog
   assert.strictEqual(await quiet(() => D.cmdCheck()), 0);
+});
+
+test('catalog add refuses an external skill that grants itself opencode allow', async () => {
+  reset();
+  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--opencode', 'allow'], stubs()));
+  assert.notStrictEqual(code, 0);
 });

@@ -232,8 +232,17 @@ function parseFlags(argv) {
 				console.error("Missing value for flag: --external-skills");
 				process.exit(2);
 			}
-			flags.externalSkills = val.split(",").map((s) => s.trim()).filter(Boolean);
+			const picked = val.split(",").map((s) => s.trim()).filter(Boolean);
+			if (flags.externalSkills && flags.externalSkills.length === 0) {
+				console.error("--external-skills and --no-external-skills contradict each other; pass only one.");
+				process.exit(2);
+			}
+			flags.externalSkills = picked;
 		} else if (arg === "--no-external-skills") {
+			if (Array.isArray(flags.externalSkills) && flags.externalSkills.length > 0) {
+				console.error("--external-skills and --no-external-skills contradict each other; pass only one.");
+				process.exit(2);
+			}
 			flags.externalSkills = [];
 		} else if (arg === "--spec") {
 			const val = args[++i];
@@ -512,12 +521,20 @@ function updatePathsInDir(dir) {
 
 
 
+function requireTerminal() {
+	if (typeof process.stdin.setRawMode !== "function" || !process.stdin.isTTY) {
+		console.error("This step needs an interactive terminal. In CI or a pipe, re-run with --yes (and pass --harness, --external-skills or --no-external-skills as needed).");
+		process.exit(2);
+	}
+}
+
 function askChecklist(
 	question,
 	options,
 	showBack = false,
 	initialSelections = [],
 ) {
+	requireTerminal();
 	return new Promise((resolve) => {
 		const selected = options.map((o) => initialSelections.includes(o.id));
 		let cursor = 0;
@@ -599,6 +616,7 @@ function askChecklist(
 }
 
 function askSingleChoice(question, choices, initialIndex = 0) {
+	requireTerminal();
 	return new Promise((resolve) => {
 		let cursor =
 			Number.isInteger(initialIndex) && initialIndex >= 0 && initialIndex < choices.length

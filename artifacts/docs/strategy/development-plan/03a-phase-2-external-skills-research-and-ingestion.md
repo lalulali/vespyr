@@ -1,8 +1,8 @@
 # External Agent Skills Ingestion & Research Plan (03a)
 
 > **Release:** v2.1  
-> **Status:** Implemented, not committed (2026-11-25); sign-offs pending  
-> **Date:** 2026-09-03  
+> **Status:** Implemented and committed. Sign-off review of 2026-12-07 returned CHANGES REQUESTED from all four reviewers; the code and plan fixes are done (§8), and the catalog-scope decision is waiting on the owner  
+> **Date:** 2026-09-03 (opened); implemented 2026-11-25  
 > **Focus:** Transforming Vespyr into an AI Agency + Consultant Team via automated external skill ingestion.  
 > **Depends on:** `02e-phase-1-agentskills-standardization.md` (agentskills.io spec + `spec_check.js`), `02h-phase-1-graph-shutup-and-cli.md` (CLI installer modernization), `08-cross-cutting-utter-satisfaction-dna.md` (verification gates).  
 > **Precedes:** `03b-phase-2-deterministic-foundation.md` (deterministic guardrails & runtime verification foundation; followed by `03d-phase-2-mcp-integration-plan.md`).  
@@ -341,7 +341,7 @@ Order: the gate first, then the trust anchors (catalog and lockfile), then the u
 | **M2: Safety gate** | `.agents/scripts/skill_audit.js` + tests | Tiers 0–4 in 7.2. Runs clean or with explained findings on all 44 shipped skills. Exit codes: 0 pass, 1 findings, 2 tool fault. Wired into `npm test`. |
 | **M3: Catalog** | `.agents/registry/external-skills.json` + schema + test | Schema validated in tests. Real entries only. Included in `manifest.json`. |
 | **M4: Lockfile, `verify`, `sync`** | Fetcher with the 6.5 rules; lockfile; `verify` reading it; `npx vespyr skill list`; maintainer `sync`, `check`, `tidy` in `dev/skill-catalog.js`; `/skill-tidy` in `.claude/skills/` | `verify` passes with an external skill installed and fails when its file is edited. `check` passes in `npm test`. `npm pack --dry-run` lists no `dev/` or `.claude/` file. OpenCode and Kiro discovery of `/skill-tidy` confirmed or fallback applied. |
-| **M5: Init and update flows** | Prompt, flags, update view, automatic verification (6.5) | Default installs none. CI without a flag installs none. Offline run finishes with a clear "skipped" list. A tampered tarball is skipped; `init`/`update` end by re-pinning the manifest and running `verify` when external skills are present. |
+| **M5: Init and update flows** | Prompt, flags, update view, automatic verification (6.5) | Default installs none. `--yes` or `--no-external-skills` installs none. A run with no terminal and no `--yes` stops with exit 2 and a message instead of crashing. Contradictory flags exit 2. Offline run finishes with a clear "skipped" list. A tampered tarball is skipped; `init`/`update` end by re-pinning the manifest and running `verify` when external skills are present. |
 | **M6: Catalog maintenance** | `catalog add` / `bump` / `check` in `dev/skill-catalog.js` | `add` against a real repo produces a correct entry. `bump` prints a commit diff. |
 | **M7: Survey + pilot** | Research list; 3 pilot catalog entries | Top 15 candidates across the 6 practice domains, each with license, last-commit date, disposition. Pilot: one consulting skill, `interaction-prd` (per 6.7), one token-reduction skill (resolves `03g`, formerly `03f`). Every pilot entry passes M2. |
 | **M8: Harness check + dogfood** | Adapter check; one end-to-end run | Confirm Cursor, Windsurf, Copilot and Claude Code expose `.agents/skills/`. One run (market sizing, UX audit, due diligence or client memo) using pilot skills, with written findings. |
@@ -367,7 +367,7 @@ The gate runs when a catalog entry is added or bumped, and again on the fetched 
 | 3 | Prompt-injection heuristics: role hijack, gate bypass, hidden text (zero-width characters, HTML comments carrying instructions). | Human review by `@security-engineer`. |
 | 4 | Size: `SKILL.md` ≤ 500 lines; references bounded. | Trim or split. |
 
-**Stated limit:** Tiers 2 and 3 are pattern checks and catch only obvious attacks. The real controls are the pinned commit, the no-scripts default, `ask` as the default OpenCode permission, and a human reading the skill before it enters the catalog. A pass from `skill_audit.js` is necessary, not sufficient.
+**Stated limit (rewritten 2026-12-07 after the security review).** Tiers 2 and 3 are a pattern lint. They now read the text the way a model does (compatibility-normalised, invisible characters removed, look-alike letters folded, phrases that span lines joined), but a determined author can still phrase an attack the patterns do not name, so a pass is necessary and never sufficient. The controls that hold are, in order: the catalog entry's pinned 40-character commit and `tree_sha256`, checked again at install (the catalog is an input, not a trusted file); no scripts unless the entry says so; an external skill can never grant itself OpenCode `allow`; and a maintainer reading the skill before it enters the catalog. The user does not repeat that reading at install, which is why the install line says the skill is "not reviewed by you".
 
 ### 7.2b Catalog coverage of the §3 wish list (2026-11-25)
 
@@ -402,17 +402,17 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 | :--- | :--- | :--- |
 | M0 Decisions | Items 1–2 recorded; 3–4 still await owner confirmation | §7.1 |
 | M1 Fix drift | Done | `npm run skills -- tidy` added 5 skills and removed `sprint-status` in `opencode.json`; the template gained 2. A test now fails on drift. |
-| M2 Gate | Done | `.agents/scripts/skill_audit.js`; `tests/test_skill_audit.test.js` (16 tests). All 44 shipped skills: 0 errors, 6 explained warnings (three HTML comments in templates that read like instructions, two risky-sounding phrases in our own docs, one 578-line `motion/SKILL.md`). |
+| M2 Gate | Done | `.agents/scripts/skill_audit.js`; `tests/test_skill_audit.test.js` (23 tests, including the evasion cases from the 2026-12-07 security review). All 44 shipped skills: 0 errors, 3 warnings re-checked 2026-12-07 (an HTML comment in `customize-agent`, the 578-line `motion/SKILL.md`, the auto-approve wording in `shut-up`); the older HTML-comment and risky-phrase warnings no longer fire. `npm test` runs the gate through `tests/test_skill_audit.test.js`. |
 | M3 Catalog | Done | `.agents/registry/external-skills.json` (3 entries at M3; 19 after the 2026-11-26 catalog expansion, kept as is by owner decision 2026-11-27), `validateCatalog`, schema tests. |
 | M4 Lockfile and sync | Done, with a simpler design than planned | `verify` unchanged (see 6.5). `skill list` and `skill audit` in `bin/lib/skill_cmd.js`; `sync`, `check`, `tidy` in `dev/skill-catalog.js`; `/skill-tidy`. A test runs `npm pack --dry-run` and fails if `dev/` or `.claude/` is published. |
 | M5 Init and update flows | Done | Wizard step, `--external-skills`, `--no-external-skills`, update picker, end-of-command verify. Run for real: fresh `init --yes`, interactive wizard, interactive `update`, plain `update`, re-`init`. |
-| M6 Catalog maintenance | Done | `catalog add`, `bump`, `check`, `list`; 10 tests with stubbed network; `add` run against live GitHub for all 3 entries. |
-| M7 Survey and pilot | Done | `survey-03a-external-skills.md`: 24 candidates, 3 listed. |
+| M6 Catalog maintenance | Done | `catalog add`, `bump`, `check`, `list`; 13 tests in `tests/test_skill_catalog_dev.test.js` with stubbed network; `add` run against live GitHub for all 3 entries. |
+| M7 Survey and pilot | Done, with a scope change | `survey-03a-external-skills.md`: 24 candidates in round 1, 11 more in round 2 (35 in all), a third round that rejected ruflo and BMAD. The acceptance row asked for 15 candidates and 3 pilots; the owner expanded the catalog to 19 entries on 2026-11-26. `interaction-prd` was replaced by `customer-research` because it has no license. |
 | M8 Harness check and dogfood | Done | Below. |
 
 **Harness check.** The four installable harnesses all expose `.agents/skills/`: Claude Code (`.claude -> .agents`), OpenCode (`.opencode -> .agents`), Kiro (`.kiro/skills -> .agents/skills`), GitHub Copilot (`.github/skills -> ../.agents/skills`). Cursor and Windsurf are dormant in this release, so they are out of scope.
 
-**Dogfood.** Installed `pricing`, `customer-research` and `caveman` (Shawnchee's version, since replaced) into a scratch project with the real network, plus an unknown name.
+**Dogfood, 2026-11-25.** Installed `pricing`, `customer-research` and `caveman` (Shawnchee's version, since replaced; the catalog now pins JuliusBrussee/caveman) into a scratch project with the real network, plus an unknown name. No transcript was kept, which the 2026-12-07 review flagged; the second run below replaces it as evidence.
 
 | Result | Detail |
 | :--- | :--- |
@@ -422,17 +422,28 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 | Plain `update` | Kept all 3 skills and the lockfile. The first run failed `verify` on the command stubs; fixed by re-pinning the manifest at the end. |
 | Interactive `update` and wizard | The prompt listed the 3 skills with the output-style warning on `caveman`, accepted `1, 3, 99` (ignored 99), and installed 1 and 3. |
 
+**Dogfood, 2026-12-07 (after the sign-off fixes).** `installSelected` with the real fetcher, all 19 catalog entries at their pinned commits, into an empty scratch project:
+
+| Result | Detail |
+| :--- | :--- |
+| Install | 19 installed, 0 skipped. Every download matched its `tree_sha256` and passed the tightened gate (line-spanning phrases, look-alike letters, variation selectors, base64 runs, wider `rm -rf` forms, Windows-hostile paths, case-only duplicates). |
+| `skill list` | `0 core skill(s), 19 community skill(s)` in the scratch project, each row with source, 7-char commit, license and steward. |
+| `skill audit` | `19 skill(s) audited, no error findings`; only T1 style warnings (missing `last_updated`, missing "What this skill does" sections), which are house style and not a gate for external skills. |
+| Catalog drift | `catalog check` reports newer upstream commits for 14 of 19 entries. That is expected: entries stay pinned until a maintainer runs `catalog bump` and reads the diff. |
+
+**Harness check.** The symlink claims above are exercised by `tests/test_harness_adapters.test.js` (for example `.github/skills` must be a symlink, a real folder the user dropped in is kept, a dangling link is removed on uninstall). A bare `init --yes` with no `--harness` creates none of `.claude`, `.kiro`, `.github` or `.opencode`, so the claim holds only for installs that select a harness.
+
 **Not covered by an automated end-to-end test.** A full `init` or `update` with external skills needs the real network, because the fetcher only talks to GitHub. The pieces are unit-tested with a fake fetcher, and the whole flow was run by hand as above. One limit remains: the `help-me` skill catalog (`skills-catalog.json`) is generated from core skills and does not list community skills. `vespyr uninstall` removes the files the lockfile recorded and the lockfile itself, and keeps anything the user added inside those folders.
 
 ---
 
 ## Completion Checklist
 
-**03a status: IMPLEMENTED, NOT COMMITTED (2026-11-25). Owner confirmation of §7.1 items 3–4 and the §8 sign-offs are outstanding.**
+**03a status: IMPLEMENTED AND COMMITTED. Open before close: the owner's catalog-scope decision (§8), §7.1 items 3–4, and re-review by the four sign-off seats.**
 
 - [x] `deslop-writing` reviewed and MERGED into `/deslop` + `/humanize` v2.8.0 (first disposition example)
 - [x] Install model and OpenCode list decisions recorded (§7.1 items 1–2)
-- [ ] §7.1 items 3–4 confirmed by the owner (M0). Both are implemented as recommended.
+- [x] §7.1 items 3–4 confirmed by the owner (M0): "1 then 2" on 2026-12-07 accepted the recommendation to close 03a with a missing license blocking an entry and `03g` Flint Mode staying on hold.
 - [x] Existing `opencode.json` drift fixed (M1)
 - [x] `skill_audit.js` with Tiers 0–4, tests, and a clean run over shipped skills (M2)
 - [x] `external-skills.json` catalog + schema + test (M3)
@@ -441,16 +452,22 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 - [x] Maintainer `catalog add` / `bump` / `check` (M6)
 - [x] Survey of 24 candidates and 3 pilot entries (M7)
 - [x] Harness-adapter check and end-to-end dogfood (M8)
-- [ ] Sign-offs in §8 (Elena, Vera, Victor, Grant)
+- [ ] Sign-offs in §8 (Elena, Vera, Victor, Grant): first review done 2026-12-07, all CHANGES REQUESTED; fixes below; re-review pending
 
 ---
 
 ## 8. Sign-Off
 
-**@founder (Elena):** PENDING — Review of consulting and business modeling practice domains.  
-**@architect (Vera):** PENDING — Review of ingestion pipeline and registry manifest architecture.  
-**@security-engineer (Victor):** PENDING — Review of 4-tier security filter and prompt injection safeguards.  
-**@tech-lead (Grant):** PENDING — Review of CLI commands and execution estimates.
+First review: 2026-12-07, four independent reviewers reading the code, the plan and live GitHub. All four recorded **CHANGES REQUESTED** (the state meanings are in `.agents/references/utter-satisfaction.md`). Nothing was waived.
+
+| Seat | State | What was requested | Status |
+| :--- | :--- | :--- | :--- |
+| `@founder` (Elena) | CHANGES REQUESTED | Cut 13 of 19 entries or ship them as an opt-in "extras" group; add a dated demand basis per kept entry; reconcile M7 numbers and dates; footnote the survey; dogfood a retained skill end to end. | Plan numbers, dates, survey citations and the end-to-end run are fixed. **The cut-or-extras decision is the owner's** and is open: the owner chose to keep all 19 on 2026-11-27 for now. |
+| `@architect` (Vera) | CHANGES REQUESTED | Roll back the lockfile on a failed upgrade write; replace rm-then-copy with same-filesystem renames; validate the catalog entry and use `lstat` at install; let `skill list` and `skill audit` run with a corrupt lockfile. | Done, with tests. Moving the OpenCode sync into the OpenCode adapter is **deferred** (decision: it works and has tests; moving it is a refactor with no user-visible gain). |
+| `@security-engineer` (Victor) | CHANGES REQUESTED | Validate the catalog entry at install; normalise text before matching (line breaks, look-alikes, hidden characters); widen the `rm` rule; treat `allowed_tools` as a capability key; add an overall download deadline; reject Windows-hostile paths and case-only duplicates; reword the safety claim. | Done, with tests for every proof. **Proxy support is not built** (it would be untested code; Node 22 has no built-in proxy for `https`, so behind a proxy a download fails with a clear network error). The stated limit is rewritten in §7.2 and the install line now says "pinned, hash-checked and pattern-scanned, not reviewed by you". |
+| `@tech-lead` (Grant) | CHANGES REQUESTED | Fix the non-terminal `init` crash; correct stale counts and dates in §7.3; keep a dogfood record; exit 2 on contradictory flags; owner answers on §7.1 items 3-4. | Done. Per-command `--help` for `init` and `update` is **not built** (the global help lists both flags). |
+
+Re-review by the four seats is the last open item besides the owner's catalog decision.
 
 ---
 
