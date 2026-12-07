@@ -6,6 +6,9 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### Step tracker calls kept (2026-12-07)
+- Left the `begin`/`complete` calls in `/shape-up`, `/test` and `/teach-me`: they are valid and silent under `step_tracking: silent`, nothing reads their audit, and removing them would touch `/teach-me` on the owner's recent edit path (last commit ba5682b, 2026-12-05) for no user-visible gain.
+
 ### HTTPS proxy support for external-skill downloads (2026-12-07)
 - Built a small CONNECT-tunnel `https.Agent` in the external-skills fetcher. It uses `HTTPS_PROXY`/`https_proxy` and honours `NO_PROXY`/`no_proxy`. Node's `NODE_USE_ENV_PROXY=1` works on newer Node, but this package still allows Node 18, where that variable does nothing; the tunnel has no such version floor.
 - The GitHub host allowlist is checked before a proxy is used, so a proxy cannot make the fetcher contact another host. A malformed `HTTPS_PROXY` fails closed instead of silently going direct. `NO_PROXY` matches plain host suffixes and an optional `:443`; other port and wildcard tricks do not match.
