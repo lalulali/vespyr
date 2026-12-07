@@ -51,7 +51,7 @@ All notable changes to the Vespyr project will be documented in this file.
   - **Decision flush.** `flush-decisions` no longer treats any text containing a short or empty title as "already recorded", and a `Supersedes` target must match exactly one entry.
   - **Self-learning.** `syncPatternsFromEpisodes` reads and writes under one lock hold.
   - **State file.** A corrupt `pipeline-state.json` is copied aside and reported before the lossy YAML fallback runs.
-- **Still open.** The `memory_write` dedupe validator fails open when it crashes (a duplicate is written rather than the write blocked). The witness does not check a file before re-signing it, so a later `memory_write` re-signs an earlier out-of-band edit. Both are policy choices, not defects, and need your decision.
+- **Dedupe fails closed.** `memory_write` and `reclassify` stop with an error and write nothing when the dedupe validator is missing or crashes. `VESPYR_SKIP_DEDUPE=1` is the explicit, warned override. The witness still re-signs without checking the file first: it is documented as a history, not a lock, and refusing to sign would stop `memory_write` after any manual fix.
 
 ### Development agents default to latest stable versions (2026-11-27)
 - **What changes.** `@developer`, `@tech-lead`, `@architect`, `@devops-engineer` and the `/develop` skill choose the latest stable release for every new dependency, framework, runtime and tool. They check the official source at task time and cite it.

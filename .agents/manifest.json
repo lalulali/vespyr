@@ -1,6 +1,6 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-07T03:09:28.473Z",
+  "generated_at": "2026-12-07T03:12:51.697Z",
   "file_count": 467,
   "files": {
     ".vespyr-manifest.json": "dc6ea3e360fec94c0c7b44904a4955f6c31c6bfaec6d9a83b53113124c645a21",
@@ -191,7 +191,7 @@
     "scripts/match_methods.js": "124722778b3d31f05c6a8788bdaf5244b5f09d5efe22c0146ce9b01e04529f89",
     "scripts/memory_check.js": "05c9564d23bf6898e6c3569309a193e163bc564871007b4ed8eb2f247a4d598d",
     "scripts/memory_filter.js": "0b1c1a52608675ef1cf8c45a5db99484cb763669c5a25f57b9a1aa33ac8a0475",
-    "scripts/memory_write.js": "829ff3dedd37b4138dba8d36396b07e3ddf0a698fd620af294928171a59d0ace",
+    "scripts/memory_write.js": "81ac6ace4137e4a11e02407ff7a756f243f111d41117564e5d0a901c3c5d8a8f",
     "scripts/merge_customization.js": "290cf44fe16c8422ada0b004ec4b0e781e5bd1ecc27047f448f45c04a0fc7b85",
     "scripts/migrate-frontmatter-v2.js": "bb8e246d210866e40d2b9c6dc0f085617d35ffbab57f218a3a88dfd1f99bd1eb",
     "scripts/motion_assets_check.js": "a23e260f62d4a232884bc525299a2872d072bdabd4a64d50e0b5c5ff85013454",

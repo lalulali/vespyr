@@ -246,7 +246,12 @@ function setEntryStatus({ file, headerMatch, status, agent }) {
 
 function runDedupeValidator(filePath, title) {
   const script = path.join(SCRIPTS_DIR, 'dedupe_validator.js');
-  if (!fs.existsSync(script)) return { duplicate: false };
+  // Fail closed: a validator that is missing or crashes must not silently let a duplicate through.
+  // VESPYR_SKIP_DEDUPE=1 is the explicit, visible override for a repo whose validator is broken.
+  const unavailable = (why) => (process.env.VESPYR_SKIP_DEDUPE === '1'
+    ? (console.error(`Warning: dedupe validator unavailable (${why}); VESPYR_SKIP_DEDUPE=1, writing without the duplicate check.`), { duplicate: false })
+    : { status: 'error', error: why });
+  if (!fs.existsSync(script)) return unavailable('dedupe_validator.js not found');
   try {
     const out = execFileSync(process.execPath, [script, '--target', filePath, '--title', title], {
       encoding: 'utf8',
@@ -254,8 +259,7 @@ function runDedupeValidator(filePath, title) {
     });
     return JSON.parse(out);
   } catch (e) {
-    // If dedupe validator fails, proceed anyway (non-blocking)
-    return { duplicate: false };
+    return unavailable(String((e && e.message) || e).split('\n')[0].slice(0, 160));
   }
 }
 
@@ -406,6 +410,9 @@ function reclassifyEntry({ from, to, headerMatch, agent, reason }) {
 
     // Destination dedupe — refuse to create a second copy of the same lesson.
     const dedupeResult = runDedupeValidator(toPath, title);
+    if (dedupeResult && dedupeResult.status === 'error') {
+      return { error: `Dedupe validator failed (${dedupeResult.error}); nothing moved. Fix it, or set VESPYR_SKIP_DEDUPE=1 to write without the duplicate check.` };
+    }
     if (dedupeResult && (dedupeResult.duplicate === true || dedupeResult.status === 'duplicate')) {
       return { error: `${to} already contains an entry matching "${title}". Nothing moved.` };
     }
@@ -630,6 +637,9 @@ function routingAdvisory(file, domain) {
       const sid = resolveSessionId();
 
       const dedupeResult = runDedupeValidator(filePath, title);
+      if (dedupeResult && dedupeResult.status === 'error') {
+        return { duplicate: false, validatorError: dedupeResult.error };
+      }
       if (dedupeResult && (dedupeResult.duplicate === true || dedupeResult.status === 'duplicate')) {
         return { duplicate: true };
       }
@@ -678,6 +688,13 @@ function routingAdvisory(file, domain) {
     throw e;
   }
 
+  if (sessionId.validatorError) {
+    console.error(
+      `Dedupe validator failed (${sessionId.validatorError}); the write was NOT applied.\n` +
+      'Fix dedupe_validator.js, or set VESPYR_SKIP_DEDUPE=1 to write without the duplicate check.'
+    );
+    process.exit(1);
+  }
   if (sessionId.duplicate) {
     console.error(
       `Duplicate entry detected: "${title}" already exists in ${file}.\n` +

@@ -170,3 +170,22 @@ test('dedupe: a reversal or a version change is a possible duplicate, never a bl
   assert.notEqual(dedupeCheck('Adopt Postgres 16 for storage', file, 0.70, 0.50).status, 'duplicate');
   assert.equal(dedupeCheck('Use JWT for session auth', file, 0.70, 0.50).status, 'duplicate', 'a true duplicate is still caught');
 });
+
+test('a broken dedupe validator blocks the write unless VESPYR_SKIP_DEDUPE=1 is set (fail closed)', () => {
+  const dir = tmp('rf-dedupe-closed-');
+  fs.cpSync(path.join(REPO, '.agents', 'scripts'), path.join(dir, '.agents', 'scripts'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'artifacts', 'memory'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.agents', 'state'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'artifacts/memory/active-decisions.md'), '# Active Decisions\n');
+  fs.writeFileSync(path.join(dir, '.agents/scripts/dedupe_validator.js'), 'throw new Error("boom");\n');
+  const args = ['--file', 'active-decisions.md', '--agent', '@tester', '--domain', 'DECISION', '--title', 'Pick a queue', '--content', 'Use SQS.'];
+  const run = (env = {}) => spawnSync(process.execPath, [path.join(dir, '.agents/scripts/memory_write.js'), ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, ...env } });
+  const blocked = run();
+  assert.equal(blocked.status, 1, blocked.stdout + blocked.stderr);
+  assert.match(blocked.stderr, /Dedupe validator failed/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'artifacts/memory/active-decisions.md'), 'utf8'), /Pick a queue/, 'nothing was written');
+  const forced = run({ VESPYR_SKIP_DEDUPE: '1' });
+  assert.equal(forced.status, 0, forced.stdout + forced.stderr);
+  assert.match(forced.stderr, /VESPYR_SKIP_DEDUPE=1/);
+  assert.match(fs.readFileSync(path.join(dir, 'artifacts/memory/active-decisions.md'), 'utf8'), /Pick a queue/);
+});
