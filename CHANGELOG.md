@@ -6,6 +6,10 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### `/teach-me` Core-20 scope and Phase 2 plan renumbering (2026-12-05)
+- **Core-20 (80/20) scope.** `/teach-me --scope=core20` gives the smallest set of ideas the learner needs to reason about a topic alone: 3 to 5 ideas chosen by three selection tests, the reason before the definition, a transfer question with its answer, a stated boundary, and a one-line list of what was cut. It is inline only and is never offered as a saved note, because the Deep Dive note gate (800 words) would reject it. The mode itself is `@shifu` §Core-20 Mode, which shipped inside the Explainer Mode commit; this change adds the scope to the skill, its command stub and the help-me catalog.
+- **Phase 2 plans renumbered.** A new `03b` (deterministic guardrails and runtime verification foundation) is inserted, so the old plans move: self-learning `03h` to `03c`, MCP integration `03b` to `03d`, MCP implementation `03g` to `03e`, multi-agent orchestration `03c` to `03f`, token-effective mode `03f` to `03g`, harness integration `03d` to `03h`, implementation specs `03e` to `03j`. `03a` and `03i` keep their numbers. References in the plans, `harness-matrix.md`, the guides, `QUICK-REFERENCE.md` and the comments of five scripts and tests were updated.
+
 ### Skills: wasted steps removed (2026-12-05)
 - **Per-step `session-write` removed.** `/craft-lesson`, `/develop`, `/iterate`, `/explore-idea`, `/launch`, `/retro`, `/shape-up`, `/unpack-problem` and `/test` ran `@memory-controller session-write` after most steps (43 step files). Each call appended a near-duplicate line to `history.md` and the next one replaced `latest.md`. No script, gate or test reads the intermediate entries. Each skill keeps the closeout in its final step, which is what `AGENTS.md` requires.
 - **A command that does not exist.** `orchestrator_state.js step --name ...` was told to every `/develop` run and copied into the router template `/create-skill` uses. The script has no `step` command. Removed from both.

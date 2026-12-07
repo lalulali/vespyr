@@ -1,4 +1,4 @@
-// T-GATE-1..9 — qa_check.js (03 F2.23/F2.26, spec 03e §11/§16).
+// T-GATE-1..9 — qa_check.js (03 F2.23/F2.26, spec 03j §11/§16).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

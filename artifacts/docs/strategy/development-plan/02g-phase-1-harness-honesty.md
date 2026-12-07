@@ -89,7 +89,7 @@ The first eight docs in the table sum to 50. `AGENTS.md` contributes 8 additiona
 - `delegation-policy.md` (`.agents/references/`) — governs the delegation log convention
 - `delegation_audit.js` — reads `.agents/state/delegation-log.json` (with fallbacks) — the measurement gate
 - `compile_skills.js` — existing skill compilation/lint hook the new delegation-path lint can attach to (F1.69)
-- ~~`03d-phase-2-harness-integration.md`~~ — **re-pointed 2026-09-29 (02p R1.8):** the interim tested harness matrix is now `.agents/references/harness-matrix.md` (created by 02p R1.17); `03d` remains the Phase-2 redesign source. F1.71's default-capability claim is verified against the matrix, not assumed.
+- ~~`03h-phase-2-harness-integration.md`~~ — **re-pointed 2026-09-29 (02p R1.8):** the interim tested harness matrix is now `.agents/references/harness-matrix.md` (created by 02p R1.17); `03h` (formerly `03d`) remains the Phase-2 redesign source. F1.71's default-capability claim is verified against the matrix, not assumed.
 
 ---
 
@@ -225,7 +225,7 @@ Next clean IDs after 02f (which ended at F1.57). **Dependencies are explicit, no
 | `02i-phase-1-memory-consolidation.md` | Memory persistence consolidation, machine-fenced state blocks |
 | `02j-phase-1-evals-and-agnostic-harness.md` | Agent evals Horizon 1 dogfooding matrix |
 | `02e-phase-1-agentskills-standardization.md` | Skill frontmatter/schema — rewords must pass its validation |
-| `03d-phase-2-harness-integration.md` | Harness shapes + adapter registry (`bin/cli.js`) |
+| `03h-phase-2-harness-integration.md` | Harness shapes + adapter registry (`bin/cli.js`) |
 | `08-cross-cutting-utter-satisfaction-dna.md` | T8 gate: sign-off recorded before 02g closes |
 | `09-phase-7-pkm-knowledge-engine.md` | PKM knowledge engine integration |
 | ADR index | ADR-005 registered in `active-decisions.md` and architecture records |

@@ -585,7 +585,7 @@ These skills form the backbone of the product development lifecycle. Skills like
 
 | Skill | Phase | Primary Agents | Key Output / Description |
 |-------|-------|----------------|--------------------------|
-| `teach-me` | Any | @shifu | Personal learning partner — Quick, Explain, or Deep Dive on any topic |
+| `teach-me` | Any | @shifu | Personal learning partner — Quick, Core-20, Explain, or Deep Dive on any topic |
 | `craft-lesson` | Any | @shifu | Create multi-format educational materials (syllabus, handbook, cheatsheet, presentation, class, video script) |
 
 ### 8.6 Intelligence & Graph Tools

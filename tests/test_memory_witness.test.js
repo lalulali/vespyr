@@ -1,5 +1,5 @@
 'use strict';
-// F2.16–F2.18 — witness behavior in memory_check.js (03e §8).
+// F2.16–F2.18 — witness behavior in memory_check.js (03j §8).
 // Spawn-based CLI tests: the gate is invoked by agents and /retro as a command,
 // so exit codes and stdout are part of the contract, not implementation details.
 const test = require('node:test');

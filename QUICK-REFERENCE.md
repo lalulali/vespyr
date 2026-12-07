@@ -152,7 +152,7 @@ Operations & Customization:
   /phase               Show/switch active phase & list phase artifacts
   /kanban              Interactive Kanban board display & updates
   /memory              Search archived project context & compacted memory
-  /teach-me            Personal learning partner (Quick, Explain, Deep Dive)
+  /teach-me            Personal learning partner (Quick, Core-20, Explain, Deep Dive)
   /craft-lesson        Multi-format educational content generator
   /shut-up             One-shot silent execution mode (zero commentary, minimal output)
   /create-skill        Author new skills, modify workflows, create evals

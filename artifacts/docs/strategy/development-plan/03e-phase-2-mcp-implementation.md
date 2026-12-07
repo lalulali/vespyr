@@ -2,7 +2,7 @@
 
 **Status:** Planned  
 **Date:** 2026-07-21  
-**Depends on:** `03b-phase-2-mcp-integration-plan.md` (Phase 1 foundation: `@vespyr/mcp` + 4 default servers)
+**Depends on:** `03d-phase-2-mcp-integration-plan.md` (Phase 1 foundation: `@vespyr/mcp` + 4 default servers)
 
 ---
 
@@ -61,7 +61,7 @@ Based on the gap analysis, 6 new capabilities are needed. Two are new MCP server
 
 ### 3b. New `@vespyr/mcp` Tools (Thin Wrappers)
 
-> **Numbering note (2026-09-24):** the `#11–#16` labels below were assigned when `03b` defined 10 first-party tools. After the graph tools were removed, `03b` defines 7 first-party tools, so these six are logically tools 8–13 of the first-party surface. The labels are kept stable to avoid churn in cross-references; treat them as identifiers, not positions. Running first-party total: **7 (03b) + 6 (03g) = 13**, plus `vespyr_spawn_agent` = **14**.
+> **Numbering note (2026-09-24, updated 2026-12-05):** the `#11–#16` labels below were assigned when `03d` (formerly `03b`) defined 10 first-party tools. After the graph tools were removed, `03d` defines 7 first-party tools, so these six are logically tools 8–13 of the first-party surface. The labels are kept stable to avoid churn in cross-references; treat them as identifiers, not positions. Running first-party total: **7 (03d) + 6 (03e) = 13**, plus `vespyr_spawn_agent` (`03f`) = **14**.
 
 | # | Tool | Wraps / Uses | Fills Gap For | Input | Output |
 |---|---|---|---|---|---|
@@ -178,7 +178,7 @@ npx vespyr install-mcp-phase2
 
 ## Completion Checklist
 
-**03g status: PLANNED (v2.1 Scope — Not Started).**
+**03e status (formerly 03g): PLANNED (v2.1 Scope — Not Started).**
 
 - [ ] Security tool wrappers (`audit_dependencies`, `scan_secrets`)
 - [ ] Data query and documentation integrity wrappers (`query_data`, `check_docs`)

@@ -1064,7 +1064,7 @@ risk is acceptable.
 
 ## §16 — fixture test specifications (Phase 2/3)
 
-**Reconciliation 2026-11-19:** this section was referenced by 03 F2.14/F2.23/F2.29, 03c, and 04 F3.21 but did not exist. Added here. All fixtures are ESM (`*.mjs`) using `node:test` + `node:assert/strict`, discovered by `tests/run-all.js`.
+**Reconciliation 2026-11-19:** this section was referenced by 03 F2.14/F2.23/F2.29, `03f` (formerly `03c`), and 04 F3.21 but did not exist. Added here. All fixtures are ESM (`*.mjs`) using `node:test` + `node:assert/strict`, discovered by `tests/run-all.js`.
 
 ### T-GATE-1..9 — `tests/test_qa_gate.mjs`
 
@@ -1102,7 +1102,7 @@ Measures the 4 canonical steps in 03 F2.14 (0.0 = 100ms, 0.1 = 250ms, 0.2 = 10ms
 
 ## Completion Checklist
 
-**03e status: IMPLEMENTED (updated 2026-11-20 — Phase 2 scripts §1–§4, §9–§12, §15 and fixtures §16 shipped and verified; Phase 6 scripts §13–§14 remain planned).**
+**03j status (formerly 03e): IMPLEMENTED (updated 2026-11-20 — Phase 2 scripts §1–§4, §9–§12, §15 and fixtures §16 shipped and verified; Phase 6 scripts §13–§14 remain planned).**
 
 - [x] Script specs §1–§16 authored and reviewed (§16 added 2026-11-19; §5–§6 removed by owner [NO-GO])
 - [x] Test fixtures T-GATE-1..9 and T-SAT-1..5 specified (§16)

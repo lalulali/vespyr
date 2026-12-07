@@ -1,8 +1,8 @@
 # Harness Matrix — Supported Shapes, Mechanisms & Verified Behaviour
 
-> **Status:** canonical source of truth for harness claims. Created 2026-09-29 by `02p` R1.17; supersedes the interim `02g` §3.4 pointer to `03d` and any "eight-harness" marketing. **Rule (02p First Principle 6 / R58): marketing follows matrix** — no doc may claim more harnesses than this table + the registry (`bin/lib/harnesses/index.js`) support and tests prove.
+> **Status:** canonical source of truth for harness claims. Created 2026-09-29 by `02p` R1.17; supersedes the interim `02g` §3.4 pointer to `03h` (formerly `03d`) and any "eight-harness" marketing. **Rule (02p First Principle 6 / R58): marketing follows matrix** — no doc may claim more harnesses than this table + the registry (`bin/lib/harnesses/index.js`) support and tests prove.
 >
-> Owner scope (2026-08-24, decisions C1–C7): five owned shapes — OpenCode, Claude Code, Kiro, GitHub Copilot, Google Antigravity — plus Codex, resolved 2026-09-24/29 to zero-work (native read). Cursor and Windsurf are legacy-cleanup-only pending the Phase-2 redesign (`03c`).
+> Owner scope (2026-08-24, decisions C1–C7): five owned shapes — OpenCode, Claude Code, Kiro, GitHub Copilot, Google Antigravity — plus Codex, resolved 2026-09-24/29 to zero-work (native read). Cursor and Windsurf are legacy-cleanup-only pending the Phase-2 redesign (`03f`, formerly `03c`).
 
 ## Project scope (repo install)
 
@@ -14,7 +14,7 @@
 | GitHub Copilot | First-class install (generate-target) | `.github/copilot-instructions.md` pointer stub + `.github/skills -> .agents/skills` link. Personas ride the root `AGENTS.md` — no `.agent.md` emission (`transpileCopilotYAML()` was cut; legacy `.yml` emitter already gone) | `bin/lib/harnesses/github-copilot.js`; `tests/test_harness_adapters.test.js` |
 | Google Antigravity | Zero-work (native read) | None. Reads `<repo>/.agents/skills/` (default) plus `.agents/rules/`, `.agents/workflows/`; `.agents/agents.md` is its team-file convention | vendor docs, accessed 2026-08-24 (`antigravity.google/docs/skills`) |
 | Codex | Zero-work (native read) | None — intentionally NO adapter. Reads root `AGENTS.md` and scans `$REPO_ROOT/.agents/` skills (+ `~/.agents/skills`); `.codex/` is a legacy location it no longer needs | registry comment `bin/lib/harnesses/index.js` + owner decision; `tests/test_harness_adapters.test.js` asserts codex is not an option. *(Doc/code-comment-sourced — no vendor citation yet; re-check on any Codex release note about skill discovery.)* |
-| Cursor / Windsurf | Legacy cleanup only | Not installable, not in the interactive checklist; detect + uninstall sweep of pre-existing installs. Both legacy transpilers (`transpileCursorMDC`, `transpileCopilotYAML`) were **cut 2026-08-25** (commit `5c97065` — `bin/lib/transpilers.js` removed); redesign deferred to `03c` (post-v2) | `LEGACY_CLEANUP_ADAPTERS` in `bin/lib/harnesses/index.js`; `git show 5c97065 --stat` |
+| Cursor / Windsurf | Legacy cleanup only | Not installable, not in the interactive checklist; detect + uninstall sweep of pre-existing installs. Both legacy transpilers (`transpileCursorMDC`, `transpileCopilotYAML`) were **cut 2026-08-25** (commit `5c97065` — `bin/lib/transpilers.js` removed); redesign deferred to `03f` (formerly `03c`, post-v2) | `LEGACY_CLEANUP_ADAPTERS` in `bin/lib/harnesses/index.js`; `git show 5c97065 --stat` |
 | Aider / Gemini CLI | Read-and-adopt (out of first-class scope) | Root `AGENTS.md` single-agent invocation pattern; no adapter planned for v2.0 | `02p` §1.2 owner scope |
 
 **Kiro caveats (user expectations):**

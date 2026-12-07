@@ -1,4 +1,4 @@
-// T-SAT-1..5 — validate_satisfaction.js (03 F2.28, spec 03e §15/§16).
+// T-SAT-1..5 — validate_satisfaction.js (03 F2.28, spec 03j §15/§16).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

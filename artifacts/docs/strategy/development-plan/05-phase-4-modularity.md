@@ -98,7 +98,7 @@ installed through `vespyr verify`-style hash checks (02f F1.42/F1.48 linkage) �
 an unsigned or drifted module file is rejected, not copied.
 
 - [ ] F4.1 — Create `.agents/manifests/install-modules.json` (~200 lines, structure above)
-- [ ] F4.2 — Create `.agents/scripts/install-modules.js` (~120 lines): `list`, `install <module-list>`, `remove <module-list>`, `--dry-run`. Reads manifest, resolves dependency closure (incl. required `io`), verifies content hashes before copying, writes `install-state.json` for safe uninstall. **Spec:** pending — `03e-phase-2-implementation-specs.md` §17
+- [ ] F4.2 — Create `.agents/scripts/install-modules.js` (~120 lines): `list`, `install <module-list>`, `remove <module-list>`, `--dry-run`. Reads manifest, resolves dependency closure (incl. required `io`), verifies content hashes before copying, writes `install-state.json` for safe uninstall. **Spec:** pending — `03j-phase-2-implementation-specs.md` §17
 - [ ] F4.3 — Add `install-modules` subcommand to `bin/cli.js`: `npx vespyr install-modules core,design`, `--list`, `--remove`, `--dry-run`
 
 ## F4.4-F4.5 — Language-specific rules (CSS-like specificity)
@@ -234,7 +234,7 @@ The example is a deliberately trivial project ("a CLI todo list") — the point 
 
 ## F4.11 — Rewrite README.md
 
-- [ ] New sections: "What is Vespyr" (1 paragraph), "The 8 themes" (T1-T8, one line each — T8 is cross-cutting; earlier drafts said "7 themes"), "The phases of v2.0" (link to this folder), "Squads" (table of the current 7 — the 3 Phase 5 squads land in v2.2, not v2.1), "Install" (`npx vespyr`, `--modules`, `mcp start`), "Hooks" (**13 IDs**, env-var disable), "MCP tools" (**14 first-party tools**: 7 from `03b` + 6 from `03g` + `vespyr_spawn_agent` from `03c`; 6 third-party servers — counts must reflect the final v2.1 surface post graph-removal, not 10 or 17), "Scripts" (new scripts), "Customization" (2-file TOML), "Vespyr Identity" (3 differentiators — from Phase 0 T7.4), "Roadmap" (link to this folder)
+- [ ] New sections: "What is Vespyr" (1 paragraph), "The 8 themes" (T1-T8, one line each — T8 is cross-cutting; earlier drafts said "7 themes"), "The phases of v2.0" (link to this folder), "Squads" (table of the current 7 — the 3 Phase 5 squads land in v2.2, not v2.1), "Install" (`npx vespyr`, `--modules`, `mcp start`), "Hooks" (**13 IDs**, env-var disable), "MCP tools" (**14 first-party tools**: 7 from `03d` + 6 from `03e` + `vespyr_spawn_agent` from `03f`; 6 third-party servers — counts must reflect the final v2.1 surface post graph-removal, not 10 or 17), "Scripts" (new scripts), "Customization" (2-file TOML), "Vespyr Identity" (3 differentiators — from Phase 0 T7.4), "Roadmap" (link to this folder)
 
 ## F4.12 — Rewrite AGENTS.md (canonical)
 
@@ -249,8 +249,8 @@ The example is a deliberately trivial project ("a CLI todo list") — the point 
 - [ ] Mark v1.x work as shipped
 - [ ] Mark v2.0 as "this plan" with link to development-plan/ folder
 - [ ] Add v3.0 backlog: agent marketplace, VS Code extension, Vespyr Cloud, multi-locale docs, language-specific reviewer agents, WDS persona handoff, critic consortium (v2.3+)
-- [ ] **Remove from v3.0 backlog (already shipping):** multi-agent parallelism via git worktrees (= Phase 0 T7.1b, v2.0) and MCP server-as-tool (= 03c M2, v2.1)
-- [ ] **Delete the 35-harness future table.** Replace with: "Additional harnesses added as community demand warrants. See `03d-phase-2-harness-integration.md` for OpenClaw (v2.3+, can enforce permissions) and Hermes (v2.3+, degraded mode)."
+- [ ] **Remove from v3.0 backlog (already shipping):** multi-agent parallelism via git worktrees (= Phase 0 T7.1b, v2.0) and MCP server-as-tool (= 03f M2, formerly 03c, v2.1)
+- [ ] **Delete the 35-harness future table.** Replace with: "Additional harnesses added as community demand warrants. See `03h-phase-2-harness-integration.md` for OpenClaw (v2.3+, can enforce permissions) and Hermes (v2.3+, degraded mode)."
 
 ## F4.15 — Add CHANGELOG.md v2.0 entry
 

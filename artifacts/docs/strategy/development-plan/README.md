@@ -1,6 +1,6 @@
 # Vespyr Development Plan
 
-> **Status:** v2.0 — Phase 1 in progress. Engine v2.0.11 cut 2026-09-22 (02n + 02o executed). Executed: 02a–02j (02i re-certified 2026-08-26). 02k (round-table skill) WIP. 02q (parallel-session safety) executing 2026-08-28. **02n reverse-PRD design fork EXECUTED 2026-09-22** (10/10 items; A7/A8 owner dispositions pending). **02o traditional-direction parity EXECUTED 2026-09-22** (5/5 items; DoD #11 defect filed OPEN). Pending: 02l (resequenced after 02o per owner ruling). **02p record-integrity reconciliation EXECUTED ON DISK 2026-09-29** (record/tooling/harness reconciliation + matrix; uncommitted in the working tree for owner review — no commits per standing rule). **Resequenced 2026-08-28:** 02o before 02l (owner ruling); series renumbered same day — intent-routing 02k→02m, record-integrity 02m→02n, round-table skill inserted as 02k. **Resequenced 2026-09-09 (owner, urgent):** reverse-PRD design fork inserted as `02n`; record-integrity 02n→02o; parallel-session 02o→02p (task IDs retain historical `02o.N` labels). **Resequenced 2026-09-10 (owner):** traditional-direction parity plan inserted as `02o` (mirror direction promoted out of 02n.7); record-integrity 02o→02p; parallel-session 02p→02q.
+> **Status:** v2.0 — Phase 1 in progress. Engine v2.0.11 cut 2026-09-22 (02n + 02o executed). Executed: 02a–02j (02i re-certified 2026-08-26). 02k (round-table skill) WIP. 02q (parallel-session safety) executing 2026-08-28. **02n reverse-PRD design fork EXECUTED 2026-09-22** (10/10 items; A7/A8 owner dispositions pending). **02o traditional-direction parity EXECUTED 2026-09-22** (5/5 items; DoD #11 defect filed OPEN). Pending: 02l (resequenced after 02o per owner ruling). **02p record-integrity reconciliation EXECUTED ON DISK 2026-09-29** (record/tooling/harness reconciliation + matrix; uncommitted in the working tree for owner review — no commits per standing rule). **Resequenced 2026-08-28:** 02o before 02l (owner ruling); series renumbered same day — intent-routing 02k→02m, record-integrity 02m→02n, round-table skill inserted as 02k. **Resequenced 2026-09-09 (owner, urgent):** reverse-PRD design fork inserted as `02n`; record-integrity 02n→02o; parallel-session 02o→02p (task IDs retain historical `02o.N` labels). **Resequenced 2026-09-10 (owner):** traditional-direction parity plan inserted as `02o` (mirror direction promoted out of 02n.7); record-integrity 02o→02p; parallel-session 02p→02q. **Resequenced 2026-12-05 (owner):** deterministic guardrails & runtime verification foundation inserted as `03b` ahead of self-learning/MCP/multi-agent orchestration; Phase 2 sub-plans reordered in dependency order (`03c` self-learning ← `03h`, `03d` MCP integration ← `03b`, `03e` MCP implementation ← `03g`, `03f` multi-agent orchestration ← `03c`, `03g` token-effective mode ← `03f`, `03h` harness integration ← `03d`, `03i` release signing unchanged, `03j` implementation specs ← `03e`).
 > **Maintainer:** Chris (solo, AI-assisted)
 > **Created:** 2026-07-02 — consolidates and corrects the original strategy folder (7,330 lines → this folder)
 
@@ -39,14 +39,15 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `02u-phase-1-agent-capability-and-teamwork.md` | Agent capability & teamwork | **Executed 2026-09-30 (owner Track C).** Audit → per-capability registry (101 caps, 7-check gate) → 9 drops + 1 rename → 5 new evidence artifacts → evals 60→65 → 19-seat native round-table (coverage 1.0, stability RESHAPE) → fix round → all 20 agents SATISFIED (`artifacts/docs/review/14-satisfaction-record.md`); suite 702/702; manifest 352. Uncommitted for owner review |
 | `03-phase-2-enablement.md` | Phase 2 enablement | Planned (v2.1) |
 | `03a-phase-2-external-skills-research-and-ingestion.md` | External skills research & ingestion | Implemented, not committed; sign-offs pending |
-| `03b-phase-2-mcp-integration-plan.md` | MCP integration | Planned |
-| `03c-phase-2-multi-agent-orchestration.md` | Multi-agent orchestration | Planned |
-| `03d-phase-2-harness-integration.md` | Harness integration | Planned |
-| `03e-phase-2-implementation-specs.md` | Implementation specs | Planned |
-| `03f-phase-2-token-effective-mode.md` | Token-effective mode | Planned |
-| `03g-phase-2-mcp-implementation.md` | MCP implementation | Planned |
-| `03h-phase-2-self-learning-architecture.md` | Self-learning | Planned |
+| `03b-phase-2-deterministic-foundation.md` | Deterministic guardrails & runtime verification foundation | Planned (Next up — blocks `03f`) |
+| `03c-phase-2-self-learning-architecture.md` | Self-learning architecture (formerly `03h`) | In progress (WS-1 & WS-2 shipped; WS-3/WS-4 + `03b` graduation alignment remaining) |
+| `03d-phase-2-mcp-integration-plan.md` | MCP integration (formerly `03b`) | Planned |
+| `03e-phase-2-mcp-implementation.md` | MCP implementation (formerly `03g`) | Planned |
+| `03f-phase-2-multi-agent-orchestration.md` | Multi-agent orchestration (formerly `03c`) | Planned |
+| `03g-phase-2-token-effective-mode.md` | Token-effective mode (formerly `03f`) | Planned |
+| `03h-phase-2-harness-integration.md` | Harness integration (formerly `03d`) | Planned |
 | `03i-phase-2-release-signing.md` | Release signing | Planned |
+| `03j-phase-2-implementation-specs.md` | Implementation specs (formerly `03e`) | Planned |
 | `04-phase-3-observability.md` | Phase 3 observability | Planned (v2.2) |
 | `04a-phase-3-observability-engine.md` | Observability engine | Planned |
 | `04b-phase-3-observability-ui-miniapp.md` | Observability UI | Planned |
@@ -67,7 +68,7 @@ This folder supersedes the following files in `strategy/`:
 |---|---|---|
 | `0. vespyr-master-roadmap.md` (546 lines) | Superseded | Consolidated into this README + phase files |
 | `1. framework_comparison_*.md` (412 lines) | Condensed | → `01a-phase-0-framework-analysis.md` |
-| `2. vespyr_evolution_plan.md` (2,375 lines) | Superseded | Code specs → `03e-phase-2-implementation-specs.md`; micro-tasks merged into phase files |
+| `2. vespyr_evolution_plan.md` (2,375 lines) | Superseded | Code specs → `03j-phase-2-implementation-specs.md`; micro-tasks merged into phase files |
 | `3. adoption-plan-*.md` (687 lines) | Superseded | Adoption matrix → this README §3; details merged into phase files |
 | `4. persona-skill-enrichment-plan.md` (1,190 lines) | Condensed | → `06-phase-5-deeper-bench.md` |
 | `ROADMAP.md` (442 lines) | Keep as public-facing | This README is the internal source; ROADMAP.md is the public mirror |
@@ -122,7 +123,7 @@ deferred, disabled by a harness, or removed by a module.
 |---|---|---|---|---|
 | **0** | v1.7 (shipped) | T1, T3, T7, T8 | Frontmatter v2, IDENTITY block, customization TOML, thin skills ≥80 lines, entry-point consolidation, phase table, glossary, agent contracts, **+ T7: worktree delegation enforcement + tooling (T7.1b), memory auto-loading, Socratic minimum bar, identity docs; + T8: shared satisfaction contract** | `01-phase-0-foundation.md` |
 | **1** | v2.0 (in progress) | T1, T2, T3, T8 | 5 long skills → folder + steps (develop, validate-idea, retro, design, launch); tri-modal flows; spec-kernel PRD; sprint-status.yaml; ASCII CLI dashboards; 9 domain experts ≥200 lines; code-reviewer 15-item false-positive guard; Ivy design.md + dynamic HTML; **Teaching Partner: @shifu (Kong Qiu) agent + /teach-me + /craft-lesson skills; T8 handoff states; security & integrity architecture (02f); harness honesty (02g); graph/cli modernization (02h); memory consolidation (02i); agent evals (02j); intent triage & anti-premature execution (02m); round-table skill (02k WIP); reverse-PRD fork (02n); PRD↔prototype fidelity (02o); record integrity + parallel-session safety + point coverage (02p/02q/02r)** | `02-phase-1-skills.md`, `02a`–`02r` sub-plans |
-| **2** | v2.1 | T4, T5, T8 | 13 lifecycle hooks; MCP server (14 first-party tools); **self-learning swarm architecture (03g: 5-stage trajectory distillation, 3-tier progressive cache, 3-signal deduplication, secret scrubbing, zero-loss LSM compaction)**; SHA-256 witness; delegation enforcement; QA as hard gate; **multi-agent orchestration (solo/parallel modes, CLI orchestrator, structured output, T8 runtime validation)** | `03-phase-2-enablement.md`, `03a`–`03g` sub-plans |
+| **2** | v2.1 | T4, T5, T8 | 13 lifecycle hooks; **deterministic guardrails & runtime verification foundation (`03b`: rule graduation, corpus gardening, feature-map behavioral proof, target-repo guardrail scaffolding)**; MCP server (14 first-party tools); **self-learning swarm architecture (`03c`: 5-stage trajectory distillation, 3-tier progressive cache, 3-signal deduplication, secret scrubbing, zero-loss LSM compaction)**; SHA-256 witness; delegation enforcement; QA as hard gate; **multi-agent orchestration (`03f`: solo/parallel modes, CLI orchestrator, structured output, T8 runtime validation)** | `03-phase-2-enablement.md`, `03a`–`03j` sub-plans |
 | **3** | v2.1 | T3, T4, T8 | Telemetry surface; catalog parity test; "See the Unseen" on all 23 agents (v2.0 state); data analyst CLI tools; **satisfaction health telemetry** _(graph auto-build + query API removed by owner [NO-GO] 2026-09-24)_ | `04-phase-3-observability.md` |
 | **4** | v2.1 | T6, T8 | install-modules (7 modules); rules/common + per-language; agent-builder/skill-builder/workflow-builder; worked example project; README/AGENTS/QUICK-REFERENCE/CHANGELOG rewrite; **core T8 inheritance and dogfood gate** | `05-phase-4-modularity.md` |
 | **5** | v2.2 | T1, T2, T8 | Deeper Bench: T1 (14 net-new personas + 14 skills + 3 squads), T2 (7 personas + 4 skills), T3 (1 persona); **new-surface T8 validation** | `06-phase-5-deeper-bench.md` |
@@ -155,7 +156,7 @@ This is the single DoD list.
 ### v2.1 DoD (criteria 9-14)
 
 9. 13 lifecycle hooks registered, env-var-disablable, documented.
-10. MCP tool surface exposes 14 first-party tools (7 from `03b` + 6 from `03g` + `vespyr_spawn_agent` from `03c`), callable from Claude Code or OpenCode. _(Was "17 tools" before the graph subsystem removal cut 2 code/artifact-graph tools and their `03b` count from 10 → 7; doc refs corrected from stale "03a/13" to `03b/03g` 2026-09-24.)_
+10. MCP tool surface exposes 14 first-party tools (7 from `03d` + 6 from `03e` + `vespyr_spawn_agent` from `03f`), callable from Claude Code or OpenCode. _(Was "17 tools" before the graph subsystem removal cut 2 code/artifact-graph tools and their `03d` count from 10 → 7; doc refs corrected from stale "03a/13" to `03b/03g` 2026-09-24 and renumbered to `03d/03e/03f` 2026-12-05.)_
 11. `orchestrator_state.js next` refuses to advance out of `development` without `qa-signoff.md`.
 12. Self-learning works end-to-end (episode → pattern → instinct). `instincts.md` loaded FIRST by `@memory-controller`.
 13. Catalog parity test passes (`npm test` includes `test_catalog_parity.js`). All 23 agent files (v2.0 state) have "See the Unseen" directive + response prefixes. `@data-analyst` has `data_analyzer.js` + `dashboard_generator.js`.
@@ -197,11 +198,11 @@ The original plan had scope creep and wrong priorities. Here's what changed:
 | **T7 Vespyr Identity** (3 differentiators) | Backlog (no timeline) | **Phase 0** (v2.0) | The moat ships first, not last. Without T7, v2.0 is all imports. |
 | **F0.23-F0.28** (critic infrastructure: multi-agent patterns, critic-review skill, 5 rubrics, patterns/critics frontmatter) | Phase 0 (v2.0) | **Deferred to v2.3+** | Speculative engineering. No critic personas exist until v2.2. The infrastructure has no consumers. Violates "Simplicity First." |
 | **F1.27-F1.28 / T1.28** (build-wiki & llm-wiki) | Phase 1 / Phase 3 / Phase 5 | **Moved to Phase 7** (v2.3) | Consolidated into dedicated PKM & Knowledge Engine exploration phase (`09-phase-7-pkm-knowledge-engine.md`). |
-| **Pre-Phase 0** (Hermes/OpenClaw integration) | v2.0 (6-10h) | **Deferred to v2.3+** | Scope creep for 2 non-top-8 harnesses. Folded into 03c's M1-M4 adapter work. OpenClaw prioritized above Hermes (can enforce permissions); security gate (Hunt.io) must pass first. See `03d-phase-2-harness-integration.md`. |
+| **Pre-Phase 0** (Hermes/OpenClaw integration) | v2.0 (6-10h) | **Deferred to v2.3+** | Scope creep for 2 non-top-8 harnesses. Folded into 03f's M1-M4 adapter work. OpenClaw prioritized above Hermes (can enforce permissions); security gate (Hunt.io) must pass first. See `03h-phase-2-harness-integration.md`. |
 | **35-harness future table** | ROADMAP.md (35 rows) | **Deleted** | Performative. A solo maintainer cannot port to 35 harnesses. Replaced with: "additional harnesses added as community demand warrants." |
 | **Critic consortium** (4 critic personas + consortium pattern + 3 loading modes + discriminated loading) | v2.1 (Phase 5 T1) | **Deferred to v2.3+** | 600 lines of spec for 4 personas with no consumers. Ship 1 critic + the skill first; add the other 3 if the first one gets used. |
-| **Hermes integration** (623-line plan) | Pre-Phase 0 (v2.0) | **v2.3+, degraded mode** | Hermes cannot enforce permission-denial (Vespyr's #1 moat) or route I/O to cheap models. Degraded experience. See `03d-phase-2-harness-integration.md`. |
-| **OpenClaw integration** (365-line plan) | Pre-Phase 0 (v2.0) | **v2.3+, prioritized above Hermes** | OpenClaw CAN enforce permissions via sandbox. Better fit. Security review required first (unconditional `VESPYR_OPENCLAW=off` default). See `03d-phase-2-harness-integration.md`. |
+| **Hermes integration** (623-line plan) | Pre-Phase 0 (v2.0) | **v2.3+, degraded mode** | Hermes cannot enforce permission-denial (Vespyr's #1 moat) or route I/O to cheap models. Degraded experience. See `03h-phase-2-harness-integration.md`. |
+| **OpenClaw integration** (365-line plan) | Pre-Phase 0 (v2.0) | **v2.3+, prioritized above Hermes** | OpenClaw CAN enforce permissions via sandbox. Better fit. Security review required first (unconditional `VESPYR_OPENCLAW=off` default). See `03h-phase-2-harness-integration.md`. |
 
 ---
 
@@ -284,7 +285,7 @@ The original docs had 5 different counts for T1 personas (14, 18, 18, 19, 25). T
 | /critic-review skill | 1 | Same. |
 | Multi-agent patterns reference | 1 | Same. |
 | Domain rubrics (research, user-research, ux, code, docs) | 5 | Same. |
-| OpenClaw / Hermes adapters (from `03d-phase-2-harness-integration.md`) | 2 | Folded into 03c M1-M4 adapter work; OpenClaw security gate (Hunt.io) must pass first. |
+| OpenClaw / Hermes adapters (from `03h-phase-2-harness-integration.md`) | 2 | Folded into 03f M1-M4 adapter work; OpenClaw security gate (Hunt.io) must pass first. |
 
 ### T1 personas (14 net-new; T1.10/T1.10b promoted to v2.0) — ship in v2.2
 
@@ -336,14 +337,15 @@ The "1-day ECC repackage" pattern is insufficient. Personas that don't clear eit
 | `02i-phase-1-memory-consolidation.md` | Memory persistence consolidation, machine-fenced state blocks, and token bounding |
 | `02j-phase-1-evals-and-agnostic-harness.md` | Agent evals Horizon 1: dogfooding test matrix, deterministic gates, and G-Eval benchmarks |
 | `03a-phase-2-external-skills-research-and-ingestion.md` | External Skills Research & Ingestion: automated discovery, consulting/agency practice skills, pre-install safety gate |
-| `03b-phase-2-mcp-integration-plan.md` | MCP Integration: first-party + 3rd-party MCP servers, 14 tools |
-| `03c-phase-2-multi-agent-orchestration.md` | Multi-Agent Orchestration: solo/parallel mode, CLI orchestrator, structured output |
-| `03d-phase-2-harness-integration.md` | Harness integration: Hermes, OpenClaw, and cross-harness adapters |
-| `03e-phase-2-implementation-specs.md` | Full JS code specifications for Phase 2 scripts and test suites |
-| `03f-phase-2-token-effective-mode.md` | Quick Mode — token-effective discussion mode |
-| `03g-phase-2-mcp-implementation.md` | Model Context Protocol (MCP) implementation specs and tool wiring |
-| `03h-phase-2-self-learning-architecture.md` | Self-learning architecture and instinct tracking |
+| `03b-phase-2-deterministic-foundation.md` | Deterministic Guardrails & Runtime Verification Foundation: rule graduation, corpus gardening, feature-map behavioral proof, target-repo guardrail scaffolding |
+| `03c-phase-2-self-learning-architecture.md` | Self-learning architecture and instinct tracking (formerly `03h`) |
+| `03d-phase-2-mcp-integration-plan.md` | MCP Integration: first-party + 3rd-party MCP servers, 14 tools (formerly `03b`) |
+| `03e-phase-2-mcp-implementation.md` | Model Context Protocol (MCP) implementation specs and tool wiring (formerly `03g`) |
+| `03f-phase-2-multi-agent-orchestration.md` | Multi-Agent Orchestration: solo/parallel mode, CLI orchestrator, structured output (formerly `03c`) |
+| `03g-phase-2-token-effective-mode.md` | Quick Mode — token-effective discussion mode (formerly `03f`) |
+| `03h-phase-2-harness-integration.md` | Harness integration: Hermes, OpenClaw, and cross-harness adapters (formerly `03d`) |
 | `03i-phase-2-release-signing.md` | Release signing and artifact provenance |
+| `03j-phase-2-implementation-specs.md` | Full JS code specifications for Phase 2 scripts and test suites (formerly `03e`) |
 | `04-phase-3-observability.md` | Phase 3: See the Unseen directives, telemetry protocol, catalog parity (graph query contracts removed 2026-09-24) |
 | `05-phase-4-modularity.md` | Phase 4: install-modules, rules/ directory structure, builder flows |
 | `06-phase-5-deeper-bench.md` | Phase 5: Deep bench persona charters and skill catalog expansions |
@@ -361,8 +363,8 @@ The "1-day ECC repackage" pattern is insufficient. Personas that don't clear eit
 4. **Work in order.** Phases are linearly dependent (0 → 1 → 2 → 3 → 4 → 5). Within a phase, F-items can be parallelized unless noted.
 5. **Tick the checkbox.** Each micro-task ends with `- [ ]`. The "Done when" block at the end of each phase is the gate to the next.
 6. **If a phase slips**, ship the previous phase's release as a valid intermediate. Phases 0, 1, 2 are independently shippable, but each still requires the T8 gate.
-7. **For implementation code**, see `03e-phase-2-implementation-specs.md` — it has the full JS specs for every new script.
-8. **For harness work**, see `03d-phase-2-harness-integration.md` — it has the honest assessments for Hermes and OpenClaw.
+7. **For implementation code**, see `03j-phase-2-implementation-specs.md` — it has the full JS specs for every new script.
+8. **For harness work**, see `03h-phase-2-harness-integration.md` — it has the honest assessments for Hermes and OpenClaw.
 
 ---
 

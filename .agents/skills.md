@@ -69,7 +69,7 @@ Every agent persona adheres to the core system principle:
 Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SKILL.md`.
 
 ### 📚 Learning & Education
-- **`/teach-me`**: Personal learning partner: Quick, Explain, or Deep Dive on any topic.
+- **`/teach-me`**: Personal learning partner: Quick, Core-20, Explain, or Deep Dive on any topic.
 - **`/craft-lesson`**: Create multi-format educational materials (syllabus, handbook, cheatsheet, presentation, class, video script).
 
 ### 🔍 Discovery, Ideation & Problem Space

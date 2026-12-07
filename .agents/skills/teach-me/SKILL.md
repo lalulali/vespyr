@@ -1,10 +1,10 @@
 ---
 name: teach-me
-description: 'Personal learning partner: Quick, Explain, or Deep Dive on any topic. Use when the user says "teach me X", "explain X simply", "deep dive into X", "quick summary of X", or invokes /teach-me.'
+description: 'Personal learning partner: Quick, Core-20 (80/20), Explain, or Deep Dive on any topic. Use when the user says "teach me X", "explain X simply", "the 80/20 of X", "deep dive into X", "quick summary of X", or invokes /teach-me.'
 metadata:
   capabilities: "curriculum-design, content-synthesis"
-  version: "1.0"
-  last_updated: "2026-07-24"
+  version: "1.1"
+  last_updated: "2026-11-28"
   author: "@shifu"
   mode: "skill"
 ---
@@ -13,7 +13,7 @@ metadata:
 
 ## What this skill does
 
-Provides a rapid, personalized learning companion powered by **`@shifu` (Kong Qiu)**. Adapts any complex concept, framework, technical subject, or general humanities topic into three distinct learning scopes (Quick, Explain, Deep Dive) tuned to your preferred explanation style (Beginner, Intermediate, Expert).
+Provides a rapid, personalized learning companion powered by **`@shifu` (Kong Qiu)**. Adapts any complex concept, framework, technical subject, or general humanities topic into four distinct learning scopes (Quick, Core-20, Explain, Deep Dive) tuned to your preferred explanation style (Beginner, Intermediate, Expert).
 
 ## Persona delegation
 
@@ -31,6 +31,7 @@ contradicted that matrix row — the same two-opposite-instructions defect found
 
 - "Explain Job-to-be-Done theory to me"
 - "Teach me how Kubernetes ingress controllers work"
+- "Give me the 80/20 of Kubernetes ingress controllers"
 - "Quick summary of Quantum Entanglement"
 - "Deep dive into Transformers and Attention Mechanisms"
 - Trigger command: `/teach-me`
@@ -43,13 +44,16 @@ contradicted that matrix row — the same two-opposite-instructions defect found
 
 ---
 
-## 3 Learning Scopes
+## 4 Learning Scopes
 
 | Scope | Target Length | Channel & Output | Research Subagent | File Save |
 |---|---|---|---|---|
 | **Quick** | ~100 words | Inline response | No (`@shifu` direct) | No |
+| **Core-20** | ~250–600 words | Inline response | No (`@shifu` direct; web search if a claim needs a source) | No |
 | **Explain** | ~500–1,500 words | Inline response | Optional (web search if needed) | Optional (`artifacts/output/teaching/notes/{topic-slug}.md`) |
 | **Deep Dive** | ~2,000–5,000 words | Summary inline + full saved file | Yes (`@researcher`) | Required (`artifacts/output/teaching/notes/{topic-slug}.md`) |
+
+**Core-20 is a different contract, not a shorter Explain.** Quick lets the learner *name* the topic; Explain covers it; Deep Dive researches it. Core-20 does one thing the other three don't: it commits to a falsifiable claim that the learner can now reason about cases they have not seen. If that claim is missing, the answer was truncated, not cut.
 
 ---
 
@@ -105,9 +109,9 @@ contradicted that matrix row — the same two-opposite-instructions defect found
      those keys: enough for the skill to run, not a replacement for the file. The other ten keep their
      documented defaults until the learner changes them, which is the difference between seeding a
      config and overwriting one.
-   - *Exemption*: If the user explicitly selects **Quick** scope on first run, skip onboarding to preserve sub-second speed, and default to `Intermediate` style.
+   - *Exemption*: If the user explicitly selects **Quick** or **Core-20** scope on first run, skip onboarding to preserve sub-second speed, and default to `Intermediate` style. Both are single-answer scopes; a three-option style interview before a 400-word answer costs more than the answer. Core-20 still honors an inline `--style` when given.
 
-2. **Scope Confirmation**: Confirm active scope (Quick / Explain / Deep Dive) and explanation style. Allow explicit inline override (e.g., `/teach-me "Kafka" --scope=quick --style=beginner`).
+2. **Scope Confirmation**: Confirm active scope (Quick / Core-20 / Explain / Deep Dive) and explanation style. Allow explicit inline override (e.g., `/teach-me "Kafka" --scope=core20 --style=beginner`).
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill teach-me --step 2`
 
@@ -161,6 +165,18 @@ Execute according to selected scope:
   - Path: `artifacts/output/teaching/notes/{topic-slug}.md`
 - Deliver inline summary with link to saved note.
 
+#### D. Core-20 Scope (~250–600 words inline)
+
+Run `@shifu`'s **Core-20 Mode** (`.agents/agents/shifu.md` §Core-20 Mode). **Do not restate the canon here** — cite it. The three selection tests and the five parts live in that section; this list is what changes at this scope in practice:
+
+1. **Select before writing.** Name the candidate ideas, apply the three tests, keep 3–5. Do not start drafting prose and hope the cut emerges — truncation is what you get when you skip this step.
+2. **Lead with the reason, not the definition.** One sentence of what it is, then *why it has to be that way*, then a case where it predicts the outcome. The reason is the part that survives to unseen problems.
+3. **Emit the transfer question with its answer.** This is the gate on the whole scope. A Core-20 answer without a checkable question is an Explain answer with fewer paragraphs.
+4. **State the boundary.** What the model does not cover and the first thing that breaks. Skipping this turns 80% into a 100% the learner will act on.
+5. **Name what you cut**, one line, names only.
+6. **Inline only.** Do not write a file and do not offer to. The "Done when" gate below rejects notes under 800 words because it is written for Deep Dive; a saved Core-20 note would be failed by a gate it was never meant to satisfy.
+7. **No load-bearing core? Say so.** Taxonomies, syntax tables, regulations and most history do not compress. Give the smallest *complete* set and label it as such. This is the honest answer, not a failure — and it is not a halt condition.
+
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill teach-me --step 3`
 
 ---
@@ -172,8 +188,8 @@ Execute according to selected scope:
 After delivering the lesson, offer 4 active follow-up paths:
 
 1. **Test Recall**: *"Would you like me to quiz you on this topic with 3 Socratic questions?"*
-2. **Expand Scope**: *"Would you like to upgrade this to a full Deep Dive note?"* (if currently Quick or Explain).
-3. **Save Note**: *"Would you like me to persist this explanation to `artifacts/output/teaching/notes/{topic-slug}.md`?"*
+2. **Expand Scope**: *"Want the full walkthrough?"* — Explain covers the topic and is saveable as a note; Deep Dive adds research. Offered after **Quick** or **Core-20**.
+3. **Save Note**: *"Would you like me to persist this explanation to `artifacts/output/teaching/notes/{topic-slug}.md`?"* Offered after **Explain** or **Deep Dive**. Not after Core-20: a file that length fails the note gate below, so saving means upgrading to Explain first — say that if the learner asks.
 4. **Escalate to `/craft-lesson`**: *"Do you want to turn this topic into structured teaching materials (syllabus, handbook, cheatsheet, presentation slides, class modules, or video script) for others?"*
    - If YES, trigger transition to `/craft-lesson` passing the topic and generated note context.
 
@@ -201,12 +217,14 @@ Any one halts the run:
 
 ## Done when — checked mechanically
 
-**Quick** leaves nothing on disk. **Explain** leaves a note only when the user asks or the walkthrough
+**Quick** and **Core-20** leave nothing on disk. **Explain** leaves a note only when the user asks or the walkthrough
 exceeds ~1,000 words, and **Deep Dive** always does — so the gate below applies to any saved note,
 whichever scope produced it. It is written against the Deep Dive section list because that is the
 shape a saved note is expected to have; an Explain walkthrough saved at Step 3B is held to it too.
 If that is the wrong contract for a short saved answer, say so and the gate changes — what it must
 not do is pass a file the skill told the agent to write and then call it a mistake.
+That is also why Core-20 has no saved variant: the 800-word floor in this gate would reject it, and a
+scope whose only output is inline should be exempt rather than failed.
 
 ```bash
 node .agents/scripts/teaching_artifact_check.js check \
@@ -230,5 +248,8 @@ not that it *teaches*.
 ## Anti-Patterns to Avoid
 
 - **Do NOT flood Quick scope with citations or long background history.** Keep it under ~100 words.
+- **Do NOT treat Core-20 as "Explain with fewer words."** The cut is by selection test, not word count. If you cannot say which candidate ideas failed which test, you truncated; you did not run the mode.
+- **Do NOT ship Core-20 without its boundary or its transfer question.** Without the boundary the learner takes the core for the whole and acts on it. Without the question there is no way to tell a good cut from a short summary.
+- **Do NOT offer to save a Core-20 answer as a note.** It fails the note gate on length, and a scope that cannot be saved should not pretend otherwise — upgrade to Explain instead.
 - **Do NOT violate cognitive load principles.** Limit sub-sections to 3–5 key concepts max per level.
 - **Do NOT hardcode fixed style without checking `teaching-style.md`.** Always respect user's persisted preferences.

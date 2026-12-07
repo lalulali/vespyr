@@ -4,7 +4,7 @@
  * SATISFIED team record. This is a gate, not a scoring system: an incomplete,
  * blocked, evidence-free, or stale record fails closed.
  *
- * Canonical contract: 03e-phase-2-implementation-specs.md §15;
+ * Canonical contract: 03j-phase-2-implementation-specs.md §15;
  * 08-cross-cutting-utter-satisfaction-dna.md §4. A harness must never turn a
  * missing record into implicit approval. There is deliberately no --skip flag.
  *

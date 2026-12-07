@@ -165,7 +165,7 @@ function checkQA(options = {}) {
     failures.push(`qa-report.md date is ${reportDate}, expected ${TODAY()}.`);
   }
 
-  // T-GATE-6: solo-mode sign-offs are invalid (03b F3b.27).
+  // T-GATE-6: solo-mode sign-offs are invalid (03f F3b.27).
   const mode = firstLabeled(signoffText, /^\s*(?:\*\*)?mode(?:\*\*)?\s*[::]\s*(.+)$/im);
   if (!mode || !MODES.has(mode)) {
     failures.push(`qa-signoff.md Mode is ${mode || 'missing'}; it must be exactly M1, M2 or M3. Solo-mode sign-offs are invalid.`);

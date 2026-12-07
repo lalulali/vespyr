@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * self_learn.js — 3-tier self-learning pipeline (F2.11/F2.12, spec 03e §9).
+ * self_learn.js — 3-tier self-learning pipeline (F2.11/F2.12, spec 03j §9).
  *
  *   Tier 1 episodes   .agents/state/episodes.ndjson              (raw, ephemeral)
  *   Tier 2 patterns   artifacts/memory/patterns-and-conventions.md (curated)

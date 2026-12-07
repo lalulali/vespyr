@@ -41,7 +41,7 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 
 | Command | Description |
 |---------|-------------|
-| `/teach-me` | Personal learning partner — Quick, Explain, or Deep Dive on any topic |
+| `/teach-me` | Personal learning partner — Quick, Core-20, Explain, or Deep Dive on any topic |
 | `/craft-lesson` | Create multi-format educational materials (syllabus, detailed handbook, cheatsheet, presentation, class, video script) |
 
 ### Socratic Alignment & Intelligence

@@ -1,11 +1,12 @@
-# Phase 2 — Self-Learning Swarm Architecture (03h)
+# Phase 2 — Self-Learning Swarm Architecture (03c, formerly 03h)
 
 **Decision:** Establish an enterprise-grade, non-parametric continual self-learning engine for Vespyr. Reject autonomous runtime control-plane prompt mutation (`[KILL]`), while implementing a deterministic 5-stage trajectory distillation pipeline in the data plane (`artifacts/memory/`), hardened by write-time secret scrubbing, 3-signal mathematical deduplication, passive T3 context encapsulation, and zero-loss LSM-tree compaction.
 
 > **Release Target:** v2.1  
+> **Status:** In progress — WS-1 & WS-2 shipped (2026-11-20); WS-3 (3.2–3.4), WS-4 (4.1–4.2), and `03b` graduation handoff remaining  
 > **Position:** Phase 2 Sub-Plan — Theme T5 (Self-Improvement) & T7 (Vespyr Identity)  
 > **Maintainer:** `@ml-ai-engineer` (Kai) & `@architect` (Vera) with `@security-engineer` (Victor)  
-> **Depends on:** `02i-phase-1-memory-consolidation.md` (3-tier memory layout), `02f-phase-1-security-and-integrity-architecture.md` (T0-T3 trust boundaries), `03-phase-2-enablement.md` (lifecycle hooks).
+> **Depends on:** `02i-phase-1-memory-consolidation.md` (3-tier memory layout), `02f-phase-1-security-and-integrity-architecture.md` (T0-T3 trust boundaries), `03-phase-2-enablement.md` (lifecycle hooks), `03b-phase-2-deterministic-foundation.md` (WS1 rule-graduation split).
 
 ---
 
@@ -17,6 +18,7 @@ Vespyr agents must compound intelligence across sessions—learning codebase idi
 To achieve this, Vespyr separates the **Control Plane** (`.agents/agents/`, `.agents/skills/`, `GUARDRAILS.md`) from the **Data Plane** (`artifacts/memory/`):
 - **Control Plane ($X$, Read-Only at Runtime):** Deterministic personas, workflows, and root guardrails remain immutable to running agents.
 - **Data Plane ($W$, Epistemic Memory):** Structured lessons, ADRs, and patterns are written, deduplicated, sanitized, and retrieved as passive non-executable context.
+- **Human-Gated Graduation Bridge (`03b` WS1):** Runtime agents never mutate the Control Plane directly. When a recurring Data Plane pattern is machine-checkable (`kind: checkable`), a human reviewer may approve graduating it into a Control Plane lint rule, hook, or test (`03b` `DF-1`–`DF-4`) and pruning the prose entry.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -97,9 +99,13 @@ Runtime learning follows a deterministic 5-stage state machine that filters tran
                      - Atomic Write via PID .tmp -> fs.renameSync
                                         │
                                         ▼
-                     [Stage 5: Just-In-Time Progressive Injection]
+                     [Stage 5: Just-In-Time Progressive Injection & Graduation Branch]
                      - memory_filter.js: Keyword + Recency Decay Scoring
-                     - Encapsulation in <MEMORY_CONTEXT_BLOCK> T3 tags
+                     - Encapsulation in T3 passive-data boundary tags
+                     - Human-Gated Exit Split (03b WS1):
+                       ├─ [kind: judgment]  ─► instincts.md (≤200 tokens)
+                       └─ [kind: checkable] ─► Lint / Hook / Test (03b DF-1..DF-4)
+                                               └─ Tombstone & prune from prose
 ```
 
 ---
@@ -143,17 +149,17 @@ $$S_{\text{total}} = 0.50 \cdot S_{\text{word}} + 0.25 \cdot S_{\text{ngram}} + 
 At sprint boundaries (Step 5 of `/retro`) or when files reach token ceilings (`compaction_guard.js`), the engine triggers automated compaction:
 
 ```
-[Sprint Boundary /retro] ──► [Pre-Compaction Audit: witness.js check]
+[Sprint Boundary /retro] ──► [Pre-Compaction Audit: memory_check.js check]
                                           │
                                           ▼
                             [Compaction & Decay Pipeline]
-                            ├─ 1. Apply Tombstones (superseded/resolved)
+                            ├─ 1. Apply Tombstones (superseded/resolved/graduated)
                             ├─ 2. Enforce Auto-Protect Invariants
                             ├─ 3. Append to archive/index.ndjson
                             └─ 4. Atomic Rewrite Active Files
                                           │
                                           ▼
-                            [Post-Compaction Audit: witness.js check]
+                            [Post-Compaction Audit: memory_check.js check]
                             └── Reconcile: Count(Active) + Count(Archived) == Count(Pre)
 ```
 
@@ -165,6 +171,7 @@ Superseded ADRs and resolved blockers are stamped with cryptographic status mark
 **Superseded-By:** ADR-014 (CockroachDB Migration)
 **Resolution:** Migrated to distributed SQL for multi-region scaling.
 ```
+- **Graduated Checkable Rules:** Patterns promoted out of prose into deterministic checks (`03b` `DF-1`–`DF-4`) are stamped `[GRADUATED: <check-path>]` during `/retro` compaction so they archive cleanly to `archive/index.ndjson` without leaving stale prose rules active.
 
 ### 5.2 The Auto-Protect Invariants
 Entries meeting any of the following criteria are **NEVER** archived:
@@ -178,16 +185,18 @@ Entries meeting any of the following criteria are **NEVER** archived:
 
 ---
 
-## 6. Instinct Promotion & Evaluation Metrics (Theme T5)
+## 6. Instinct Promotion, Rule Graduation & Evaluation Metrics (Theme T5)
 
-### 6.1 Promotion State Machine
-- **Episode $\to$ Pattern:** Occurs when an observation appears $\ge 3$ times across $\ge 2$ agents spanning $\ge 7$ days. Promoted to `patterns-and-conventions.md`.
-- **Pattern $\to$ Instinct:** Occurs when a pattern has remained stable for $\ge 30$ days AND is referenced by $\ge 2$ active ADRs. Requires explicit human sign-off before committing to `artifacts/memory/instincts.md`.
+### 6.1 Two-Exit Promotion State Machine
+- **Episode $\to$ Pattern:** Occurs when an observation appears $\ge 3$ times across $\ge 2$ agents spanning $\ge 7$ days. Promoted to `patterns-and-conventions.md` and classified as `judgment` or `checkable` (`03b` `DF-1`).
+- **Track A — Judgment Rules (Prose Instincts):** When a `judgment` pattern has remained stable for $\ge 30$ days AND is referenced by $\ge 2$ active ADRs, human sign-off promotes it into `artifacts/memory/instincts.md` ($\le 200$ tokens).
+- **Track B — Checkable Rules (Deterministic Graduation):** When a recurring pattern can be verified by code (import boundaries, schema checks, banned APIs, missing artifacts), human sign-off graduates it into a deterministic lint rule, hook, or test (`03b` `DF-1`–`DF-4`). Once the `enforced_by` check exists and passes, the prose entry is stamped `[GRADUATED: <check-path>]` and pruned from `instincts.md` / active patterns.
 
 ### 6.2 Evaluation Metrics
 1. **Instinct Citation Rate:** Agents emit `[INSTINCT: INS-XXX]` when applying loaded instincts. Monitored via `state/instinct-hits.json`. Target: $>50\%$ application rate.
 2. **Pattern Freshness:** Stale patterns ($\text{last\_seen} > 90\text{d}$ and $\text{occurrences} < 3$) flagged during `/retro` for demotion/archival.
 3. **Token Cost Tracking:** `self_learn.js instinct-cost` monitors rolling 7-day token consumption, enforcing the $<200$ token instinct budget.
+4. **Rule Graduation Rate:** Share of `checkable` patterns backed by a verified `enforced_by` check (`checkable patterns with verified enforced_by ÷ total checkable patterns`). Target: $100\%$ graduated out of `instincts.md` within one sprint.
 
 ---
 
@@ -199,20 +208,23 @@ Entries meeting any of the following criteria are **NEVER** archived:
 - [x] **Task 1.3**: Implement 3-signal similarity ensemble in `dedupe_validator.js` ($S_{\text{word}}, S_{\text{ngram}}, S_{\text{exact}}$).
 - [x] **Task 1.4**: Implement passive T3 context encapsulation and age decay scoring in `memory_filter.js`.
 
-### WS-2: Promotion Pipeline & `self_learn.js` Engine (Phase 2 / v2.1)
-- [ ] **Task 2.1**: Author `.agents/scripts/self_learn.js` with `scan-episodes`, `find-patterns`, `promote-pattern`, and `instinct-cost` subcommands.
-- [ ] **Task 2.2**: Author `.agents/skills/self-learning/SKILL.md` defining the 3-tier promotion workflow.
-- [ ] **Task 2.3**: Create `artifacts/memory/instincts.md` starter schema with `## Active Instincts` and `## Demoted Instincts`.
-- [ ] **Task 2.4**: Wire `state/instinct-hits.json` telemetry logging into `stop:session-end` lifecycle hook.
+### WS-2: Promotion Pipeline & `self_learn.js` Engine (Phase 2 / v2.1 — Reconciled 2026-12-05)
+- [x] **Task 2.1**: Author `.agents/scripts/self_learn.js` with `scan-episodes`, `find-patterns`, `promote-pattern`, and `instinct-cost` subcommands _(shipped under `03-phase-2-enablement.md` F2.11–F2.15c, verified 2026-11-20, 14/14 tests in `tests/test_self_learning.test.js`)_.
+- [x] **Task 2.2**: Author `.agents/skills/self-learning/SKILL.md` defining the 3-tier promotion workflow _(shipped under `03-phase-2-enablement.md` F2.11, verified 2026-11-20)_.
+- [x] **Task 2.3**: Create `artifacts/memory/instincts.md` starter schema with `## Active Instincts` and `## Demoted Instincts` _(shipped under `03-phase-2-enablement.md` F2.13, verified 2026-11-20)_.
+- [x] **Task 2.4**: Wire `state/instinct-hits.json` telemetry logging into `stop:session-end` lifecycle hook _(shipped under `03-phase-2-enablement.md` F2.15.a, verified 2026-11-20)_.
 
 ### WS-3: Retro Step 5 Compaction & Witness Reconciliation (Phase 2 / v2.1)
 - [x] **Task 3.1**: Update `.agents/skills/retro/steps/step-05-compact.md` with auto-protect matrix and tombstone formatting.
-- [ ] **Task 3.2**: Implement two-phase checksum reconciliation in `witness.js check` ($\text{Active}_{\text{Post}} + \text{Archived}_{\text{Post}} == \text{Active}_{\text{Pre}}$).
+- [ ] **Task 3.2**: Implement two-phase checksum reconciliation in `memory_check.js check` ($\text{Active}_{\text{Post}} + \text{Archived}_{\text{Post}} == \text{Active}_{\text{Pre}}$).
 - [ ] **Task 3.3**: Implement atomic NDJSON streaming in `archive_manager.js`.
+- [ ] **Task 3.4**: Support `[GRADUATED: <check-path>]` tombstones during `/retro` Step 5 compaction so graduated `checkable` patterns archive cleanly out of active prose (integrates with `03b` `DF-1`–`DF-4`).
 
 ### WS-4: Evaluation Harness & Benchmark Calibration (Phase 2 / v2.1)
 - [ ] **Task 4.1**: Author eval test suite verifying that poisoned external memory entries cannot hijack agent execution.
 - [ ] **Task 4.2**: Author performance benchmarks verifying deduplication and retrieval execute in $<10\text{ms}$ with zero API calls.
+
+> **Scope Split with `03b`:** `03b-phase-2-deterministic-foundation.md` (`DF-1`–`DF-4`) owns implementing `kind` classification (`judgment` vs `checkable`), `enforced_by` metadata, and `self_learn.js graduate-check`. This plan (`03c`) owns WS-3/WS-4 hardening and compaction handoff without duplicating `03b` task tracking.
 
 ---
 
@@ -223,8 +235,9 @@ Entries meeting any of the following criteria are **NEVER** archived:
 3. `dedupe_validator.js` halts or updates duplicate entries with similarity $S \ge 0.70$ in $<5\text{ms}$ without LLM calls.
 4. Total injected memory context across Tier 1, Tier 2, and Tier 3 never exceeds 1,000 tokens.
 5. All memory context is wrapped in passive T3 data boundaries, eliminating indirect prompt injection.
-6. Automated `/retro` compaction executes loss-free archival to `archive/index.ndjson`, verified by `witness.js`.
-7. All skills (derived from disk — 43 at v2.0 shipped state, never hardcoded) pass `spec_check.js` and all memory files pass `witness.js check`.
+6. Automated `/retro` compaction executes loss-free archival to `archive/index.ndjson`, verified by `memory_check.js`.
+7. All skills (derived from disk — 44 as of 2026-12-05, never hardcoded) pass `spec_check.js` and all memory files pass `memory_check.js check`.
+8. No `checkable` pattern remains in `instincts.md` once its `enforced_by` check is live; all promotion and graduation gates preserve T8 (`08-cross-cutting-utter-satisfaction-dna.md`).
 
 ---
 
@@ -237,26 +250,15 @@ Entries meeting any of the following criteria are **NEVER** archived:
 
 ---
 
-## 10. Master Execution Checklist & TODOs
+## 10. Status & Remaining Work Summary
 
-### WS-1: Script & Security Hardening (Phase 1 / Post-02i — COMPLETED)
-- [x] **Task 1.1:** Implement `scrubSecrets()` in `memory_write.js` (AWS, GitHub, JWT, private keys, API keys).
-- [x] **Task 1.2:** Implement `sanitizeContent()` in `memory_write.js` (prompt injection delimiters, hidden HTML tags).
-- [x] **Task 1.3:** Implement 3-signal similarity ensemble in `dedupe_validator.js` ($S_{\text{word}}, S_{\text{ngram}}, S_{\text{exact}}$).
-- [x] **Task 1.4:** Implement passive T3 context encapsulation and age decay scoring in `memory_filter.js`.
+§7 is the single canonical checklist for this plan. Current state as of 2026-12-05:
 
-### WS-2: Promotion Pipeline & `self_learn.js` Engine (Phase 2 / v2.1)
-- [ ] **Task 2.1:** Author `.agents/scripts/self_learn.js` with `scan-episodes`, `find-patterns`, `promote-pattern`, and `instinct-cost` subcommands.
-- [ ] **Task 2.2:** Author `.agents/skills/self-learning/SKILL.md` defining the 3-tier promotion workflow.
-- [ ] **Task 2.3:** Create `artifacts/memory/instincts.md` starter schema with `## Active Instincts` and `## Demoted Instincts`.
-- [ ] **Task 2.4:** Wire `state/instinct-hits.json` telemetry logging into `stop:session-end` lifecycle hook.
-
-### WS-3: Retro Step 5 Compaction & Witness Reconciliation (Phase 2 / v2.1)
-- [x] **Task 3.1:** Update `.agents/skills/retro/steps/step-05-compact.md` with auto-protect matrix and tombstone formatting.
-- [ ] **Task 3.2:** Implement two-phase checksum reconciliation in `witness.js check` ($\text{Active}_{\text{Post}} + \text{Archived}_{\text{Post}} == \text{Active}_{\text{Pre}}$).
-- [ ] **Task 3.3:** Implement atomic NDJSON streaming in `archive_manager.js`.
-
-### WS-4: Evaluation Harness & Benchmark Calibration (Phase 2 / v2.1)
-- [ ] **Task 4.1:** Author eval test suite verifying that poisoned external memory entries cannot hijack agent execution.
-- [ ] **Task 4.2:** Author performance benchmarks verifying deduplication and retrieval execute in $<10\text{ms}$ with zero API calls.
+| Workstream | Status | Remaining Scope |
+|---|---|---|
+| **WS-1** (Tasks 1.1–1.4) | Complete | None (`memory_write.js`, `dedupe_validator.js`, `memory_filter.js` shipped) |
+| **WS-2** (Tasks 2.1–2.4) | Complete | None (`03-phase-2-enablement.md` F2.11–F2.15c shipped; 14/14 tests passing) |
+| **WS-3** (Tasks 3.1–3.4) | In progress | Tasks 3.2 (`memory_check.js` two-phase reconciliation), 3.3 (`archive_manager.js` streaming), 3.4 (`[GRADUATED:]` tombstones) |
+| **WS-4** (Tasks 4.1–4.2) | Planned | Tasks 4.1 (poisoned-memory injection eval), 4.2 (`<10ms` dedupe/retrieval benchmark) |
+| **Rule Graduation (`03b`)** | Planned in `03b` | `DF-1`–`DF-4` (`kind` classification + `self_learn.js graduate-check`) |
 

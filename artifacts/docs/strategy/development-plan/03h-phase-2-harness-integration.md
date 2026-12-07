@@ -453,7 +453,7 @@ If Hermes adds per-tool model selection, map:
 
 ## Completion Checklist
 
-**03d status: PLANNED (v2.1 Scope — Not Started).**
+**03h status (formerly 03d): PLANNED (v2.1 Scope — Not Started).**
 
 - [ ] OpenClaw integration and sandbox permission isolation
 - [ ] Hermes Agent port (SKILL.md format and delegation adapters)
