@@ -24,6 +24,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const AGENTS = path.join(ROOT, '.agents');
 const X = require(path.join(AGENTS, 'scripts/lib/external_skills.js'));
+const { syncOpencodeSkills } = require(path.join(ROOT, 'bin/lib/harnesses/opencode.js'));
 const AUDIT = require(path.join(AGENTS, 'scripts/skill_audit.js'));
 const { parseFrontmatter } = require(path.join(AGENTS, 'scripts/spec_check.js'));
 
@@ -53,7 +54,7 @@ function writeCatalog(catalog) {
 // ---- OpenCode list ------------------------------------------------------------------
 function syncAll({ write }) {
   const catalog = X.loadCatalog(AGENTS);
-  const results = OPENCODE_TARGETS.map((file) => X.syncOpencodeSkills(file, {
+  const results = OPENCODE_TARGETS.map((file) => syncOpencodeSkills(file, {
     skillsDir: path.join(AGENTS, 'skills'),
     catalog,
     lock: { skills: {} }, // the source repo installs no external skills

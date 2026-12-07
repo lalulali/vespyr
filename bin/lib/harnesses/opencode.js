@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { skillFolders } = require(path.join(__dirname, "..", "..", "..", ".agents/scripts/lib/external_skills.js"));
 
 /** Generated command marker. Lives inside YAML frontmatter so the file still
  *  parses as an OpenCode command; lets us refresh our own files without ever
@@ -107,9 +108,110 @@ function normalizeAgentFrontmatter(agentsTarget, opts = {}) {
   return { changed };
 }
 
+// OpenCode permission list: this edits opencode.json, so it belongs to the adapter.
+/**
+ * Rewrite only the text of `"skill": { ... }` inside `"permission"`, so the rest of the
+ * file keeps its formatting. Returns null when the block cannot be found safely.
+ */
+function replaceSkillBlock(text, skillObj) {
+  const perm = text.indexOf('"permission"');
+  if (perm < 0) return null;
+  const re = /"skill"\s*:\s*\{/g;
+  re.lastIndex = perm;
+  const m = re.exec(text);
+  if (!m) return null;
+  const open = m.index + m[0].length - 1;
+  let depth = 0;
+  let inStr = false;
+  let close = -1;
+  for (let i = open; i < text.length; i++) {
+    const c = text[i];
+    if (inStr) {
+      if (c === '\\') i++;
+      else if (c === '"') inStr = false;
+    } else if (c === '"') inStr = true;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) { close = i; break; }
+  }
+  if (close < 0) return null;
+  const lineStart = text.lastIndexOf('\n', m.index) + 1;
+  const indent = /^[ \t]*/.exec(text.slice(lineStart, m.index))[0];
+  const keys = Object.keys(skillObj);
+  const body = keys.length === 0
+    ? '{}'
+    : '{\n' + keys.map((k) => `${indent}  ${JSON.stringify(k)}: ${JSON.stringify(skillObj[k])}`).join(',\n') + `\n${indent}}`;
+  return text.slice(0, open) + body + text.slice(close + 1);
+}
+
+/**
+ * Compute (and optionally write) the `permission.skill` block.
+ *  mode "full"     every skill folder gets an entry; stale entries are dropped.
+ *                  Used by the maintainer in this repo.
+ *  mode "external" touches only external skills; every other entry stays as the
+ *                  user left it. Used by init/update in a user's project.
+ * Existing values (including hand-set deny/ask) are always kept. Keys with `*`
+ * are patterns and are never touched. Only an existing file is edited.
+ * @returns {{file:string, exists:boolean, changed:boolean, added:string[], removed:string[]}}
+ */
+function syncOpencodeSkills(file, { skillsDir, catalog, lock, mode = 'full', write = true } = {}) {
+  if (!fs.existsSync(file)) return { file, exists: false, changed: false, added: [], removed: [] };
+  const text = fs.readFileSync(file, 'utf8');
+  const json = JSON.parse(text);
+  const current = (json.permission && json.permission.skill) || {};
+  const onDisk = skillFolders(skillsDir);
+  const externalInstalled = new Set(Object.keys((lock && lock.skills) || {}));
+  const catalogNames = new Set(Object.keys((catalog && catalog.skills) || {}));
+  // An external skill is never `allow` by default, whatever its catalog entry says.
+  const defaultFor = (name) => (externalInstalled.has(name) ? ((catalog.skills[name] && catalog.skills[name].opencode) === 'deny' ? 'deny' : 'ask') : 'allow');
+
+  const next = {};
+  const added = [];
+  const removed = [];
+
+  if (mode === 'full') {
+    for (const [k, v] of Object.entries(current)) if (k.includes('*')) next[k] = v;
+    for (const name of onDisk) {
+      if (name in current) next[name] = current[name];
+      else { next[name] = defaultFor(name); added.push(name); }
+    }
+    for (const k of Object.keys(current)) if (!k.includes('*') && !onDisk.includes(k)) removed.push(k);
+  } else {
+    Object.assign(next, current);
+    for (const name of externalInstalled) {
+      if (onDisk.includes(name) && !(name in next)) { next[name] = defaultFor(name); added.push(name); }
+    }
+    for (const k of Object.keys(current)) {
+      if (catalogNames.has(k) && !externalInstalled.has(k) && !onDisk.includes(k)) { delete next[k]; removed.push(k); }
+    }
+  }
+
+  const sameSet = (a, b) => {
+    const ak = Object.keys(a).sort();
+    const bk = Object.keys(b).sort();
+    return ak.length === bk.length && ak.every((k, i) => k === bk[i] && a[k] === b[k]);
+  };
+  const changed = !sameSet(current, next);
+  if (changed && write) {
+    const finalSkill = mode === 'full'
+      ? Object.fromEntries(Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : next;
+    const patched = replaceSkillBlock(text, finalSkill);
+    if (patched !== null) {
+      fs.writeFileSync(file, patched);
+    } else {
+      json.permission = json.permission || {};
+      json.permission.skill = finalSkill;
+      fs.writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
+    }
+  }
+  return { file, exists: true, changed, added, removed };
+}
+
+// skillFolders comes from the shared external-skills library, not from the harness.
 module.exports = {
   generateSkillCommands,
   normalizeAgentFrontmatter,
+  syncOpencodeSkills,
 	id: "opencode",
 	label: "opencode",
 	description: "scaffolds .opencode -> .agents symlink",

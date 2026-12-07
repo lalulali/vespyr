@@ -6,6 +6,10 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### OpenCode skill-list sync moved to its adapter (2026-12-07)
+- `syncOpencodeSkills` and its JSON block rewriter moved from `.agents/scripts/lib/external_skills.js` to `bin/lib/harnesses/opencode.js`. The body is unchanged; `skillFolders`, the shared skill inventory, stays in the library.
+- Callers updated: the installer, the maintainer `dev/skill-catalog.js`, and the external-skills tests. Verified with 74 passing tests in the external-skills and harness-adapter suites and `npm run skills -- check` reporting both OpenCode lists in sync.
+
 ### 03a catalog scope: extras group (2026-12-07)
 - Chris chose the extras group. All 19 entries stay installable: Elena's six are `recommended`, the other 13 are `extra`. Nothing was cut, and the choice can be reversed.
 - The picker lists recommended entries first and puts extras under a separate heading. Numbering and `--external-skills <name>` are unchanged.

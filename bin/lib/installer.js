@@ -13,6 +13,7 @@ const linkUtils = require("./link-utils.js");
 const { detectStack } = require("./detector.js");
 // F2.3: hook configs are emitted per harness from the canonical registry.
 const { emitHarnessHooks, removeHarnessHooks } = require("./hooks.js");
+const { syncOpencodeSkills } = require("./harnesses/opencode.js");
 const {
 	ADAPTERS: HARNESS_ADAPTERS,
 	HARNESS_OPTIONS,
@@ -677,7 +678,7 @@ function removeDirIfEmpty(dirPath) {
 		if (!touched && installedCount === 0) return;
 		performGenerateManifest(targetDir, flags);
 		try {
-			const r = ext.syncOpencodeSkills(path.join(targetDir, "opencode.json"), {
+			const r = syncOpencodeSkills(path.join(targetDir, "opencode.json"), {
 				skillsDir: path.join(agents, "skills"),
 				catalog: ext.loadCatalog(AGENTS_SRC),
 				lock: ext.readLock(agents),

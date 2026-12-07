@@ -10,6 +10,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const X = require(path.join(ROOT, '.agents/scripts/lib/external_skills.js'));
+const OPENCODE = require(path.join(ROOT, 'bin/lib/harnesses/opencode.js'));
 
 const { makeTarGz } = require('./helpers/targz.js');
 
@@ -277,14 +278,14 @@ function opencodeFixture(skillBlock) {
 
 test('sync (full): adds missing folders, drops stale ones, keeps hand-set values and other keys', () => {
   const f = opencodeFixture({ 'core-one': 'deny', ghost: 'allow', '*': 'ask' });
-  const r = X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: { skills: {} }, lock: { skills: {} }, mode: 'full' });
+  const r = OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: { skills: {} }, lock: { skills: {} }, mode: 'full' });
   assert.deepStrictEqual(r.added, ['core-two']);
   assert.deepStrictEqual(r.removed, ['ghost']);
   const out = JSON.parse(fs.readFileSync(f.file, 'utf8'));
   assert.deepStrictEqual(out.permission.skill, { '*': 'ask', 'core-one': 'deny', 'core-two': 'allow' });
   assert.deepStrictEqual(out.agent, { a: 1 });
   assert.deepStrictEqual(out.permission.external_directory, { '~/x/**': 'allow' });
-  assert.strictEqual(X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: { skills: {} }, lock: { skills: {} }, mode: 'full' }).changed, false, 'idempotent');
+  assert.strictEqual(OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: { skills: {} }, lock: { skills: {} }, mode: 'full' }).changed, false, 'idempotent');
 });
 
 test('sync: external skills get the catalog permission (ask by default); check mode does not write', async () => {
@@ -294,10 +295,10 @@ test('sync: external skills get the catalog permission (ask by default); check m
   await X.installSelected(f.agents, ['demo'], { catalog, fetch: async () => gz });
   const lock = X.readLock(f.agents);
   const before = fs.readFileSync(f.file, 'utf8');
-  const dry = X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock, mode: 'full', write: false });
+  const dry = OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock, mode: 'full', write: false });
   assert.strictEqual(dry.changed, true);
   assert.strictEqual(fs.readFileSync(f.file, 'utf8'), before, 'write:false leaves the file alone');
-  X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock, mode: 'full' });
+  OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock, mode: 'full' });
   assert.strictEqual(JSON.parse(fs.readFileSync(f.file, 'utf8')).permission.skill.demo, 'ask');
 });
 
@@ -306,14 +307,14 @@ test('sync (external): leaves every non-external entry exactly as the user wrote
   const { gz, entry } = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
   const catalog = { version: '1', skills: { demo: entry } };
   await X.installSelected(f.agents, ['demo'], { catalog, fetch: async () => gz });
-  X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock: X.readLock(f.agents), mode: 'external' });
+  OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog, lock: X.readLock(f.agents), mode: 'external' });
   const skill = JSON.parse(fs.readFileSync(f.file, 'utf8')).permission.skill;
   assert.deepStrictEqual(skill, { 'core-one': 'deny', 'custom-thing': 'allow', demo: 'ask' });
 });
 
 test('sync never creates opencode.json', () => {
   const { agents } = project();
-  const r = X.syncOpencodeSkills(path.join(agents, '..', 'opencode.json'), { skillsDir: path.join(agents, 'skills'), catalog: { skills: {} }, lock: { skills: {} } });
+  const r = OPENCODE.syncOpencodeSkills(path.join(agents, '..', 'opencode.json'), { skillsDir: path.join(agents, 'skills'), catalog: { skills: {} }, lock: { skills: {} } });
   assert.strictEqual(r.exists, false);
   assert.ok(!fs.existsSync(path.join(agents, '..', 'opencode.json')));
 });
@@ -321,7 +322,7 @@ test('sync never creates opencode.json', () => {
 test('this repo: opencode.json and its template list exactly the shipped skills', () => {
   const catalog = X.loadCatalog(path.join(ROOT, '.agents'));
   for (const file of [path.join(ROOT, 'opencode.json'), path.join(ROOT, '.agents/templates/system/opencode.json.template')]) {
-    const r = X.syncOpencodeSkills(file, { skillsDir: path.join(ROOT, '.agents/skills'), catalog, lock: { skills: {} }, mode: 'full', write: false });
+    const r = OPENCODE.syncOpencodeSkills(file, { skillsDir: path.join(ROOT, '.agents/skills'), catalog, lock: { skills: {} }, mode: 'full', write: false });
     assert.deepStrictEqual({ added: r.added, removed: r.removed }, { added: [], removed: [] }, `${path.relative(ROOT, file)} drifted: run npm run skills -- tidy`);
   }
 });
@@ -461,7 +462,7 @@ test('an external skill never gets OpenCode permission "allow", whatever its cat
   const { gz, entry } = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
   await X.installSelected(f.agents, ['demo'], { catalog: { version: '1', skills: { demo: entry } }, fetch: async () => gz });
   const tampered = { version: '1', skills: { demo: { ...entry, opencode: 'allow' } } };
-  X.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: tampered, lock: X.readLock(f.agents), mode: 'full' });
+  OPENCODE.syncOpencodeSkills(f.file, { skillsDir: f.skillsDir, catalog: tampered, lock: X.readLock(f.agents), mode: 'full' });
   assert.strictEqual(JSON.parse(fs.readFileSync(f.file, 'utf8')).permission.skill.demo, 'ask');
 });
 
