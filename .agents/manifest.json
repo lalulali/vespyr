@@ -1,6 +1,6 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-07T03:01:42.167Z",
+  "generated_at": "2026-12-07T03:06:17.774Z",
   "file_count": 467,
   "files": {
     ".vespyr-manifest.json": "dc6ea3e360fec94c0c7b44904a4955f6c31c6bfaec6d9a83b53113124c645a21",
@@ -173,7 +173,7 @@
     "scripts/incident_record_check.js": "cdc79b6dc5b1f40716d2113f1ce96c9ca0f8392599eb902fe6f4a2751b9a6008",
     "scripts/launch_readiness_check.js": "a7e43c58127ccc2707bdcd429eea76c85ab072fbd8db1d1f15607f16da872aa7",
     "scripts/legal_safety_audit_check.js": "d6b8ab0793af0e11ac061f88a535381704f1351a96d6fd4611e58fa4c141cdd6",
-    "scripts/lib/external_skills.js": "ebd6fe96bbb5dbe3e8b056c1801e4bd379f916ece8f07a456ed05f0b9db2cd36",
+    "scripts/lib/external_skills.js": "fafacc77f3c1beea00522c4acb3f1ead9112661a1ed823e14371c1d7d0f27ab9",
     "scripts/lib/flag_args.js": "f8cc501e1b9dd5f7a28a7edec04f77ce2a5b8c335fc7367ec0992f9f0d5c0c1c",
     "scripts/lib/frontmatter.js": "b1c1b80ce2308d42f21b3e1c404f545c3721aab4cdda8e19b1bb4679b593c49d",
     "scripts/lib/fs_atomic.js": "3aaebba182093f6221d7f50380b15a1f7fc88ef83d6afeaadedb1fd85ea616fa",
@@ -213,7 +213,7 @@
     "scripts/session_start.js": "853b7fd9b10b3ca1053d098471ba712813dcbc447a5ca6db1af108b39211b936",
     "scripts/setup_git_hooks.js": "5cd1d5d3ab9da9a5cfd0bf0bdae71978a68d833d1a1ca97436d7eb09998ef0a3",
     "scripts/shadcn_gate.js": "506a36c9737b873bee6fa77c3fdff4ae4e85e6ab99682fc8cfef63c5696785a6",
-    "scripts/skill_audit.js": "16e2040677c79ee43a550fb4efa9a9696a5feddbd9abb4163daa210faa75cefd",
+    "scripts/skill_audit.js": "326000eab2ec3ac2f9ea16bcec50aefbe5fd3d439b6a369d8763bed87b765b15",
     "scripts/spec_check.js": "8b315972742258a696c5ac1ec915eea88d932eb8c25a61c563ce5b6265ba442d",
     "scripts/spec_parity.js": "6d33b4250f3be81a0446ec53a36a69df23d0c3fac561b15a496799a200d3b610",
     "scripts/step0_staleness.js": "e0734809cafca94ec66e958dc0285069a68fc39116bdf956a6fe9407f0e8299b",

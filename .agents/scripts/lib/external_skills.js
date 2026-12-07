@@ -397,7 +397,7 @@ function recoverAll(agentsDir) {
         rmQuiet(dest);
         fs.renameSync(full, dest);
         continue;
-      } catch { /* leave it */ }
+      } catch { process.stderr.write(`external skill ${name}: could not park your edits under .agents/.bak, so the folder was left as is and the previous version was discarded\n`); }
     }
     rmQuiet(full);
   }

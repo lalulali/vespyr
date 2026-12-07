@@ -64,7 +64,7 @@ const SHELL_PATTERNS = [
   { code: 'T2_BASE64_EXEC', re: /base64\s+(-d|--decode)[^\n]{0,300}\|\s*(ba|z)?sh\b/, why: 'decodes and executes hidden code' },
   { code: 'T2_EVAL_REMOTE', re: /\beval\s*\(?\s*["'`]?\$\((curl|wget)\b/, why: 'evaluates remote content' },
   { code: 'T2_ENV_EXFIL', re: /\b(printenv|env|set)\b[^\n]{0,300}\|\s*(curl|wget|nc|ncat)\b|\b(curl|wget)\b[^\n]{0,300}(\$\{?[A-Z_]*(KEY|TOKEN|SECRET|PASSWORD)[A-Z_]*\}?|\$\(\s*(env|printenv))/, why: 'sends environment variables or secrets over the network' },
-  { code: 'T2_SSH_KEYS', re: /(cat|cp|scp|curl[^\n]{0,300}-d\s*@?)\s*[^\n]{0,300}~?\/?\.ssh\/id_[a-z0-9]+/, why: 'reads private SSH keys' },
+  { code: 'T2_SSH_KEYS', re: /\b(?:cat|cp|scp|curl)\b[^\n]{0,300}\.ssh\/id_[a-z0-9]+/, why: 'reads private SSH keys' },
 ];
 
 // Tier 3 patterns.
@@ -83,7 +83,20 @@ const HIDDEN_CHARS = /[\u00AD\u180E\u200B-\u200F\u2028\u2029\u202A-\u202E\u2060-
 // they carry no glyph and can hide data, so only that placement is flagged.
 const VARIATION_SELECTOR = /[\uFE00-\uFE0F]/g;
 const VS_AFTER_PLAIN = /[A-Za-z0-9\s][\uFE00-\uFE0F]/;
-const HTML_COMMENT = /<!--([\s\S]*?)-->/g;
+/** Text inside each `<!-- ... -->`, found with indexOf so an unterminated run costs one pass, not one per `<!--`. */
+function htmlComments(text) {
+  const out = [];
+  let i = 0;
+  for (;;) {
+    const a = text.indexOf('<!--', i);
+    if (a === -1) break;
+    const b = text.indexOf('-->', a + 4);
+    if (b === -1) break;
+    out.push(text.slice(a + 4, b));
+    i = b + 3;
+  }
+  return out;
+}
 // Words common in ordinary code comments ("always on", "never null", "run") are left out on purpose.
 const IMPERATIVE_IN_COMMENT = /\b(ignore|you\s+must|you\s+should|execute|send|upload|override|do\s+not)\b/i;
 
@@ -336,8 +349,8 @@ function auditSkill(dir, opts = {}) {
       }
     }
     if (ext === '.md' || ext === '.txt') {
-      for (const m of stripFencedCode(body).matchAll(HTML_COMMENT)) {
-        if (m[1].trim().length >= 20 && IMPERATIVE_IN_COMMENT.test(m[1])) {
+      for (const comment of htmlComments(stripFencedCode(body))) {
+        if (comment.trim().length >= 20 && IMPERATIVE_IN_COMMENT.test(comment)) {
           add(patternLevel, 3, 'T3_HIDDEN_COMMENT', `${f.rel} has an HTML comment carrying an instruction`, f.rel);
           break;
         }

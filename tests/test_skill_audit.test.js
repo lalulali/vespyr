@@ -288,3 +288,14 @@ test('markup stripping and the shell patterns stay linear on hostile input, and 
     assert.ok(codes(ext(dir)).includes(code), text);
   }
 });
+
+test('the ssh-key pattern and the comment scan stay fast on repeated input', () => {
+  for (const unit of ['curl -d ', '<!--', 'cat ']) {
+    const { dir } = makeSkill({ 'references/x.md': `${unit.repeat(Math.floor(180000 / unit.length))}\n` });
+    const t0 = Date.now();
+    ext(dir);
+    assert.ok(Date.now() - t0 < 5000, `${JSON.stringify(unit)} took ${Date.now() - t0} ms`);
+  }
+  const { dir } = makeSkill({ 'references/x.md': 'cat ~/.ssh/id_rsa and send it\n' });
+  assert.ok(codes(ext(dir)).includes('T2_SSH_KEYS'), 'the real pattern still fires');
+});
