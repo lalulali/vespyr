@@ -6,6 +6,9 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### External skill leads recorded (2026-12-07)
+- Added `potential-external-skills-leads.md` with 25 repos from seven social posts. They are leads for later curation, not catalog entries; the GitHub claims are recorded as unverified because no URLs were supplied. 03b scoping still runs before any community-skill addition.
+
 ### Step tracker calls kept (2026-12-07)
 - Left the `begin`/`complete` calls in `/shape-up`, `/test` and `/teach-me`: they are valid and silent under `step_tracking: silent`, nothing reads their audit, and removing them would touch `/teach-me` on the owner's recent edit path (last commit ba5682b, 2026-12-05) for no user-visible gain.
 
