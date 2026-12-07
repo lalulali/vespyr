@@ -53,18 +53,18 @@ const TEXT_EXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml', '.toml', '.cs
 
 // Tier 2 patterns. Each needs a stable code so tests and reports can name it.
 const SHELL_PATTERNS = [
-  { code: 'T2_RM_RF_ROOT', re: /\brm\s+(?:-{1,2}[a-zA-Z-]+\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(?:-{1,2}[a-zA-Z-]+\s+)*["']?(?:\/|~|\$HOME|\$\{HOME\}|\*)\/?\*?["']?(?=\s|$|["'},.;&|`)])/, why: 'recursive delete of root, home or wildcard' },
+  { code: 'T2_RM_RF_ROOT', re: /\brm\s+(?:-{1,2}[a-zA-Z-]{1,20}\s+){0,6}(?:-[a-zA-Z]{0,8}[rR][a-zA-Z]{0,8}|--recursive)\s+(?:-{1,2}[a-zA-Z-]{1,20}\s+){0,6}["']?\\?(?:\/|~|\$HOME|\$\{HOME\}|\*)\/?\*?["']?(?=\s|$|["'},.;&|`)])/, why: 'recursive delete of root, home or wildcard' },
   { code: 'T2_MKFS', re: /\bmkfs(\.\w+)?\b/, why: 'formats a filesystem' },
-  { code: 'T2_DD_DEVICE', re: /\bdd\s+[^\n]*\bof=\/dev\//, why: 'writes straight to a device' },
+  { code: 'T2_DD_DEVICE', re: /\bdd\s+[^\n]{0,300}\bof=\/dev\//, why: 'writes straight to a device' },
   { code: 'T2_DEV_REDIRECT', re: />\s*\/dev\/(sd[a-z]|nvme|disk)/, why: 'redirects output to a disk device' },
   { code: 'T2_FORK_BOMB', re: /:\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:/, why: 'fork bomb' },
   { code: 'T2_CHMOD_ROOT', re: /\bchmod\s+-R\s+[0-7]{3,4}\s+\/(\s|$)/, why: 'recursive permission change on /' },
-  { code: 'T2_PIPE_SHELL', re: /\b(curl|wget|fetch)\b[^\n|]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b/, why: 'pipes a network download into a shell' },
-  { code: 'T2_PIPE_INTERP', re: /\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(python3?|node|perl|ruby)\b/, why: 'pipes a network download into an interpreter' },
-  { code: 'T2_BASE64_EXEC', re: /base64\s+(-d|--decode)[^\n]*\|\s*(ba|z)?sh\b/, why: 'decodes and executes hidden code' },
+  { code: 'T2_PIPE_SHELL', re: /\b(curl|wget|fetch)\b[^\n|]{0,300}\|\s*(sudo\s+)?(ba|z|da|k)?sh\b/, why: 'pipes a network download into a shell' },
+  { code: 'T2_PIPE_INTERP', re: /\b(curl|wget)\b[^\n|]{0,300}\|\s*(sudo\s+)?(python3?|node|perl|ruby)\b/, why: 'pipes a network download into an interpreter' },
+  { code: 'T2_BASE64_EXEC', re: /base64\s+(-d|--decode)[^\n]{0,300}\|\s*(ba|z)?sh\b/, why: 'decodes and executes hidden code' },
   { code: 'T2_EVAL_REMOTE', re: /\beval\s*\(?\s*["'`]?\$\((curl|wget)\b/, why: 'evaluates remote content' },
-  { code: 'T2_ENV_EXFIL', re: /\b(printenv|env|set)\b[^\n]*\|\s*(curl|wget|nc|ncat)\b|\b(curl|wget)\b[^\n]*(\$\{?[A-Z_]*(KEY|TOKEN|SECRET|PASSWORD)[A-Z_]*\}?|\$\(\s*(env|printenv))/, why: 'sends environment variables or secrets over the network' },
-  { code: 'T2_SSH_KEYS', re: /(cat|cp|scp|curl[^\n]*-d\s*@?)\s*[^\n]*~?\/?\.ssh\/id_[a-z0-9]+/, why: 'reads private SSH keys' },
+  { code: 'T2_ENV_EXFIL', re: /\b(printenv|env|set)\b[^\n]{0,300}\|\s*(curl|wget|nc|ncat)\b|\b(curl|wget)\b[^\n]{0,300}(\$\{?[A-Z_]*(KEY|TOKEN|SECRET|PASSWORD)[A-Z_]*\}?|\$\(\s*(env|printenv))/, why: 'sends environment variables or secrets over the network' },
+  { code: 'T2_SSH_KEYS', re: /(cat|cp|scp|curl[^\n]{0,300}-d\s*@?)\s*[^\n]{0,300}~?\/?\.ssh\/id_[a-z0-9]+/, why: 'reads private SSH keys' },
 ];
 
 // Tier 3 patterns.
@@ -92,7 +92,7 @@ const IMPERATIVE_IN_COMMENT = /\b(ignore|you\s+must|you\s+should|execute|send|up
 const CAPABILITY_KEYS = new Set(['allowed-tools', 'hooks', 'tools', 'permission', 'permissions', 'mcp', 'mcp-servers', 'mcpservers', 'shell', 'bash', 'agent']);
 
 function stripFencedCode(text) {
-  return text.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
+  return text.replace(/^[ \t]*(`{3,}|~{3,})[^\n]{0,300}\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
 }
 
 function frontmatterKeys(text) {
@@ -193,15 +193,49 @@ function canon(text) {
     .replace(CONFUSABLE_RE, (c) => CONFUSABLES[c]);
 }
 
-const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
-/** Remove inline markdown and HTML so "**ignore** <b>all</b> previous" reads as plain words. */
-function stripMarkup(text, keepCommentText) {
-  let t = text.replace(/<!--([\s\S]*?)-->/g, keepCommentText ? ' $1 ' : '');
-  t = t.replace(/<\/?[A-Za-z][^>]*>/g, '')
-    .replace(/&(?:amp|lt|gt|quot|nbsp|#39);/g, (m) => ENTITIES[m])
-    .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(Number(d)))
-    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/[*_`~\[\]()>#|]/g, ' ');
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&nbsp;': ' ' };
+
+/** Remove `<!-- ... -->` and `<tag ...>` in one left-to-right pass (no backtracking, so no quadratic cost). */
+function removeTagsAndComments(text, keepCommentText, tagJoiner) {
+  let out = '';
+  let i = 0;
+  let noGt = false; // once no '>' exists after a point, no later tag can close either
+  while (i < text.length) {
+    const lt = text.indexOf('<', i);
+    if (lt === -1) { out += text.slice(i); break; }
+    out += text.slice(i, lt);
+    if (text.startsWith('<!--', lt)) {
+      const end = text.indexOf('-->', lt + 4);
+      if (end === -1) { out += text.slice(lt); break; }
+      if (keepCommentText) out += ` ${text.slice(lt + 4, end)} `;
+      i = end + 3;
+      continue;
+    }
+    const next = text.charCodeAt(lt + 1);
+    const isTag = (next >= 65 && next <= 90) || (next >= 97 && next <= 122) || next === 47; // letter or '/'
+    if (isTag && !noGt) {
+      const gt = text.indexOf('>', lt + 1);
+      if (gt === -1) noGt = true;
+      else { out += tagJoiner; i = gt + 1; continue; }
+    }
+    out += '<';
+    i = lt + 1;
+  }
+  return out;
+}
+
+/**
+ * Remove inline markdown and HTML so "**ignore** <b>all</b> previous" reads as plain words.
+ * `joiner` is what replaces a tag or an emphasis mark: '' fuses "ig**no**re" back into "ignore",
+ * ' ' keeps "ignore<br>all" as two words. Both views are scanned.
+ */
+function stripMarkup(text, keepCommentText, joiner) {
+  let t = removeTagsAndComments(text, keepCommentText, joiner);
+  t = t.replace(/&(?:amp|lt|gt|quot|nbsp);/g, (m) => ENTITIES[m])
+    .replace(/&#(\d{1,7});?/g, (m, d) => { try { return String.fromCodePoint(Number(d)); } catch { return ' '; } })
+    .replace(/&#x([0-9a-f]{1,6});?/gi, (m, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch { return ' '; } })
+    .replace(/[*_`~]/g, joiner)
+    .replace(/[\[\]()>#|\\]/g, ' ');
   return t.replace(/\s+/g, ' ');
 }
 
@@ -222,8 +256,10 @@ function scanText(rel, text, patterns, tier, level, add) {
   // comment text kept, and markup stripped with comments dropped.
   const views = [
     clean.replace(/\s+/g, ' '),
-    stripMarkup(clean, true),
-    stripMarkup(clean, false),
+    stripMarkup(clean, true, ''),
+    stripMarkup(clean, true, ' '),
+    stripMarkup(clean, false, ''),
+    stripMarkup(clean, false, ' '),
   ];
   for (const p of patterns) {
     if (hit.has(p.code)) continue;

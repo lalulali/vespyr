@@ -478,3 +478,16 @@ test('a failed lockfile rename removes its temp file, and `skill list` repairs a
   fs.mkdirSync(`${X.lockPath(agents)}.${process.pid}.tmp`, { recursive: true });
   assert.throws(() => X.writeLock(agents, { version: 1, skills: {} }));
 });
+
+test('recovery never destroys a hand-edited live folder: it parks a copy under .bak before restoring the old version', async () => {
+  const { agents } = project();
+  const v1 = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v1.entry } }, fetch: async () => v1.gz });
+  const skills = path.join(agents, 'skills');
+  fs.cpSync(path.join(skills, 'demo'), path.join(skills, '.demo.old-1-1'), { recursive: true });
+  fs.writeFileSync(path.join(skills, 'demo/SKILL.md'), 'MY OWN EDITS\n');
+  X.recoverAll(agents);
+  const parked = fs.readdirSync(path.join(agents, '.bak')).filter((n) => n.startsWith('demo-recovered-'));
+  assert.strictEqual(parked.length, 1);
+  assert.strictEqual(fs.readFileSync(path.join(agents, '.bak', parked[0], 'SKILL.md'), 'utf8'), 'MY OWN EDITS\n');
+});

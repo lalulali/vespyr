@@ -388,7 +388,16 @@ function recoverAll(agentsDir) {
     try { fs.lstatSync(dest); } catch { live = false; }
     if (!live) { try { fs.renameSync(full, dest); continue; } catch { /* leave it */ } }
     else if (lock.skills[name] && !matchesLock(dest, lock.skills[name]) && matchesLock(full, lock.skills[name])) {
-      try { rmQuiet(dest); fs.renameSync(full, dest); continue; } catch { /* leave it */ }
+      // The live folder does not match the lockfile, so it is either an unfinished new version or the
+      // user's own edits. It cannot be told apart here, so keep a copy before putting the old one back.
+      try {
+        const park = path.join(agentsDir, '.bak', `${name}-recovered-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+        fs.mkdirSync(path.dirname(park), { recursive: true });
+        fs.cpSync(dest, park, { recursive: true });
+        rmQuiet(dest);
+        fs.renameSync(full, dest);
+        continue;
+      } catch { /* leave it */ }
     }
     rmQuiet(full);
   }
