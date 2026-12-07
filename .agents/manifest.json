@@ -1,6 +1,6 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-07T04:48:35.325Z",
+  "generated_at": "2026-12-07T04:52:54.493Z",
   "file_count": 467,
   "files": {
     ".vespyr-manifest.json": "dc6ea3e360fec94c0c7b44904a4955f6c31c6bfaec6d9a83b53113124c645a21",
@@ -173,7 +173,7 @@
     "scripts/incident_record_check.js": "cdc79b6dc5b1f40716d2113f1ce96c9ca0f8392599eb902fe6f4a2751b9a6008",
     "scripts/launch_readiness_check.js": "a7e43c58127ccc2707bdcd429eea76c85ab072fbd8db1d1f15607f16da872aa7",
     "scripts/legal_safety_audit_check.js": "d6b8ab0793af0e11ac061f88a535381704f1351a96d6fd4611e58fa4c141cdd6",
-    "scripts/lib/external_skills.js": "537dec7f15eb89978c5ea1e1d5597f7f4f891b4e8120983fff236266cd3883ba",
+    "scripts/lib/external_skills.js": "a8362b7fb46cae0b3574f95e0d2cf06ea7dad7d4c6bfb14d5498b24ab0bea531",
     "scripts/lib/flag_args.js": "f8cc501e1b9dd5f7a28a7edec04f77ce2a5b8c335fc7367ec0992f9f0d5c0c1c",
     "scripts/lib/frontmatter.js": "b1c1b80ce2308d42f21b3e1c404f545c3721aab4cdda8e19b1bb4679b593c49d",
     "scripts/lib/fs_atomic.js": "3aaebba182093f6221d7f50380b15a1f7fc88ef83d6afeaadedb1fd85ea616fa",

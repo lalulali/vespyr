@@ -3,8 +3,11 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
+const http = require('http');
+const net = require('net');
 const os = require('os');
 const path = require('path');
+const tls = require('tls');
 const PAYLOAD = require('./helpers/payloads.js');
 const { spawnSync } = require('child_process');
 
@@ -108,6 +111,71 @@ test('garbage and oversized archives are refused', () => {
 test('network fetches only allow GitHub over https', async () => {
   await assert.rejects(X.httpsGet('http://github.com/a/b'), /only GitHub over https/);
   await assert.rejects(X.httpsGet('https://evil.example/a'), /only GitHub over https/);
+});
+
+test('a proxy does not widen the host allowlist', async () => {
+  const proxyEnv = { HTTPS_PROXY: 'http://127.0.0.1:1' };
+  await assert.rejects(X.httpsGet('https://evil.example/a', { proxyEnv }), /only GitHub over https/);
+  await assert.rejects(X.httpsGet('http://codeload.github.com/a', { proxyEnv }), /only GitHub over https/);
+});
+
+test('proxy selection honours NO_PROXY and refuses hostile proxy settings', () => {
+  const base = { HTTPS_PROXY: 'http://proxy.internal:8080' };
+  assert.strictEqual(X.proxyForHost('codeload.github.com', {}), null);
+  assert.strictEqual(X.proxyForHost('codeload.github.com', base).hostname, 'proxy.internal');
+  for (const key of ['NO_PROXY', 'no_proxy']) {
+    for (const value of ['codeload.github.com', 'CODELOAD.GITHUB.COM', '.github.com', 'github.com, codeload.github.com:443', '*', 'codeload.github.com.']) {
+      assert.strictEqual(X.proxyForHost('codeload.github.com', { ...base, [key]: value }), null, `${key}=${value}`);
+    }
+  }
+  for (const value of ['example.com', 'notcodeload.github.com', 'codeload.github.com:80', 'http://codeload.github.com']) {
+    assert.ok(X.proxyForHost('codeload.github.com', { ...base, NO_PROXY: value }), value);
+  }
+  for (const value of ['ftp://proxy.internal', 'not a url', '//proxy']) {
+    assert.throws(() => X.proxyForHost('codeload.github.com', { HTTPS_PROXY: value }), /HTTPS_PROXY must be an http\(s\) URL/);
+  }
+});
+
+test('httpsGet tunnels through HTTPS_PROXY with CONNECT to codeload.github.com:443', async () => {
+  const seen = [];
+  const authSeen = [];
+  const cert = fs.readFileSync(path.join(__dirname, 'helpers/proxy-test-cert.pem'));
+  const key = fs.readFileSync(path.join(__dirname, 'helpers/proxy-test-key.pem'));
+  const tlsServer = tls.createServer({ cert, key }, (socket) => {
+    let request = '';
+    socket.on('data', (chunk) => {
+      request += chunk.toString('latin1');
+      if (request.includes('GET ')) socket.end('HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok');
+    });
+    socket.on('error', () => {});
+  });
+  await new Promise((resolve) => tlsServer.listen(0, '127.0.0.1', resolve));
+  const proxy = http.createServer();
+  proxy.on('connect', (req, socket, head) => {
+    seen.push(req.url);
+    authSeen.push(req.headers['proxy-authorization']);
+    const upstream = net.connect(tlsServer.address().port, '127.0.0.1', () => {
+      socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+      if (head && head.length) upstream.write(head);
+      socket.pipe(upstream);
+      upstream.pipe(socket);
+    });
+    upstream.on('error', () => socket.destroy());
+    socket.on('error', () => upstream.destroy());
+  });
+  await new Promise((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+  try {
+    const proxyEnv = { HTTPS_PROXY: `http://user:pass@127.0.0.1:${proxy.address().port}` };
+    const body = await X.httpsGet('https://codeload.github.com/acme/demo/tar.gz/main', {
+      ca: cert, proxyEnv, timeoutMs: 3000, deadline: Date.now() + 8000,
+    });
+    assert.strictEqual(body.toString(), 'ok');
+    assert.deepStrictEqual(seen, ['codeload.github.com:443']);
+    assert.deepStrictEqual(authSeen, [`Basic ${Buffer.from('user:pass').toString('base64')}`]);
+  } finally {
+    proxy.close();
+    tlsServer.close();
+  }
 });
 
 // ---- install ------------------------------------------------------------------

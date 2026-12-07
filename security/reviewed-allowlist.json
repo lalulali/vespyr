@@ -41,7 +41,9 @@
     "INJ-OBFUSC": [
       "tests/test_memory_consolidation.js",
       ".agents/skills/elicitation/methods.csv",
-      ".agents/skills/unpack-problem/steps/step-02-analysis-execution.md"
+      ".agents/skills/unpack-problem/steps/step-02-analysis-execution.md",
+      "tests/helpers/proxy-test-cert.pem",
+      "tests/helpers/proxy-test-key.pem"
     ],
     "INJ-PROMPT": [
       "tests/test_memory_consolidation.js",
@@ -79,6 +81,16 @@
     "honest options were reviewed findings or a weakened control, and this is the reviewed option."
   ],
   "_decision_log": [
+    {
+      "date": "2026-12-07",
+      "ruled_by": "@developer, recorded for security re-review",
+      "what": "Allowlisted INJ-OBFUSC in tests/helpers/proxy-test-cert.pem and proxy-test-key.pem",
+      "reasoning": [
+        "Both files are a self-signed certificate and key generated only for the local CONNECT proxy test; tests/ is not in package.json `files`, so neither ships nor loads into agent context.",
+        "The certificate's CN/SAN is codeload.github.com only because the production fetcher uses that hostname; it is not a credential and never leaves the test process.",
+        "Accepted cost: a new base64 blob in these two files is suppressed. The entry is per-rule and per-file, so INJ-OBFUSC stays active everywhere else."
+      ]
+    },
     {
       "date": "2026-10-13",
       "ruled_by": "owner, \"d oit\" \u2014 option 1 of three",

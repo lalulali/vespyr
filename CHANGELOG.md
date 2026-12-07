@@ -6,6 +6,12 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### HTTPS proxy support for external-skill downloads (2026-12-07)
+- Built a small CONNECT-tunnel `https.Agent` in the external-skills fetcher. It uses `HTTPS_PROXY`/`https_proxy` and honours `NO_PROXY`/`no_proxy`. Node's `NODE_USE_ENV_PROXY=1` works on newer Node, but this package still allows Node 18, where that variable does nothing; the tunnel has no such version floor.
+- The GitHub host allowlist is checked before a proxy is used, so a proxy cannot make the fetcher contact another host. A malformed `HTTPS_PROXY` fails closed instead of silently going direct. `NO_PROXY` matches plain host suffixes and an optional `:443`; other port and wildcard tricks do not match.
+- Tests run a local CONNECT proxy that records `CONNECT codeload.github.com:443`, tunnel to a local TLS server with a test certificate, check proxy credentials, and feed hostile `NO_PROXY` and proxy values to the selector. No new dependency.
+- The two PEM test fixtures are recorded in `security/reviewed-allowlist.json` with per-file reasons because the scanner reads their base64 as obfuscation. They do not ship; the rule stays active everywhere else.
+
 ### OpenCode skill-list sync moved to its adapter (2026-12-07)
 - `syncOpencodeSkills` and its JSON block rewriter moved from `.agents/scripts/lib/external_skills.js` to `bin/lib/harnesses/opencode.js`. The body is unchanged; `skillFolders`, the shared skill inventory, stays in the library.
 - Callers updated: the installer, the maintainer `dev/skill-catalog.js`, and the external-skills tests. Verified with 74 passing tests in the external-skills and harness-adapter suites and `npm run skills -- check` reporting both OpenCode lists in sync.

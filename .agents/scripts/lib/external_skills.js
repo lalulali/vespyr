@@ -17,6 +17,8 @@ const os = require('os');
 const path = require('path');
 const zlib = require('zlib');
 const https = require('https');
+const http = require('http');
+const tls = require('tls');
 const crypto = require('crypto');
 
 const LOCK_NAME = 'external-skills.lock.json';
@@ -284,7 +286,85 @@ function hashTree(files) {
 // Network
 // ---------------------------------------------------------------------------
 
-function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.timeoutMs, headers = {}, redirects = 4, deadline = Date.now() + LIMITS.deadlineMs } = {}) {
+/**
+ * NO_PROXY is a comma-separated host list. Only plain host suffixes and an optional
+ * :443 are honoured; wildcards other than a lone `*` and port tricks do not match.
+ * Exported for tests because a wrong match would silently bypass the proxy.
+ */
+function noProxyMatches(host, raw) {
+  const h = String(host || '').toLowerCase().replace(/\.$/, '');
+  for (const part of String(raw || '').split(',')) {
+    let rule = part.trim().toLowerCase().replace(/^\./, '').replace(/\.$/, '');
+    if (!rule) continue;
+    if (rule === '*') return true;
+    const m = /^([^:]+):(\d+)$/.exec(rule);
+    if (m) {
+      if (Number(m[2]) !== 443) continue;
+      rule = m[1];
+    }
+    if (rule && (h === rule || h.endsWith(`.${rule}`))) return true;
+  }
+  return false;
+}
+
+/** Proxy URL from HTTPS_PROXY/https_proxy, or null when NO_PROXY exempts the host. */
+function proxyForHost(host, env = process.env) {
+  const raw = env.HTTPS_PROXY || env.https_proxy;
+  if (!raw) return null;
+  let u;
+  try { u = new URL(raw); } catch { throw new Error('HTTPS_PROXY must be an http(s) URL'); }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('HTTPS_PROXY must be an http(s) URL');
+  if (!u.hostname) throw new Error('HTTPS_PROXY must name a host');
+  if (noProxyMatches(host, env.NO_PROXY || env.no_proxy)) return null;
+  return u;
+}
+
+function decoded(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
+/** https.Agent that reaches the allowlisted host through an HTTP CONNECT proxy. */
+class ProxyAgent extends https.Agent {
+  constructor(proxy, opts = {}) {
+    super({ ...opts, keepAlive: false });
+    this.proxy = proxy;
+  }
+
+  createConnection(options, callback) {
+    const host = options.host || 'codeload.github.com';
+    const port = Number(options.port || 443);
+    const headers = { Host: `${host}:${port}` };
+    if (this.proxy.username || this.proxy.password) {
+      const auth = `${decoded(this.proxy.username)}:${decoded(this.proxy.password)}`;
+      headers['Proxy-Authorization'] = `Basic ${Buffer.from(auth).toString('base64')}`;
+    }
+    const transport = this.proxy.protocol === 'https:' ? https : http;
+    const req = transport.request({
+      protocol: this.proxy.protocol,
+      hostname: this.proxy.hostname,
+      port: Number(this.proxy.port || (this.proxy.protocol === 'https:' ? 443 : 80)),
+      method: 'CONNECT',
+      path: `${host}:${port}`,
+      headers,
+      agent: false,
+      timeout: options.timeout || LIMITS.timeoutMs,
+    });
+    let done = false;
+    const finish = (err, socket) => { if (!done) { done = true; callback(err, socket); } };
+    req.once('connect', (res, socket, head) => {
+      if (res.statusCode !== 200) { socket.destroy(); return finish(new Error(`proxy CONNECT failed (${res.statusCode})`)); }
+      if (head && head.length) socket.unshift(head);
+      let secure;
+      secure = tls.connect({ ...options, socket, servername: options.servername || host }, () => finish(null, secure));
+      secure.once('error', finish);
+    });
+    req.once('error', finish);
+    req.once('timeout', () => req.destroy(new Error('proxy CONNECT timeout')));
+    req.end();
+  }
+}
+
+function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.timeoutMs, headers = {}, redirects = 4, deadline = Date.now() + LIMITS.deadlineMs, ca, proxyEnv = process.env } = {}) {
   return new Promise((resolve, reject) => {
     let u;
     try { u = new URL(url); } catch { return reject(new Error(`bad URL: ${url}`)); }
@@ -293,12 +373,16 @@ function httpsGet(url, { maxBytes = LIMITS.tarballBytes, timeoutMs = LIMITS.time
     }
     const remaining = deadline - Date.now();
     if (remaining <= 0) return reject(new Error('network deadline exceeded'));
-    const req = https.get(u, { headers: { 'User-Agent': 'vespyr-installer', ...headers }, timeout: timeoutMs }, (res) => {
+    const proxy = proxyForHost(u.hostname, proxyEnv);
+    const opts = { headers: { 'User-Agent': 'vespyr-installer', ...headers }, timeout: timeoutMs };
+    if (ca) opts.ca = ca;
+    if (proxy) opts.agent = new ProxyAgent(proxy, ca ? { ca } : {});
+    const req = https.get(u, opts, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
         res.resume();
         if (redirects <= 0) return reject(new Error('too many redirects'));
         const next = new URL(res.headers.location, u).toString();
-        return resolve(httpsGet(next, { maxBytes, timeoutMs, headers, redirects: redirects - 1, deadline }));
+        return resolve(httpsGet(next, { maxBytes, timeoutMs, headers, redirects: redirects - 1, deadline, ca, proxyEnv }));
       }
       if (res.statusCode !== 200) {
         res.resume();
@@ -653,6 +737,8 @@ module.exports = {
   parseTarGz,
   selectFiles,
   hashTree,
+  noProxyMatches,
+  proxyForHost,
   httpsGet,
   fetchTarball,
   installOne,
