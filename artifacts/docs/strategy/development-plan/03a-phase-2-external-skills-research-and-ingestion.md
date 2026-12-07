@@ -211,6 +211,7 @@ Path: `.agents/registry/external-skills.json`, part of the core manifest. Every 
   "skills": {
     "<skill-name>": {
       "description": "<one line shown in the picker>",
+      "group": "recommended | extra",
       "source": "https://github.com/<org>/<repo>",
       "path": "<folder inside the repo that holds SKILL.md>",
       "commit": "<full 40-char commit SHA, never a tag or branch>",
@@ -228,6 +229,7 @@ Path: `.agents/registry/external-skills.json`, part of the core manifest. Every 
 
 `opencode` is the permission written into the OpenCode skill list. It defaults to `ask`. We set `allow` only after we have vetted the skill ourselves.
 `style_altering: true` marks token-reduction and terse-output skills. They are shown as opt-in in the picker and never enabled by default, because terse output conflicts with DNA 8.
+`group` splits the picker: `recommended` entries come first, `extra` entries follow under their own heading. It is a display label only: `--external-skills <name>` still installs any catalog entry by name, and no entry was removed.
 
 ### 6.5 Automatic verification, lockfile and `verify`
 
@@ -312,7 +314,7 @@ For users, `init` and `update` call the same sync function after installing exte
 
 | Command | Behavior |
 | :--- | :--- |
-| `npm run skills -- catalog add <github-url>` | Looks up the latest commit SHA and the license, scans for scripts, runs the gate, computes `tree_sha256`, and writes the entry with `opencode: ask`. You review the diff. |
+| `npm run skills -- catalog add <github-url>` | Looks up the latest commit SHA and the license, scans for scripts, runs the gate, computes `tree_sha256`, and writes the entry with `opencode: ask` and `group: extra` unless `--group recommended` is given. You review the diff. |
 | `npm run skills -- catalog bump <name>` | Moves the pin to the latest upstream commit, re-runs the gate, recomputes `tree_sha256`, and prints the diff between the old and new commits. Nothing changes until you commit it. |
 | `npm run skills -- catalog check` | Lists entries whose repo is unreachable or renamed, and entries whose pin is behind upstream. |
 
@@ -355,6 +357,7 @@ Order: the gate first, then the trust anchors (catalog and lockfile), then the u
 | 3 | Missing license | Blocks a catalog entry (Tier 0 fails; no override was built). Implemented, and it already stopped `interaction-prd`. | Implemented as recommended; owner confirmed 2026-12-07 |
 | 4 | `03g` Flint Mode (formerly `03f`) | Stays on hold. Pilot result: `caveman` (JuliusBrussee, Apache-2.0) is listed as opt-in. It first failed Tier 1 on a folded YAML description; the rule was relaxed for external skills only. Its README measures the default voice at 3% fewer output tokens than a plain "Answer concisely." prompt, so the saving from this pilot is small. `ultracave` (35%) is a sibling skill not listed. | Pilot done; owner confirmed on 2026-12-07 that it stays on hold (closed for 03a) |
 | 5 | Demand basis per entry | Every catalog entry now carries `demand: "<task or person it serves, or none recorded> | YYYY-MM-DD"`, and `catalog add` requires `--demand`. All 19 current entries read `none recorded: added from the 03a survey, no user request on file | 2026-11-26`, which is the honest answer today. The owner replaces it entry by entry as real requests appear. | Implemented 2026-12-07 (founder request) |
+| 6 | Catalog scope | Owner chose the extras group on 2026-12-07: keep all 19, add `group: "recommended" \| "extra"`, show recommended first and extras under a separate heading in the picker, and leave `--external-skills <name>` unchanged. Six entries are `recommended` (the founder's keep list), 13 are `extra`. Nothing was removed; the choice is reversible. | Owner decision 2026-12-07, implemented 2026-12-07 |
 
 ### 7.2 Gate specification (`skill_audit.js`)
 
@@ -404,7 +407,7 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 | M0 Decisions | Items 1–4 recorded; 3–4 confirmed by the owner on 2026-12-07 | §7.1 |
 | M1 Fix drift | Done | `npm run skills -- tidy` added 5 skills and removed `sprint-status` in `opencode.json`; the template gained 2. A test now fails on drift. |
 | M2 Gate | Done | `.agents/scripts/skill_audit.js`; `tests/test_skill_audit.test.js` (26 tests: the original gate cases plus the evasion and performance cases from the 2026-12-07 security review; `tests/test_external_skills.test.js` has 40 and `tests/test_skill_catalog_dev.test.js` 13). All 44 shipped skills: 0 errors, 3 warnings re-checked 2026-12-07 (an HTML comment in `customize-agent`, the 578-line `motion/SKILL.md`, the auto-approve wording in `shut-up`); the older HTML-comment and risky-phrase warnings no longer fire. `npm test` runs the gate through `tests/test_skill_audit.test.js`. |
-| M3 Catalog | Done | `.agents/registry/external-skills.json` (3 entries at M3; 19 after the 2026-11-26 catalog expansion, kept as is by owner decision 2026-11-27), `validateCatalog`, schema tests. |
+| M3 Catalog | Done | `.agents/registry/external-skills.json` (3 entries at M3; 19 after the 2026-11-26 catalog expansion; grouped as 6 recommended and 13 extra by owner decision 2026-12-07, §7.1 item 6), `validateCatalog`, schema tests. |
 | M4 Lockfile and sync | Done, with a simpler design than planned | `verify` unchanged (see 6.5). `skill list` and `skill audit` in `bin/lib/skill_cmd.js`; `sync`, `check`, `tidy` in `dev/skill-catalog.js`; `/skill-tidy`. A test runs `npm pack --dry-run` and fails if `dev/` or `.claude/` is published. |
 | M5 Init and update flows | Done | Wizard step, `--external-skills`, `--no-external-skills`, update picker, end-of-command verify. Run for real: fresh `init --yes`, interactive wizard, interactive `update`, plain `update`, re-`init`. |
 | M6 Catalog maintenance | Done | `catalog add`, `bump`, `check`, `list`; 13 tests in `tests/test_skill_catalog_dev.test.js` with stubbed network; `add` run against live GitHub for all 3 entries. |
@@ -449,7 +452,7 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 
 ## Completion Checklist
 
-**03a status: IMPLEMENTED AND COMMITTED. Open before close: the owner's catalog-scope decision (the card in §8), which is the founder seat's last open item.**
+**03a status: IMPLEMENTED AND COMMITTED. The owner's catalog-scope decision was supplied on 2026-12-07 (§7.1 item 6 and the card in §8); the seats have not re-recorded SATISFIED.**
 
 - [x] `deslop-writing` reviewed and MERGED into `/deslop` + `/humanize` v2.8.0 (first disposition example)
 - [x] Install model and OpenCode list decisions recorded (§7.1 items 1–2)
@@ -475,7 +478,7 @@ First review: 2026-12-07, four independent reviewers reading the code, the plan 
 | `@architect` (Vera) | CHANGES REQUESTED | **SATISFIED** | Roll back on a failed upgrade write, same-filesystem renames, install-time validation and `lstat`, and a corrupt-lockfile `skill list`: done. Her re-checks then found crash recovery that only ran for the skill being reinstalled, a crash after the swap that left the new version parked as "your edits", and a path that could replace hand edits: all fixed, and recovery now copies a hand-edited folder under `.agents/.bak/` first. Moving the OpenCode sync into the OpenCode adapter is **deferred** (it works and has tests; moving it is a refactor with no user-visible gain). |
 | `@security-engineer` (Victor) | CHANGES REQUESTED | **SATISFIED** | Catalog entry validated at install; the gate reads normalised text (line breaks, markup, HTML, entities, comments, look-alikes, hidden characters); wider `rm` rule; `allowed_tools`; overall download deadline; Windows-hostile paths; case and Unicode-form duplicates; honest wording. His re-checks found quadratic cost in the markup stripping, the SSH-key pattern and the comment scan, and fused-tag and long-flag bypasses: all fixed. Measured worst case on 190 KB of hostile input: 0.87 s (was 38 s and 15 s). **Proxy support was not built during his review** (behind a proxy a download failed with a clear network error). The claim that Node 22 has no built-in proxy for `https` was wrong: Node 22.22.3 sends `CONNECT codeload.github.com:443` to a local proxy for `https.get` when `NODE_USE_ENV_PROXY=1` is set at process start [^3]. The later decision is in the CHANGELOG. Paraphrase, rot13 and homoglyphs outside the fold table remain, and are the stated limit in §7.2. |
 | `@tech-lead` (Grant) | CHANGES REQUESTED | **CHANGES REQUESTED — re-check pending** | Non-terminal `init` crash, stale counts and dates, dogfood record, contradictory flags, owner answers on §7.1 items 3-4 (recorded 2026-12-07), flags in `init --help` and `update --help`: fixed in this table. His earlier "SATISFIED once this table is merged" was a condition, not a verdict; he has not recorded SATISFIED. |
-| `@founder` (Elena) | CHANGES REQUESTED | **CHANGES REQUESTED** (one item open, owner-owned) | Plan numbers and dates, survey citations, a `demand` line per entry (§7.1 item 5), and a use test of `competitive-landscape` (§7.3): done. **Open:** cut 13 of 19 entries or ship them as opt-in extras, which is the owner's decision (card below). |
+| `@founder` (Elena) | CHANGES REQUESTED | **CHANGES REQUESTED** (one item open, owner-owned) | Plan numbers and dates, survey citations, a `demand` line per entry (§7.1 item 5), and a use test of `competitive-landscape` (§7.3): done. **Owner decision supplied 2026-12-07:** ship all 19 as an extras group (§7.1 item 6, card below); Elena has not re-recorded SATISFIED. |
 
 **Tech-lead re-check, 2026-12-07 (done by @developer, not by Grant).** Re-ran the three suites named in §7.3: `test_external_skills.test.js` 40, `test_skill_audit.test.js` 26, `test_skill_catalog_dev.test.js` 13 — 79 pass, 0 fail. `node bin/cli.js skill audit`: 44 skills, 0 errors, 3 warnings (`customize-agent` HTML comment, 578-line `motion/SKILL.md`, `shut-up` auto-approve wording). The catalog has 19 entries and 19 `demand` lines. Every stated count matches the files; no seat was changed by this re-check.
 
@@ -490,6 +493,8 @@ First review: 2026-12-07, four independent reviewers reading the code, the plan 
 | **Standing decision** | 2026-11-27: keep all 19 for now, while the owner collects more skills from skills.sh. |
 | **Default if no answer** | The founder's state stays CHANGES REQUESTED, so 03a stays open. Nothing is waived. |
 | **Ways to close** | (a) cut or move to extras; (b) the owner writes "keep all 19, demand unknown" and accepts the risk, recorded here with a date. |
+| **Owner answer, 2026-12-07** | Extras group (recommended): keep all 19 available, add `group: "recommended" \| "extra"`, show recommended entries first and extras under a separate heading in the picker, and leave `--external-skills <name>` unchanged. Reversible; nothing is removed. |
+| **Result** | Implemented 2026-12-07: 6 `recommended` (the founder's keep list), 13 `extra`. `validateCatalog` rejects bad groups, the picker order and headings are tested, and `catalog add --group` defaults to `extra`. Elena has not re-recorded SATISFIED; no seat was closed by this decision. |
 
 
 ---

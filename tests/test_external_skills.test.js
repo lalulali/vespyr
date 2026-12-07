@@ -23,6 +23,7 @@ function entryFor(name, files, over = {}) {
     gz,
     entry: {
       description: 'Plans a demo run',
+      group: 'extra',
       source: 'https://github.com/acme/demo',
       path: 'skills/' + name,
       commit: COMMIT,
@@ -52,6 +53,8 @@ test('the shipped catalog is valid and its names do not collide with core skills
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, '.agents/registry/external-skills.json'), 'utf8'));
   const core = fs.readdirSync(path.join(ROOT, '.agents/skills'));
   assert.deepStrictEqual(X.validateCatalog(catalog, { coreSkillNames: core, agentNames: X.agentNamesIn(path.join(ROOT, '.agents')) }), []);
+  const groups = Object.values(catalog.skills).reduce((a, e) => ({ ...a, [e.group]: (a[e.group] || 0) + 1 }), {});
+  assert.deepStrictEqual(groups, { recommended: 6, extra: 13 });
 });
 
 test('catalog validation rejects placeholders, short SHAs and unsafe paths', () => {
@@ -68,6 +71,8 @@ test('catalog validation rejects placeholders, short SHAs and unsafe paths', () 
   assert.ok(X.validateCatalog({ version: '1.0.0', skills: { demo: { ...good, steward: 'ghost-persona' } } }, { agentNames: ['founder'] }).length, 'steward must be a real persona');
   assert.deepStrictEqual(X.validateCatalog({ version: '1.0.0', skills: { demo: { ...good, steward: '@founder' } } }, { agentNames: ['founder'] }), []);
   assert.ok(bad({ scripts: 'no' }).length);
+  // Hostile group values must fail closed: no silent promotion into the recommended list.
+  for (const group of [undefined, '', 'RECOMMENDED', 'recommended ', 'extra\n', 'allow', {}, []]) assert.ok(bad({ group }).length, JSON.stringify(group));
   assert.ok(X.validateCatalog({ version: '1.0.0', skills: { 'core-one': good } }, { coreSkillNames: ['core-one'] }).length);
 });
 
@@ -203,6 +208,25 @@ test('choices() marks new, installed and update; selection parsing ignores bad n
   assert.deepStrictEqual(picked, ['c']);
   assert.ok(lines.join('\n').includes('changes output style'));
   assert.deepStrictEqual(await X.promptSelection([], async () => '1'), []);
+});
+
+test('picker shows recommended first, extras under a separate heading, numbering unchanged', async () => {
+  const base = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') }).entry;
+  const cat = { version: '1', skills: {
+    zeta: { ...base, group: 'extra' },
+    pricing: { ...base, group: 'recommended' },
+    alpha: { ...base, group: 'extra' },
+    'customer-research': { ...base, group: 'recommended' },
+  } };
+  const list = X.choices(cat, { version: 1, skills: {} });
+  assert.deepStrictEqual(list.map((c) => c.name), ['customer-research', 'pricing', 'alpha', 'zeta']);
+  assert.deepStrictEqual(X.parseSelection('3', list), ['alpha']);
+  const lines = [];
+  const picked = await X.promptSelection(list, async () => '3', { log: (l) => lines.push(l) });
+  assert.deepStrictEqual(lines.filter((l) => /Recommended:|Extras \(/.test(l)), ['\n  Recommended:', '\n  Extras (opt-in; no demand recorded):']);
+  assert.ok(lines.findIndex((l) => l.includes('Recommended:')) < lines.findIndex((l) => l.includes('1. customer-research')));
+  assert.ok(lines.findIndex((l) => l.includes('Extras (')) < lines.findIndex((l) => l.includes('3. alpha')));
+  assert.deepStrictEqual(picked, ['alpha']);
 });
 
 // ---- update must not delete installed external skills --------------------------

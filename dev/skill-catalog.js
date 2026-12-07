@@ -8,7 +8,7 @@
  *   npm run skills -- check | sync                 read-only check / write
  *   npm run skills -- catalog list
  *   npm run skills -- catalog add <github-url> --steward <persona> --demand "<who needs it> | YYYY-MM-DD" [--path <dir>] [--name <n>]
- *                                              [--commit <sha>] [--scripts] [--style-altering]
+ *                                              [--commit <sha>] [--scripts] [--style-altering] [--group recommended|extra]
  *   npm run skills -- catalog bump <name>
  *   npm run skills -- catalog check
  *   npm run skills -- catalog remove <name>
@@ -137,7 +137,7 @@ function findSkillDirs(entries) {
  * Build a catalog entry from a commit, running the gate. Pure apart from the injected fetchers.
  * @returns {Promise<{name:string, entry:object, report:object, droppedScripts:string[]}>}
  */
-async function buildEntry({ owner, repo, commit, subPath, license, name, steward, demand = '', scripts = false, styleAltering = false, opencode = 'ask', deps = {} }) {
+async function buildEntry({ owner, repo, commit, subPath, license, name, steward, demand = '', group = 'extra', scripts = false, styleAltering = false, opencode = 'ask', deps = {} }) {
   const fetchTar = deps.fetchTarball || X.fetchTarball;
   const entries = X.parseTarGz(await fetchTar({ owner, repo, commit }));
 
@@ -171,6 +171,7 @@ async function buildEntry({ owner, repo, commit, subPath, license, name, steward
     const report = AUDIT.auditSkill(stage, { external: true, license, allowScripts: scripts });
     const entry = {
       description,
+      group,
       source: `https://github.com/${owner}/${repo}`,
       path: p,
       commit,
@@ -224,6 +225,8 @@ async function catalogAdd(argv, deps = {}) {
   if (!parsed) { console.error('Usage: catalog add <https://github.com/owner/repo[/tree/branch/path]> --steward <persona>'); return 2; }
   if (!o.steward) { console.error('--steward <persona> is required (who owns this skill)'); return 2; }
   if (!o.demand) { console.error('--demand "<task or person it serves, or none recorded> | YYYY-MM-DD" is required: say who needs this skill, or record that nobody asked'); return 2; }
+  const group = o.group === undefined ? 'extra' : o.group;
+  if (!['recommended', 'extra'].includes(group)) { console.error('--group must be recommended or extra (default: extra)'); return 2; }
   const catalog = readCatalog();
 
   const info = o.commit
@@ -234,7 +237,7 @@ async function catalogAdd(argv, deps = {}) {
 
   const { name, entry, report, droppedScripts } = await buildEntry({
     owner: parsed.owner, repo: parsed.repo, commit: info.commit, subPath: o.path || parsed.subPath,
-    license: info.license, name: o.name, steward: o.steward, demand: o.demand, scripts: Boolean(o.scripts),
+    license: info.license, name: o.name, steward: o.steward, demand: o.demand, group, scripts: Boolean(o.scripts),
     styleAltering: Boolean(o['style-altering'] || o.styleAltering), opencode: o.opencode || 'ask', deps,
   });
   printReport(name, report, droppedScripts);
@@ -258,7 +261,7 @@ async function catalogBump(argv, deps = {}) {
 
   const next = await buildEntry({
     owner: src.owner, repo: src.repo, commit: info.commit, subPath: old.path, license: info.license,
-    name, steward: old.steward, demand: old.demand, scripts: old.scripts, styleAltering: old.style_altering, opencode: old.opencode, deps,
+    name, steward: old.steward, demand: old.demand, group: old.group || 'extra', scripts: old.scripts, styleAltering: old.style_altering, opencode: old.opencode, deps,
   });
   // What changed, file by file, between the pinned commit and the new one.
   const fetchTar = deps.fetchTarball || X.fetchTarball;

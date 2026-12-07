@@ -54,6 +54,7 @@ test('catalog add writes a valid entry pinned to the latest commit with opencode
   assert.strictEqual(e.license, 'MIT');
   assert.strictEqual(e.opencode, 'ask');
   assert.strictEqual(e.scripts, false);
+  assert.strictEqual(e.group, 'extra');
   assert.strictEqual(e.path, 'skills/demo');
   assert.match(e.audited, /skill_audit/);
   assert.match(e.demand, /\| 2026-12-07$/);
@@ -100,9 +101,22 @@ test('catalog add needs a steward and a demand line', async () => {
   assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs())), 2, 'no demand line');
 });
 
+test('catalog add writes --group and refuses values that would mislabel a skill', async () => {
+  reset();
+  const argv = ['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'];
+  for (const group of ['', 'RECOMMENDED', 'recommended\n', 'allow']) {
+    assert.strictEqual(await quiet(() => D.cmdCatalogAdd([...argv, '--group', group], stubs())), 2, JSON.stringify(group));
+    assert.deepStrictEqual(JSON.parse(fs.readFileSync(scratch, 'utf8')).skills, {}, 'nothing written on a bad group');
+  }
+  assert.strictEqual(await quiet(() => D.cmdCatalogAdd([...argv, '--group', 'recommended'], stubs())), 0);
+  const cat = JSON.parse(fs.readFileSync(scratch, 'utf8'));
+  assert.strictEqual(cat.skills.demo.group, 'recommended');
+  assert.deepStrictEqual(X.validateCatalog(cat), []);
+});
+
 test('catalog bump moves the pin, recomputes the hash and keeps the opencode setting', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07', '--opencode', 'deny'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07', '--opencode', 'deny', '--group', 'recommended'], stubs()));
   const before = JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo;
   const v2 = { 'skills/demo/SKILL.md': SKILL('Second version.\n') };
   const s = stubs({ head: SHA2, tarballs: { [SHA1]: makeTarGz({ 'skills/demo/SKILL.md': SKILL() }), [SHA2]: makeTarGz(v2) } });
@@ -112,6 +126,7 @@ test('catalog bump moves the pin, recomputes the hash and keeps the opencode set
   assert.strictEqual(after.commit, SHA2);
   assert.notStrictEqual(after.tree_sha256, before.tree_sha256);
   assert.strictEqual(after.opencode, 'deny');
+  assert.strictEqual(after.group, 'recommended', 'bump must not silently move a skill to extras');
 });
 
 test('catalog bump does nothing when already current, and refuses a bad new version', async () => {

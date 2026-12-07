@@ -26,6 +26,7 @@ const SHA1_RE = /^[0-9a-f]{40}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 // A catalog entry can never grant itself `allow`: only a human editing opencode.json does that.
 const PERMISSIONS = new Set(['ask', 'deny']);
+const GROUPS = new Set(['recommended', 'extra']);
 const ALLOWED_HOSTS = new Set(['github.com', 'codeload.github.com', 'api.github.com']);
 
 const LIMITS = {
@@ -78,6 +79,7 @@ function validateCatalog(catalog, { coreSkillNames = [], agentNames = null } = {
     if (!NAME_RE.test(name) || name.length > 64) at('name must be lowercase kebab-case, at most 64 chars');
     if (core.has(name)) at('name collides with a core skill');
     if (!e || typeof e !== 'object') { at('entry must be an object'); continue; }
+    if (!GROUPS.has(e.group)) at('group must be recommended or extra');
     if (typeof e.description !== 'string' || !e.description.trim() || e.description.length > 200) at('description must be 1-200 chars');
     if (!parseSource(e.source)) at('source must be https://github.com/<owner>/<repo>');
     if (!safeRelPath(e.path)) at('path must be a relative folder with no .. segments');
@@ -577,9 +579,10 @@ function choices(catalog, lock) {
     const have = lock.skills[name];
     let status = 'new';
     if (have) status = have.commit === e.commit ? 'installed' : 'update';
-    out.push({ name, status, description: e.description, license: e.license, style_altering: e.style_altering, steward: e.steward, commit: e.commit });
+    out.push({ name, group: e.group === 'recommended' ? 'recommended' : 'extra', status, description: e.description, license: e.license, style_altering: e.style_altering, steward: e.steward, commit: e.commit });
   }
-  return out.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const rank = (c) => (c.group === 'recommended' ? 0 : 1);
+  return out.sort((a, b) => (rank(a) - rank(b)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
 /** Parse "1,3" or "2 4" against a numbered list. Unknown numbers are ignored. */
@@ -596,7 +599,13 @@ function parseSelection(input, list) {
 async function promptSelection(list, ask, { log = console.log } = {}) {
   if (list.length === 0) return [];
   log('\n  Community skills (fetched from their own repos at a pinned commit; not part of Vespyr core):\n');
+  let currentGroup = null;
   list.forEach((c, i) => {
+    const group = c.group === 'recommended' ? 'recommended' : 'extra';
+    if (group !== currentGroup) {
+      currentGroup = group;
+      log(group === 'recommended' ? '\n  Recommended:' : '\n  Extras (opt-in; no demand recorded):');
+    }
     const tag = c.status === 'update' ? ' [update available]' : '';
     const style = c.style_altering ? ' [changes output style, off by default]' : '';
     log(`    ${i + 1}. ${c.name}${tag}${style}`);

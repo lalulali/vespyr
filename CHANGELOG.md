@@ -6,6 +6,12 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+### 03a catalog scope: extras group (2026-12-07)
+- Chris chose the extras group. All 19 entries stay installable: Elena's six are `recommended`, the other 13 are `extra`. Nothing was cut, and the choice can be reversed.
+- The picker lists recommended entries first and puts extras under a separate heading. Numbering and `--external-skills <name>` are unchanged.
+- `validateCatalog` rejects a missing or unknown `group`; `catalog add` writes `group: extra` by default and accepts `--group recommended|extra`; `catalog bump` keeps the existing group.
+- Tests cover hostile group values, the 6/13 split in the shipped catalog, picker order and headings, and `catalog add --group`. No seat was marked SATISFIED by this change.
+
 ### 03a sign-off review fixes (2026-12-07)
 - **Four independent reviews (founder, architect, security, tech-lead) all returned CHANGES REQUESTED.** The fixes:
   - **Install is crash-safe.** The new version is copied beside the live folder and swapped in with two renames. If the lockfile write fails, the previous version is put back, so a folder and its lock entry never disagree. A crash between the renames is repaired on the next run. Before, a failed lock write during an upgrade left new files under an old lock entry.
@@ -16,7 +22,7 @@ All notable changes to the Vespyr project will be documented in this file.
   - **Plan.** `03a` status, test counts, warning count, survey numbers, dates and the dogfood record were corrected, and the stated limit of the gate was rewritten. The survey gained a dated source note.
 - **Second pass the same day.** Re-review found three more defects, all fixed with tests: crash recovery now runs for every skill (at install, `update`, `skill list` and `skill audit`), not only the one being reinstalled; a crash after the swap but before the lock write rolls back instead of parking the new version as "your edits"; the gate also matches with inline markup, HTML tags, entities and comments stripped, and catches quoted and punctuated `rm -rf ~/`; filenames that differ only by Unicode form collide like case-only duplicates. Every catalog entry now needs a `demand` line (`<who needs it, or none recorded> | date`), and `catalog add` requires `--demand`. `init --help` and `update --help` list the external-skills flags. A real-network use test of `competitive-landscape` is recorded in the plan.
 - **Third pass.** Recovery never replaces a hand-edited live folder without parking a copy under `.agents/.bak/` first. Markup stripping is one left-to-right pass instead of backtracking regexes (190 KB of `<a<a<a` took about 38 s, now milliseconds), and the shell patterns have bounded gaps. `ignore<br>all`, `ig**no**re`, `&#105gnore`, `rm --recursive --force ~/` and `rm -rf \~/` are caught.
-- **Open:** the founder's request to cut 13 of 19 catalog entries (or ship them as opt-in extras) is the owner's decision. HTTPS proxy support and per-command `--help` were not built.
+- **Open in that review:** the catalog scope (decided 2026-12-07, see the entry above), HTTPS proxy support and per-command `--help`.
 
 ### `/teach-me` Core-20 scope and Phase 2 plan renumbering (2026-12-05)
 - **Core-20 (80/20) scope.** `/teach-me --scope=core20` gives the smallest set of ideas the learner needs to reason about a topic alone: 3 to 5 ideas chosen by three selection tests, the reason before the definition, a transfer question with its answer, a stated boundary, and a one-line list of what was cut. It is inline only and is never offered as a saved note, because the Deep Dive note gate (800 words) would reject it. The mode itself is `@shifu` §Core-20 Mode, which shipped inside the Explainer Mode commit; this change adds the scope to the skill, its command stub and the help-me catalog.

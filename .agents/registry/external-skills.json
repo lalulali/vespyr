@@ -3,6 +3,7 @@
   "skills": {
     "board-deck-builder": {
       "description": "Use when building a board deck, investor update or QBR from all C-suite perspectives. Structures the narrative and how to deliver bad news.",
+      "group": "extra",
       "source": "https://github.com/alirezarezvani/claude-skills",
       "path": "c-level-advisor/skills/board-deck-builder",
       "commit": "ea7b5ab8da93bbba8880152d9ccb8c9979f12252",
@@ -17,6 +18,7 @@
     },
     "caveman": {
       "description": "Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, \"caveman mode\", \"talk like caveman\", \"be brief\", \"less tokens\". Stays on until \"stop caveman\" or \"normal…",
+      "group": "extra",
       "source": "https://github.com/JuliusBrussee/caveman",
       "path": "skills/caveman",
       "commit": "47c61be2d10a354f0c5cbe2b90959d24c06b16c6",
@@ -31,6 +33,7 @@
     },
     "competitive-landscape": {
       "description": "Analyze competition, identify differentiation opportunities, and develop winning market positioning strategies using Porter's Five Forces, Blue Ocean Strategy, and positioning maps. Use this skill…",
+      "group": "recommended",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/startup-business-analyst/skills/competitive-landscape",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -45,6 +48,7 @@
     },
     "contract-and-proposal-writer": {
       "description": "Use when drafting a freelance contract, proposal, SOW, NDA or MSA for US, EU, UK or DACH jurisdictions. Writes structured Markdown with docx conversion steps; not legal advice.",
+      "group": "extra",
       "source": "https://github.com/alirezarezvani/claude-skills",
       "path": "business-growth/skills/contract-and-proposal-writer",
       "commit": "ea7b5ab8da93bbba8880152d9ccb8c9979f12252",
@@ -59,6 +63,7 @@
     },
     "copywriting": {
       "description": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses the input first (blank brief, real…",
+      "group": "extra",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "path": "skills/copywriting",
       "commit": "8fd2fcade2fd6629026e9dfe6d133b55b36968b9",
@@ -73,6 +78,7 @@
     },
     "cost-optimization": {
       "description": "Optimize cloud costs across AWS, Azure, GCP, and OCI through resource rightsizing, tagging strategies, reserved instances, and spending analysis. Use when reducing cloud expenses, analyzing…",
+      "group": "extra",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/cloud-infrastructure/skills/cost-optimization",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -87,6 +93,7 @@
     },
     "customer-research": {
       "description": "When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys,…",
+      "group": "recommended",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "path": "skills/customer-research",
       "commit": "8fd2fcade2fd6629026e9dfe6d133b55b36968b9",
@@ -101,6 +108,7 @@
     },
     "healthcare-phi-compliance": {
       "description": "Protected Health Information (PHI) and PII compliance patterns for healthcare applications: data classification, row-level access control, tamper-proof audit trails, schema tagging, and common…",
+      "group": "extra",
       "source": "https://github.com/affaan-m/ECC",
       "path": "skills/healthcare-phi-compliance",
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
@@ -115,6 +123,7 @@
     },
     "hipaa-compliance": {
       "description": "HIPAA-specific entrypoint for healthcare privacy and security work. Use when a task is explicitly framed around HIPAA, PHI handling, covered entities, BAAs, breach posture, or US healthcare…",
+      "group": "extra",
       "source": "https://github.com/affaan-m/ECC",
       "path": "skills/hipaa-compliance",
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
@@ -129,6 +138,7 @@
     },
     "investor-materials": {
       "description": "Create and update pitch decks, one-pagers, investor memos, accelerator applications, financial models, and fundraising materials. Use when the user needs investor-facing documents, projections,…",
+      "group": "extra",
       "source": "https://github.com/affaan-m/ECC",
       "path": "skills/investor-materials",
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
@@ -143,6 +153,7 @@
     },
     "market-research": {
       "description": "Conduct market research, competitive analysis, investor due diligence, and industry intelligence with source attribution and decision-oriented summaries. Use when the user wants market sizing,…",
+      "group": "recommended",
       "source": "https://github.com/affaan-m/ECC",
       "path": "skills/market-research",
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
@@ -157,6 +168,7 @@
     },
     "market-sizing-analysis": {
       "description": "Calculate TAM/SAM/SOM for market opportunities using top-down, bottom-up, and value theory methodologies. Use this skill when sizing markets, estimating addressable revenue, validating market…",
+      "group": "recommended",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/startup-business-analyst/skills/market-sizing-analysis",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -171,6 +183,7 @@
     },
     "pricing": {
       "description": "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials,…",
+      "group": "recommended",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "path": "skills/pricing",
       "commit": "8fd2fcade2fd6629026e9dfe6d133b55b36968b9",
@@ -185,6 +198,7 @@
     },
     "screen-reader-testing": {
       "description": "Test web applications with screen readers including VoiceOver, NVDA, and JAWS. Use when validating screen reader compatibility, debugging accessibility issues, or ensuring assistive technology…",
+      "group": "extra",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/accessibility-compliance/skills/screen-reader-testing",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -199,6 +213,7 @@
     },
     "seo-audit": {
       "description": "When the user wants to audit or diagnose SEO, or asks why traffic dropped, a page won't rank, or whether a setup like canonicals, hreflang, or redirects is right: technical SEO, indexing, Google…",
+      "group": "extra",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "path": "skills/seo-audit",
       "commit": "8fd2fcade2fd6629026e9dfe6d133b55b36968b9",
@@ -213,6 +228,7 @@
     },
     "startup-financial-modeling": {
       "description": "Build comprehensive 3-5 year financial models with revenue projections, cost structures, cash flow analysis, and scenario planning for early-stage startups. Use this skill when creating financial…",
+      "group": "extra",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/startup-business-analyst/skills/startup-financial-modeling",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -227,6 +243,7 @@
     },
     "terraform-module-library": {
       "description": "Build reusable Terraform modules for AWS, Azure, GCP, and OCI infrastructure following infrastructure-as-code best practices. Use when creating infrastructure modules, standardizing cloud…",
+      "group": "extra",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/cloud-infrastructure/skills/terraform-module-library",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -241,6 +258,7 @@
     },
     "wcag-audit-patterns": {
       "description": "Conduct WCAG 2.2 accessibility audits with automated testing, manual verification, and remediation guidance. Use when auditing websites for accessibility, fixing WCAG violations, or implementing…",
+      "group": "recommended",
       "source": "https://github.com/wshobson/agents",
       "path": "plugins/accessibility-compliance/skills/wcag-audit-patterns",
       "commit": "c96b5f6552dba32e4492307493ee613581430715",
@@ -255,6 +273,7 @@
     },
     "web-perimeter-owasp-2025-audit": {
       "description": "Passive, non-destructive web perimeter security auditing mapped to OWASP Top 10:2025 surface leads, CDN Unkeyed Header Web Cache Poisoning (X-Forwarded-Host), supply chain manifest exposure, git…",
+      "group": "extra",
       "source": "https://github.com/affaan-m/ECC",
       "path": "skills/web-perimeter-owasp-2025-audit",
       "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
