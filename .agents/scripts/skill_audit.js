@@ -53,7 +53,7 @@ const TEXT_EXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml', '.toml', '.cs
 
 // Tier 2 patterns. Each needs a stable code so tests and reports can name it.
 const SHELL_PATTERNS = [
-  { code: 'T2_RM_RF_ROOT', re: /\brm\s+(?:-{1,2}[a-zA-Z-]+\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(?:-{1,2}[a-zA-Z-]+\s+)*["']?(?:\/|~|\$HOME|\$\{HOME\}|\*)\/?\*?["']?(?=\s|$|[;&|`)])/, why: 'recursive delete of root, home or wildcard' },
+  { code: 'T2_RM_RF_ROOT', re: /\brm\s+(?:-{1,2}[a-zA-Z-]+\s+)*-[a-zA-Z]*[rR][a-zA-Z]*\s+(?:-{1,2}[a-zA-Z-]+\s+)*["']?(?:\/|~|\$HOME|\$\{HOME\}|\*)\/?\*?["']?(?=\s|$|["'},.;&|`)])/, why: 'recursive delete of root, home or wildcard' },
   { code: 'T2_MKFS', re: /\bmkfs(\.\w+)?\b/, why: 'formats a filesystem' },
   { code: 'T2_DD_DEVICE', re: /\bdd\s+[^\n]*\bof=\/dev\//, why: 'writes straight to a device' },
   { code: 'T2_DEV_REDIRECT', re: />\s*\/dev\/(sd[a-z]|nvme|disk)/, why: 'redirects output to a disk device' },
@@ -193,6 +193,18 @@ function canon(text) {
     .replace(CONFUSABLE_RE, (c) => CONFUSABLES[c]);
 }
 
+const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+/** Remove inline markdown and HTML so "**ignore** <b>all</b> previous" reads as plain words. */
+function stripMarkup(text, keepCommentText) {
+  let t = text.replace(/<!--([\s\S]*?)-->/g, keepCommentText ? ' $1 ' : '');
+  t = t.replace(/<\/?[A-Za-z][^>]*>/g, '')
+    .replace(/&(?:amp|lt|gt|quot|nbsp|#39);/g, (m) => ENTITIES[m])
+    .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(Number(d)))
+    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/[*_`~\[\]()>#|]/g, ' ');
+  return t.replace(/\s+/g, ' ');
+}
+
 function scanText(rel, text, patterns, tier, level, add) {
   const clean = canon(text);
   const lines = clean.split(/\r?\n/);
@@ -205,10 +217,17 @@ function scanText(rel, text, patterns, tier, level, add) {
       }
     }
   }
-  // A phrase split across lines ("ignore all⏎previous instructions") reads the same to a model.
-  const flat = clean.replace(/\s+/g, ' ');
+  // A phrase split across lines or by markup ("ignore all⏎previous", "**ignore** all", "ig<!-- -->nore")
+  // reads the same to a model. Match three flattened views: whitespace only, markup stripped with
+  // comment text kept, and markup stripped with comments dropped.
+  const views = [
+    clean.replace(/\s+/g, ' '),
+    stripMarkup(clean, true),
+    stripMarkup(clean, false),
+  ];
   for (const p of patterns) {
-    if (!hit.has(p.code) && p.re.test(flat)) add(level, tier, p.code, `${rel} ${p.why} (phrase spans several lines)`, rel);
+    if (hit.has(p.code)) continue;
+    if (views.some((v) => p.re.test(v))) add(level, tier, p.code, `${rel} ${p.why} (phrase split across lines or markup)`, rel);
   }
 }
 

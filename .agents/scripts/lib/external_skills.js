@@ -90,6 +90,7 @@ function validateCatalog(catalog, { coreSkillNames = [], agentNames = null } = {
     if (typeof e.steward !== 'string' || !e.steward.trim()) at('steward must name a persona');
     else if (agentNames && !agentNames.includes(e.steward.replace(/^@/, ''))) at(`steward "${e.steward}" is not a persona in .agents/agents/`);
     if (typeof e.audited !== 'string' || !e.audited.trim()) at('audited must record the date and gate version');
+    if (typeof e.demand !== 'string' || !/\|\s*\d{4}-\d{2}-\d{2}\s*$/.test(e.demand) || e.demand.length > 200) at('demand must read "<task or person it serves, or none recorded> | YYYY-MM-DD"');
   }
   return errs;
 }
@@ -125,8 +126,13 @@ function readLock(agentsDir) {
 function writeLock(agentsDir, lock) {
   const file = lockPath(agentsDir);
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(lock, null, 2) + '\n');
-  fs.renameSync(tmp, file);
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(lock, null, 2) + '\n');
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* best effort */ }
+    throw e;
+  }
 }
 
 /**
@@ -256,7 +262,7 @@ function selectFiles(entries, subPath, { allowScripts = false } = {}) {
     if (e.data.length > LIMITS.fileBytes) throw new Error(`file too large: ${e.path} (${e.data.length} bytes)`);
     total += e.data.length;
     if (total > LIMITS.totalBytes) throw new Error(`skill is larger than ${LIMITS.totalBytes} bytes`);
-    const folded = rel.toLowerCase();
+    const folded = rel.normalize('NFC').toLowerCase(); // APFS/HFS+ treat é and e+´ as one name
     if (seen.has(folded)) throw new Error(`two files differ only by letter case: ${rel}`);
     seen.add(folded);
     files.set(rel, e.data);
@@ -349,22 +355,42 @@ function userChangedFiles(dest, lockEntry) {
   return changed;
 }
 
+/** True when every file the lock recorded for a skill is on disk with the recorded hash. */
+function matchesLock(dir, lockEntry) {
+  const files = (lockEntry && lockEntry.files) || {};
+  const names = Object.keys(files);
+  if (names.length === 0) return false;
+  return names.every((rel) => {
+    try { return sha256(fs.readFileSync(path.join(dir, rel))) === files[rel]; } catch { return false; }
+  });
+}
+
 /**
- * Put back or clear what a crashed run left next to a skill: `.name.new-*` is an unfinished copy
- * (delete it); `.name.old-*` is the previous version, which is restored if the live folder is gone.
+ * Put back or clear what a crashed install left in skills/. `.name.new-*` is an unfinished copy
+ * (delete it). `.name.old-*` is the previous version: it is restored if the live folder is gone,
+ * or if the live folder does not match the lockfile while the old one does (the crash came after
+ * the swap but before the lock was written); otherwise it is deleted. Safe to call at any time.
  */
-function recoverLeftovers(skillsDir, name) {
+function recoverAll(agentsDir) {
+  const skillsDir = path.join(agentsDir, 'skills');
   let entries;
   try { entries = fs.readdirSync(skillsDir); } catch { return; }
-  const dest = path.join(skillsDir, name);
+  let lock = { skills: {} };
+  try { lock = readLock(agentsDir); } catch { /* corrupt lock: recover by folder presence only */ }
   for (const e of entries) {
-    if (e.startsWith(`.${name}.new-`)) rmQuiet(path.join(skillsDir, e));
-    else if (e.startsWith(`.${name}.old-`)) {
-      let live = true;
-      try { fs.lstatSync(dest); } catch { live = false; }
-      if (!live) { try { fs.renameSync(path.join(skillsDir, e), dest); continue; } catch { /* leave it */ } }
-      rmQuiet(path.join(skillsDir, e));
+    const m = /^\.(.+)\.(new|old)-[^/]+$/.exec(e);
+    if (!m) continue;
+    const [, name, kind] = m;
+    const full = path.join(skillsDir, e);
+    if (kind === 'new') { rmQuiet(full); continue; }
+    const dest = path.join(skillsDir, name);
+    let live = true;
+    try { fs.lstatSync(dest); } catch { live = false; }
+    if (!live) { try { fs.renameSync(full, dest); continue; } catch { /* leave it */ } }
+    else if (lock.skills[name] && !matchesLock(dest, lock.skills[name]) && matchesLock(full, lock.skills[name])) {
+      try { rmQuiet(dest); fs.renameSync(full, dest); continue; } catch { /* leave it */ }
     }
+    rmQuiet(full);
   }
 }
 
@@ -389,7 +415,7 @@ async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit,
   const dest = path.join(skillsDir, name);
   const lock = readLock(agentsDir);
 
-  recoverLeftovers(skillsDir, name);
+  recoverAll(agentsDir);
   let existing = false;
   try { fs.lstatSync(dest); existing = true; } catch { /* not there */ } // lstat: a dangling symlink still counts
   if (existing && !lock.skills[name]) {
@@ -506,6 +532,7 @@ async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit,
 async function installSelected(agentsDir, names, { catalog, fetch, audit, log = () => {}, logWarn = () => {}, now } = {}) {
   const cat = catalog || loadCatalog(agentsDir);
   const result = { installed: [], upgraded: [], skipped: [] };
+  recoverAll(agentsDir);
   for (const name of names) {
     const entry = cat.skills[name];
     if (!entry) {
@@ -702,6 +729,7 @@ module.exports = {
   readLock,
   writeLock,
   lockProtectedPaths,
+  recoverAll,
   parseTarGz,
   selectFiles,
   hashTree,

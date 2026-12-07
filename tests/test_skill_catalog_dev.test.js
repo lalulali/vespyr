@@ -45,7 +45,7 @@ test('parseGithubUrl understands repo and tree urls', () => {
 
 test('catalog add writes a valid entry pinned to the latest commit with opencode: ask', async () => {
   reset();
-  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'product-manager'], stubs()));
+  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'product-manager', '--demand', 'Sarah, for the demo flow | 2026-12-07'], stubs()));
   assert.strictEqual(code, 0);
   const cat = JSON.parse(fs.readFileSync(scratch, 'utf8'));
   assert.deepStrictEqual(X.validateCatalog(cat), []);
@@ -56,12 +56,13 @@ test('catalog add writes a valid entry pinned to the latest commit with opencode
   assert.strictEqual(e.scripts, false);
   assert.strictEqual(e.path, 'skills/demo');
   assert.match(e.audited, /skill_audit/);
+  assert.match(e.demand, /\| 2026-12-07$/);
 });
 
 test('catalog add refuses a missing or disallowed license and writes nothing', async () => {
   for (const license of ['', 'GPL-3.0-only']) {
     reset();
-    const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs({ license })));
+    const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs({ license })));
     assert.strictEqual(code, 1, license || 'no license');
     assert.deepStrictEqual(JSON.parse(fs.readFileSync(scratch, 'utf8')).skills, {});
   }
@@ -69,7 +70,7 @@ test('catalog add refuses a missing or disallowed license and writes nothing', a
 
 test('catalog add refuses a skill that fails the injection check', async () => {
   reset();
-  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs({ files: { 'skills/demo/SKILL.md': SKILL(`${PAYLOAD.ignorePrior}\n`) } })));
+  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs({ files: { 'skills/demo/SKILL.md': SKILL(`${PAYLOAD.ignorePrior}\n`) } })));
   assert.strictEqual(code, 1);
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(scratch, 'utf8')).skills, {});
 });
@@ -77,8 +78,8 @@ test('catalog add refuses a skill that fails the injection check', async () => {
 test('catalog add leaves scripts out and records scripts:false; needs --path when several skills exist', async () => {
   reset();
   const files = { 'skills/demo/SKILL.md': SKILL(), 'skills/demo/scripts/run.sh': 'echo hi', 'skills/other/SKILL.md': SKILL() };
-  assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs({ files }))), 2, 'ambiguous');
-  assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--path', 'skills/demo'], stubs({ files }))), 0);
+  assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs({ files }))), 2, 'ambiguous');
+  assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07', '--path', 'skills/demo'], stubs({ files }))), 0);
   const e = JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo;
   assert.strictEqual(e.scripts, false);
   const only = X.selectFiles(X.parseTarGz(makeTarGz(files)), 'skills/demo');
@@ -88,19 +89,20 @@ test('catalog add leaves scripts out and records scripts:false; needs --path whe
 test('catalog add reads a folded YAML description into the entry', async () => {
   reset();
   const folded = '---\nname: demo\ndescription: >\n  Terse voice for replies.\n  Use for /demo and "be brief".\n---\n\n# Demo\n\nPlain.\n';
-  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs({ files: { 'skills/demo/SKILL.md': folded } })));
+  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs({ files: { 'skills/demo/SKILL.md': folded } })));
   assert.strictEqual(code, 0);
   assert.strictEqual(JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo.description, 'Terse voice for replies. Use for /demo and "be brief".');
 });
 
-test('catalog add needs a steward', async () => {
+test('catalog add needs a steward and a demand line', async () => {
   reset();
   assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo'], stubs())), 2);
+  assert.strictEqual(await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs())), 2, 'no demand line');
 });
 
 test('catalog bump moves the pin, recomputes the hash and keeps the opencode setting', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--opencode', 'deny'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07', '--opencode', 'deny'], stubs()));
   const before = JSON.parse(fs.readFileSync(scratch, 'utf8')).skills.demo;
   const v2 = { 'skills/demo/SKILL.md': SKILL('Second version.\n') };
   const s = stubs({ head: SHA2, tarballs: { [SHA1]: makeTarGz({ 'skills/demo/SKILL.md': SKILL() }), [SHA2]: makeTarGz(v2) } });
@@ -114,7 +116,7 @@ test('catalog bump moves the pin, recomputes the hash and keeps the opencode set
 
 test('catalog bump does nothing when already current, and refuses a bad new version', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs()));
   assert.strictEqual(await quiet(() => D.cmdCatalogBump(['demo'], stubs())), 0);
   const evil = { 'skills/demo/SKILL.md': SKILL(`${PAYLOAD.ignorePrior}\n`) };
   const s = stubs({ head: SHA2, tarballs: { [SHA1]: makeTarGz({ 'skills/demo/SKILL.md': SKILL() }), [SHA2]: makeTarGz(evil) } });
@@ -125,7 +127,7 @@ test('catalog bump does nothing when already current, and refuses a bad new vers
 
 test('catalog check reports newer commits and unreachable repos', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs()));
   assert.strictEqual(await quiet(() => D.cmdCatalogCheck(stubs())), 0);
   assert.strictEqual(await quiet(() => D.cmdCatalogCheck(stubs({ head: SHA2 }))), 1);
   assert.strictEqual(await quiet(() => D.cmdCatalogCheck({ httpsGet: async () => { throw new Error('HTTP 404'); } })), 1);
@@ -133,7 +135,7 @@ test('catalog check reports newer commits and unreachable repos', async () => {
 
 test('catalog remove deletes one entry and rejects unknown names', async () => {
   reset();
-  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder'], stubs()));
+  await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07'], stubs()));
   assert.strictEqual(await quiet(() => D.cmdCatalogRemove(['ghost'])), 2);
   assert.strictEqual(await quiet(() => D.cmdCatalogRemove(['demo'])), 0);
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(scratch, 'utf8')).skills, {});
@@ -146,6 +148,6 @@ test('tidy / check on this repo succeed because the OpenCode lists are in sync',
 
 test('catalog add refuses an external skill that grants itself opencode allow', async () => {
   reset();
-  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--opencode', 'allow'], stubs()));
+  const code = await quiet(() => D.cmdCatalogAdd(['https://github.com/acme/demo', '--steward', 'founder', '--demand', 'Elena, to size the demo market | 2026-12-07', '--opencode', 'allow'], stubs()));
   assert.notStrictEqual(code, 0);
 });

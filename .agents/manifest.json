@@ -1,6 +1,6 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-07T02:23:57.250Z",
+  "generated_at": "2026-12-07T02:29:55.783Z",
   "file_count": 467,
   "files": {
     ".vespyr-manifest.json": "dc6ea3e360fec94c0c7b44904a4955f6c31c6bfaec6d9a83b53113124c645a21",
@@ -127,7 +127,7 @@
     "references/templates/user-story-instructions.md": "c13ebc2b2e5b4019539c39ef386a599587f2bac272deaf7628d39f2c6b84a84b",
     "references/utter-satisfaction.md": "2f20a7cd7cb947e29d743620ac795aefb6ef53a8a18a8b5c8af18210c87709c5",
     "references/vespyr-dna.md": "d7cf951b58d244d3beeb1008cb1ac9b1d5af1b5be2b6274e89b4ace5e5d3c9e3",
-    "registry/external-skills.json": "8bdd74210a579b548c579ccf16a35bd048c0470559f7386eac134c75f27f34da",
+    "registry/external-skills.json": "9cedf99e6ef358c0a5da397fa7e2766db31a754e1190dad4ce42f062256f77b1",
     "scripts/.npmignore": "b148b383fc164b9ead2b09fb936da4a52bdfa49344c66a4fa40034c317479bd7",
     "scripts/add-citation-protocol.js": "25bb75036a2421b99b7c253a6fa958535e99590b359d7e6013873a3c5d1e199b",
     "scripts/add-identity-block.js": "8cd7b5e7e79252b98a3808bae25e4496c4d19793d9e2c14c1f499b63f0f3888d",
@@ -173,7 +173,7 @@
     "scripts/incident_record_check.js": "cdc79b6dc5b1f40716d2113f1ce96c9ca0f8392599eb902fe6f4a2751b9a6008",
     "scripts/launch_readiness_check.js": "a7e43c58127ccc2707bdcd429eea76c85ab072fbd8db1d1f15607f16da872aa7",
     "scripts/legal_safety_audit_check.js": "d6b8ab0793af0e11ac061f88a535381704f1351a96d6fd4611e58fa4c141cdd6",
-    "scripts/lib/external_skills.js": "ab9d895013d73e550a0d6596232e68e951669f269c69fe14a8c59dde7bbe09db",
+    "scripts/lib/external_skills.js": "99a8ace860daee40b165c6b579e704e422cfaf308e6c0be3a69d1d9973150d58",
     "scripts/lib/flag_args.js": "f8cc501e1b9dd5f7a28a7edec04f77ce2a5b8c335fc7367ec0992f9f0d5c0c1c",
     "scripts/lib/frontmatter.js": "b1c1b80ce2308d42f21b3e1c404f545c3721aab4cdda8e19b1bb4679b593c49d",
     "scripts/lib/fs_atomic.js": "3aaebba182093f6221d7f50380b15a1f7fc88ef83d6afeaadedb1fd85ea616fa",
@@ -213,7 +213,7 @@
     "scripts/session_start.js": "853b7fd9b10b3ca1053d098471ba712813dcbc447a5ca6db1af108b39211b936",
     "scripts/setup_git_hooks.js": "5cd1d5d3ab9da9a5cfd0bf0bdae71978a68d833d1a1ca97436d7eb09998ef0a3",
     "scripts/shadcn_gate.js": "506a36c9737b873bee6fa77c3fdff4ae4e85e6ab99682fc8cfef63c5696785a6",
-    "scripts/skill_audit.js": "ea7ead8b5bfbb69441c70080866a3e74d64053ac90720c8f0b171abbb788d90c",
+    "scripts/skill_audit.js": "83bba00af1342564e6841f2ed9df23aad06593390d9951e9989ad08fc6c654b6",
     "scripts/spec_check.js": "8b315972742258a696c5ac1ec915eea88d932eb8c25a61c563ce5b6265ba442d",
     "scripts/spec_parity.js": "6d33b4250f3be81a0446ec53a36a69df23d0c3fac561b15a496799a200d3b610",
     "scripts/step0_staleness.js": "e0734809cafca94ec66e958dc0285069a68fc39116bdf956a6fe9407f0e8299b",
@@ -472,6 +472,6 @@
     "workflow.md": "a3d0f64cfd8c85abd1f573952762df78b235614be66fc5b01ab5362e52eee191"
   },
   "files_root": {
-    "bin/cli.js": "b8c2d39d306c7175d364b70143482aa19a3a0982d05ef669fc12a467c363fb54"
+    "bin/cli.js": "475f5bdb6c631ae3935ff3aea35f164319cfa36fa287e08b78fe3c82c73452cc"
   }
 }

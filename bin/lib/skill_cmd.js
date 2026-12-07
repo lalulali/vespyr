@@ -49,6 +49,7 @@ function executeSkillCommand(argv, { cwd = process.cwd(), out = (s) => process.s
 		err(`skill: warning: ${e.message}. Community skills cannot be told apart from core ones until it is fixed.`);
 		lock = { version: 1, skills: {} };
 	}
+	ext.recoverAll(agents); // repair a crashed install before listing, so a skill never looks missing
 	const names = ext.skillFolders(skillsDir);
 
 	if (sub === "list") {

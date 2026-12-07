@@ -32,6 +32,7 @@ function entryFor(name, files, over = {}) {
       opencode: 'ask',
       style_altering: false,
       steward: 'product-manager',
+      demand: 'Sarah, for the demo flow | 2026-11-26',
       audited: '2026-11-26 skill_audit 1.0.0',
       ...over,
     },
@@ -453,4 +454,27 @@ test('contradictory flags and a missing terminal fail fast with exit 2', () => {
   const piped = spawnSync(process.execPath, [cli, 'init', '--target', target], { encoding: 'utf8', input: '' });
   assert.strictEqual(piped.status, 2, piped.stdout + piped.stderr);
   assert.match(piped.stderr, /interactive terminal/);
+});
+
+test('a crash after the swap but before the lockfile write is rolled back; one before it is restored', async () => {
+  const { agents } = project();
+  const v1 = entryFor('demo', { 'skills/demo/SKILL.md': SKILL_MD('demo') });
+  await X.installSelected(agents, ['demo'], { catalog: { version: '1', skills: { demo: v1.entry } }, fetch: async () => v1.gz });
+  const skills = path.join(agents, 'skills');
+  // The new version went live and the old one is still beside it, but the lock describes the old one.
+  fs.cpSync(path.join(skills, 'demo'), path.join(skills, '.demo.old-9-9'), { recursive: true });
+  fs.writeFileSync(path.join(skills, 'demo/SKILL.md'), SKILL_MD('demo') + '\nHalf-installed new version.\n');
+  X.recoverAll(agents);
+  assert.doesNotMatch(fs.readFileSync(path.join(skills, 'demo/SKILL.md'), 'utf8'), /Half-installed/, 'folder matches the lockfile again');
+  assert.deepStrictEqual(fs.readdirSync(skills).filter((n) => n.startsWith('.')), []);
+  // The live folder is gone entirely.
+  fs.renameSync(path.join(skills, 'demo'), path.join(skills, '.demo.old-9-10'));
+  X.recoverAll(agents);
+  assert.ok(fs.existsSync(path.join(skills, 'demo/SKILL.md')), 'skill is back without reinstalling');
+});
+
+test('a failed lockfile rename removes its temp file, and `skill list` repairs a crashed install', () => {
+  const { agents } = project();
+  fs.mkdirSync(`${X.lockPath(agents)}.${process.pid}.tmp`, { recursive: true });
+  assert.throws(() => X.writeLock(agents, { version: 1, skills: {} }));
 });

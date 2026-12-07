@@ -355,6 +355,8 @@ Order: the gate first, then the trust anchors (catalog and lockfile), then the u
 | 3 | Missing license | Blocks a catalog entry (Tier 0 fails; no override was built). Implemented, and it already stopped `interaction-prd`. | Implemented as recommended; owner confirmation pending |
 | 4 | `03g` Flint Mode (formerly `03f`) | Stays on hold. Pilot result: `caveman` (JuliusBrussee, Apache-2.0) is listed as opt-in. It first failed Tier 1 on a folded YAML description; the rule was relaxed for external skills only. Its README measures the default voice at 3% fewer output tokens than a plain "Answer concisely." prompt, so the saving from this pilot is small. `ultracave` (35%) is a sibling skill not listed. | Pilot done; owner decision to close `03g` pending |
 
+| 5 | Demand basis per entry | Every catalog entry now carries `demand: "<task or person it serves, or none recorded> | YYYY-MM-DD"`, and `catalog add` requires `--demand`. All 19 current entries read `none recorded: added from the 03a survey, no user request on file | 2026-11-26`, which is the honest answer today. The owner replaces it entry by entry as real requests appear. | Implemented 2026-12-07 (founder request) |
+
 ### 7.2 Gate specification (`skill_audit.js`)
 
 The gate runs when a catalog entry is added or bumped, and again on the fetched files at install.
@@ -396,11 +398,11 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 
 **When a new persona would be justified.** Two skills (`market-sizing-analysis` and `startup-financial-modeling`) plus `pricing` sit with `@founder` only because nobody owns finance. The plan already names `@finance-analyst` for Phase 5. Create it when finance work outgrows Elena, not before: a persona adds a contract row, tests that count personas, and docs.
 
-### 7.3 Delivery status and evidence (2026-11-25)
+### 7.3 Delivery status and evidence (2026-11-25; second dogfood and review fixes 2026-12-07)
 
 | Milestone | Status | Evidence |
 | :--- | :--- | :--- |
-| M0 Decisions | Items 1–2 recorded; 3–4 still await owner confirmation | §7.1 |
+| M0 Decisions | Items 1–4 recorded; 3–4 confirmed by the owner on 2026-12-07 | §7.1 |
 | M1 Fix drift | Done | `npm run skills -- tidy` added 5 skills and removed `sprint-status` in `opencode.json`; the template gained 2. A test now fails on drift. |
 | M2 Gate | Done | `.agents/scripts/skill_audit.js`; `tests/test_skill_audit.test.js` (23 tests, including the evasion cases from the 2026-12-07 security review). All 44 shipped skills: 0 errors, 3 warnings re-checked 2026-12-07 (an HTML comment in `customize-agent`, the 578-line `motion/SKILL.md`, the auto-approve wording in `shut-up`); the older HTML-comment and risky-phrase warnings no longer fire. `npm test` runs the gate through `tests/test_skill_audit.test.js`. |
 | M3 Catalog | Done | `.agents/registry/external-skills.json` (3 entries at M3; 19 after the 2026-11-26 catalog expansion, kept as is by owner decision 2026-11-27), `validateCatalog`, schema tests. |
@@ -431,6 +433,15 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 | `skill audit` | `19 skill(s) audited, no error findings`; only T1 style warnings (missing `last_updated`, missing "What this skill does" sections), which are house style and not a gate for external skills. |
 | Catalog drift | `catalog check` reports newer upstream commits for 14 of 19 entries. That is expected: entries stay pinned until a maintainer runs `catalog bump` and reads the diff. |
 
+**Use test, 2026-12-07 (a sign-off request: a skill must be used, not only installed).** An independent reviewer used `competitive-landscape` on a real question (who a product team would compare Vespyr with) and then compared it with core `/explore-idea` step 2b.
+
+| Finding | Detail |
+| :--- | :--- |
+| What it added | Porter's Five Forces and Blue Ocean lenses, a positioning-statement template, a pricing-tier framework, an "is the advantage copyable" test, and a monitoring cadence. |
+| What core has that it lacks | A fixed output file and template, required citations, a feature matrix, indirect competitors and future entrants, step tracking, and the handoff to step 2c. |
+| Conflicts | No output-file or gate conflict. It draws a positioning chart as ASCII, which DNA 6 allows only for UI mockups; it has no citation rule; its description overlaps `/explore-idea`'s trigger, so an agent could pick either (not tested). Its example numbers ("40% conversion") look like data and are not. |
+| Verdict | KEEP-AS-EXTRA: useful as an optional lens inside the "strategic recommendations" section, not as the competitor step. The pinned third-party text cannot be edited here, so the three issues are disclosed, not fixed. |
+
 **Harness check.** The symlink claims above are exercised by `tests/test_harness_adapters.test.js` (for example `.github/skills` must be a symlink, a real folder the user dropped in is kept, a dangling link is removed on uninstall). A bare `init --yes` with no `--harness` creates none of `.claude`, `.kiro`, `.github` or `.opencode`, so the claim holds only for installs that select a harness.
 
 **Not covered by an automated end-to-end test.** A full `init` or `update` with external skills needs the real network, because the fetcher only talks to GitHub. The pieces are unit-tested with a fake fetcher, and the whole flow was run by hand as above. One limit remains: the `help-me` skill catalog (`skills-catalog.json`) is generated from core skills and does not list community skills. `vespyr uninstall` removes the files the lockfile recorded and the lockfile itself, and keeps anything the user added inside those folders.
@@ -450,7 +461,7 @@ The catalog has 19 entries. Stewards are existing personas; no new persona was n
 - [x] Lockfile, `skill list`, maintainer `sync` / `check` / `tidy`, repo-only `/skill-tidy` (M4). `verify` needed no change.
 - [x] `init` prompt and `update` picker with automatic verification (M5)
 - [x] Maintainer `catalog add` / `bump` / `check` (M6)
-- [x] Survey of 24 candidates and 3 pilot entries (M7)
+- [x] Survey of 35 candidates (24 + 11) and a 19-entry catalog; `interaction-prd` replaced by `customer-research` (M7)
 - [x] Harness-adapter check and end-to-end dogfood (M8)
 - [ ] Sign-offs in §8 (Elena, Vera, Victor, Grant): first review done 2026-12-07, all CHANGES REQUESTED; fixes below; re-review pending
 
@@ -465,9 +476,20 @@ First review: 2026-12-07, four independent reviewers reading the code, the plan 
 | `@founder` (Elena) | CHANGES REQUESTED | Cut 13 of 19 entries or ship them as an opt-in "extras" group; add a dated demand basis per kept entry; reconcile M7 numbers and dates; footnote the survey; dogfood a retained skill end to end. | Plan numbers, dates, survey citations and the end-to-end run are fixed. **The cut-or-extras decision is the owner's** and is open: the owner chose to keep all 19 on 2026-11-27 for now. |
 | `@architect` (Vera) | CHANGES REQUESTED | Roll back the lockfile on a failed upgrade write; replace rm-then-copy with same-filesystem renames; validate the catalog entry and use `lstat` at install; let `skill list` and `skill audit` run with a corrupt lockfile. | Done, with tests. Moving the OpenCode sync into the OpenCode adapter is **deferred** (decision: it works and has tests; moving it is a refactor with no user-visible gain). |
 | `@security-engineer` (Victor) | CHANGES REQUESTED | Validate the catalog entry at install; normalise text before matching (line breaks, look-alikes, hidden characters); widen the `rm` rule; treat `allowed_tools` as a capability key; add an overall download deadline; reject Windows-hostile paths and case-only duplicates; reword the safety claim. | Done, with tests for every proof. **Proxy support is not built** (it would be untested code; Node 22 has no built-in proxy for `https`, so behind a proxy a download fails with a clear network error). The stated limit is rewritten in §7.2 and the install line now says "pinned, hash-checked and pattern-scanned, not reviewed by you". |
-| `@tech-lead` (Grant) | CHANGES REQUESTED | Fix the non-terminal `init` crash; correct stale counts and dates in §7.3; keep a dogfood record; exit 2 on contradictory flags; owner answers on §7.1 items 3-4. | Done. Per-command `--help` for `init` and `update` is **not built** (the global help lists both flags). |
+| `@tech-lead` (Grant) | CHANGES REQUESTED | Fix the non-terminal `init` crash; correct stale counts and dates in §7.3; keep a dogfood record; exit 2 on contradictory flags; owner answers on §7.1 items 3-4; list the flags in `init --help` and `update --help`. | Done. The flags are now in both per-command help texts. |
 
-Re-review by the four seats is the last open item besides the owner's catalog decision.
+**Second pass (2026-12-07, after the fixes above).** Architect and security found three further defects (crash recovery only ran for the skill being reinstalled; a crash after the swap and before the lock write left the new version parked as "your edits"; markup and HTML splits and a quoted `rm -rf ~/` slipped past the gate). All are fixed with tests; the NFC filename collision was fixed too. The founder's demand-basis and use-test requests are done (§7.1 item 5 and the use test in §7.3).
+
+### Owner card: catalog scope
+
+| | |
+| :--- | :--- |
+| **Question** | Keep all 19 catalog entries, or cut 13 (or ship them as an opt-in "extras" group)? |
+| **Founder's position** | Keep 6 (`pricing`, `customer-research`, `market-sizing-analysis`, `market-research`, `competitive-landscape`, `wcag-audit-patterns`). Cut `screen-reader-testing`, `cost-optimization`, `terraform-module-library`, `seo-audit`, `copywriting`, `startup-financial-modeling`, `board-deck-builder`, `investor-materials`, `contract-and-proposal-writer`, `hipaa-compliance`, `healthcare-phi-compliance`, `web-perimeter-owasp-2025-audit`, `caveman`. Reason: no recorded demand, off-mission, or duplicate; 14 of 19 pins already trail upstream. |
+| **Standing decision** | 2026-11-27: keep all 19 for now, while the owner collects more skills from skills.sh. |
+| **Default if no answer** | The founder's state stays CHANGES REQUESTED, so 03a stays open. Nothing is waived. |
+| **Ways to close** | (a) cut or move to extras; (b) the owner writes "keep all 19, demand unknown" and accepts the risk, recorded here with a date. |
+
 
 ---
 

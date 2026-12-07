@@ -996,6 +996,7 @@ function cleanupDeprecatedCoreFiles(targetDir) {
 function removeStaleManifestFiles(targetDir) {
 	const agentsTarget = path.join(targetDir, ".agents");
 	if (!fs.existsSync(agentsTarget)) return;
+	try { require("../.agents/scripts/lib/external_skills.js").recoverAll(agentsTarget); } catch {}
 	const bakDir = path.join(agentsTarget, ".bak");
 
 	// Always clean up known deprecated core files
@@ -1817,6 +1818,8 @@ Options:
   --user-nickname <name>        Name the agent addresses you by
   --stack <stack>               Override auto-detected technology stack
   --language-artifacts <lang>   Set default artifact language (default: en)
+  --external-skills <names>     Add community skills from the catalog (comma-separated; default none)
+  --no-external-skills          Skip the community-skills prompt
   --dry-run                     Preview installation without creating files
   --help, -h                    Show this help message
 `,
@@ -1827,6 +1830,8 @@ Usage: npx vespyr update [options]
 Options:
   --target <path>               Target directory with existing .agents/ (default: current directory)
   --yes, -y                     Non-interactive update
+  --external-skills <names>     Add or upgrade community skills from the catalog (comma-separated)
+  --no-external-skills          Skip the community-skills prompt
   --dry-run                     Preview changes without modifying files
   --help, -h                    Show this help message
 `,
