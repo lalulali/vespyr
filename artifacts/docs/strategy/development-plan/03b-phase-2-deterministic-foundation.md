@@ -1,7 +1,7 @@
 # Deterministic Guardrails & Runtime Verification Foundation (03b)
 
 > **Release:** v2.1  
-> **Status:** Implemented (2026-12-07) — sign-off blocked on gate 2 (pre-existing scanner re-baseline). Follow-on harness-skill adoption is implemented in `03k-phase-2-harness-skill-adoption.md` (2026-12-10).  
+> **Status:** Implemented (2026-12-07) — all gates green after the 2026-12-11 reviewed scanner re-baseline. Follow-on harness-skill adoption is implemented in `03k-phase-2-harness-skill-adoption.md` (2026-12-10).  
 > **Date:** 2026-12-05 (Implemented 2026-12-07)  
 > **Themes:** T3 (Artifact rigor), T4 (Harness contracts), T5 (Self-improvement), T8 (UTTERLY SATISFIED culture)  
 > **Depends on:** `03-phase-2-enablement.md` (13 hooks, `self_learn.js`, `qa_check.js`), `03a-phase-2-external-skills-research-and-ingestion.md`, `08-cross-cutting-utter-satisfaction-dna.md`  
@@ -90,7 +90,7 @@ Per `08-cross-cutting-utter-satisfaction-dna.md`, no automated lint, runtime dri
 `03f-phase-2-multi-agent-orchestration.md` MUST NOT begin execution until all of the following pass:
 
 1. All 16 tasks (`DF-1`–`DF-16`) are implemented and verified by `npm test`.
-2. `node .agents/scripts/lib/corpus_hygiene.js` exits `0` **and** `node .agents/scripts/check_corpus_invariants.js` exits `0`. As of 2026-12-10 the second check is red on pre-existing scanner SHA drift (`security-scan.js` changed after the frozen baseline). This is not caused by 03b. The gate stays blocked until an owner-reviewed re-baseline lands; do not swap the check for a weaker one.
+2. `node .agents/scripts/lib/corpus_hygiene.js` exits `0` **and** `node .agents/scripts/check_corpus_invariants.js` exits `0`. The scanner hash was re-pinned on 2026-12-11 after review: the corpus reproduced 14/14 findings and the repo-wide gate reported 0 new findings. Spec hashes were unchanged.
 3. `node .agents/scripts/self_learn.js graduate-check` runs cleanly and flags ungraduated `checkable` patterns.
 4. `qa_check.js` enforces Behavioral Proof for runtime/UI changes in `/develop` and `/test`.
 5. Active T8 satisfaction record confirms `SATISFIED` across `@architect`, `@developer`, `@code-reviewer`, and `@qa-engineer`.

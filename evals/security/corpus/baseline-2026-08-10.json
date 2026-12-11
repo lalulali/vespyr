@@ -1,7 +1,9 @@
 {
   "date": "2026-08-10",
-  "scanner_sha256_prefix": "0c440f5393802abd",
+  "scanner_sha256_prefix": "196d97e7d0659c65",
   "spec_sha256_prefix": "8dd6fac0fe8f60c8",
+  "rebased": "2026-12-11",
+  "review_note": "Scanner re-pin only, 2026-12-11. Cause: security-scan.js changed after the pinned baseline; the pin hashes raw bytes, so any source edit re-trips it. Review before re-pin: corpus-root scan reproduced the same 14 findings (rule|path|line and detail prefix); repo-wide scan with the reviewed allowlist reported the same 5 findings and 0 NEW. Spec hashes unchanged. No detection change on either corpus.",
   "exit": 1,
   "findings": [
     {

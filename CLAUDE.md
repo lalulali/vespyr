@@ -155,13 +155,13 @@ Vespyr organizes complex, multi-agent operations into highly structured **skills
 *   `/in-your-own-words` — One-turn restatement of the user's goal, constraints and done condition before work starts
 *   `/humanize` (`/deslop`) — Core Deslop & Plain-Clarity Engine: strips AI writing tells, replaces fancy/thesaurus words with plain words, and eliminates circumlocution
 *   `/status` — Quick project state snapshot, including telemetry and recent decisions
-*   `/show-me-your-work` — Append-only decision and evidence log for long, multi-phase or unattended runs
+*   `/show-me-your-work` — Append-only run log of decisions, evidence and results for long, multi-phase or unattended runs
 *   `/memory` — Search archived project context
 *   `/phase` — Show/switch phases
 *   `/plan` — Standalone execution planning
 *   `/review` — Standalone code review, including comment debt and bug-fix proof
 *   `/issue-triage` — One evidence-backed issue verdict, dedupe and tracker decision
-*   `/test` — Run tests, summarize failures (failure summary lists orphan ACs)
+*   `/test` — Run tests, summarize failures (orphan-AC sweep and bug-fix repro gate)
 *   `/verification-harness` — Create or maintain a project-local skill that drives the real app and captures proof
 *   `/formal-verification` — Create or maintain a project-local model-checking or proof harness
 *   `/kanban` — Display and update Kanban board

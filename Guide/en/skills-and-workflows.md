@@ -4,7 +4,7 @@
 
 ## All Slash Commands
 
-Vespyr organizes complex operations into atomic skills. Each skill is a folder with a `SKILL.md` router + `steps/` directory.
+Vespyr organizes complex operations into atomic skills. Each skill is a folder with a `SKILL.md` router; multi-step skills add a `steps/` directory.
 
 ### Curated Workflows (Lifecycle & Execution)
 
@@ -15,6 +15,7 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 | `/unpack-problem` | 0-1 | Problem-first exploration before solution ideation |
 | `/shape-up` | 1-2 | Bridge semi-cooked ideas into design-ready specs (standalone or lifecycle) |
 | `/design` | 2-3 | PRD and screen specs creation — reverse (prototype-first: **generated** Vespyr prototype or **imported** own Figma/Stitch/hand-coded prototype), create, edit, validate |
+| `/statechart` | 2-5 | Review states, transitions, invariants and failure paths as Mermaid, with optional formal-model checks |
 | `/motion` | 2-4 | Motion research, motion specification, and explicit handoff to `/develop` |
 | `/plan` | 4 | Standalone or sprint execution planning |
 | `/develop` | 5 | MVP development cycle (fidelity review + orphan-AC sweep before QA) |
@@ -36,6 +37,7 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 | `/root-cause` | Socratic 5-Whys and Fishbone root cause analysis |
 | `/validation-patterns` | Apply validation from 30-method catalog |
 | `/brainstorming` | Select from 60 brainstorming methods (SCAMPER, Six Hats, etc.) |
+| `/synthetic-consumers` | Opt-in synthetic consumer panel screen; rankings stay labeled unvalidated, never demand evidence |
 
 ### Learning & Teaching
 
@@ -49,8 +51,10 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 | Command | Description |
 |---------|-------------|
 | `/grill-me` | Relentless Socratic alignment and stress-testing interview |
+| `/in-your-own-words` | One-turn restatement of the goal, constraints, non-goals and done condition before work starts |
 | `/elicitation` | 98 structured methods to push LLM to refine output |
 | `/round-table` | Multi-agent stage-based roundtable discussions across all 11 phases and 20 agent roles |
+| `/arena` | Run several complete candidates for one artifact, cross-judge them and graft the best parts |
 
 ### Data & Analytics
 
@@ -63,19 +67,26 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 | Command | Description |
 |---------|-------------|
 | `/help-me` | Conversational project navigator and co-pilot |
-| `/status` | Quick snapshot of current project state |
+| `/status` | Quick snapshot of current project state, telemetry and recent decisions |
 | `/phase` | Show/switch phases and list phase artifacts |
 | `/kanban` | Display and update Kanban board |
 | `/memory` | Search archived project context |
+| `/show-me-your-work` | Append-only run log of decisions, evidence and results for long or unattended work |
+| `/self-learning` | Promote recurring lessons into house-style instincts with human approval |
 
 ### Engineering Intelligence & Quality Gates
 
 | Command | Description |
 |---------|-------------|
 | `/shut-up` | One-shot silent execution mode — executes tasks directly with zero unsolicited critique |
-| `/review` | Standalone read-only code review and security audit |
-| `/test` | Run tests, analyze failures (orphan-AC sweep cited), and generate QA reports |
+| `/review` | Standalone read-only code review, comment-debt check and bug-fix evidence gate |
+| `/test` | Run tests, analyze failures (orphan-AC sweep and bug-fix repro gate cited), and generate QA reports |
+| `/verification-harness` | Create or maintain a project-local skill that launches the real app and captures proof |
+| `/formal-verification` | Create or maintain a project-local model-checking or proof harness |
+| `/issue-triage` | One evidence-backed issue verdict, dedupe and tracker decision |
+| `/authorized-pentest-engagement` | RoE-gated penetration-test planner and evidence reviewer; a human operator executes |
 | `/humanize` | AI-writing style detector and normalizer |
+| `/deslop` | Plain-language alias of `/humanize` for stripping AI writing tells |
 
 ### Authoring & Customization
 
@@ -116,12 +127,12 @@ Vespyr's 11-phase pipeline. `.agents/references/phase-table.md` is the canonical
 
 ## How Skills Work
 
-Every skill follows the same architecture:
+Every skill follows the same router pattern. Multi-step skills split the work into `steps/`; single-file skills keep the whole workflow in `SKILL.md`.
 
 ```
 .agents/skills/<skill-name>/
-├── SKILL.md              # Router: ≤60 lines, defines when/how to use
-└── steps/                # Operational steps (30-80 lines each)
+├── SKILL.md              # Router: when to use, workflow, boundaries
+└── steps/                # Optional operational steps (30-80 lines each)
     ├── step-01-read.md
     ├── step-02-plan.md
     └── ...

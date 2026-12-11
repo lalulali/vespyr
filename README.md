@@ -4,7 +4,7 @@
 
 **A platform-agnostic, file-based multi-agent engine.** Install 20 specialized AI personas directly into your repository. They plan, design, build, review, test, and ship — with structured memory that persists across sessions and two architectural moats no other framework combines.
 
-[![Vespyr Version](https://img.shields.io/badge/version-2.0.11-blue)](https://github.com/lalulali/vespyr)
+[![Vespyr Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/lalulali/vespyr)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 📖 **[Full Documentation →](Guide/en/index.md)**
@@ -110,7 +110,8 @@ validate → explore → design → plan → develop → launch → iterate → 
 
 ## 🧩 Key Capabilities
 
-- **43 curated skills** — from `/validate-idea`, `/design`, and `/round-table` to `/shut-up`, `/motion`, `/develop`, `/launch`, `/legal-safety-audit`, `/maintenance-plan`, `/maintenance-execute`, `/customize-skill`, and `/create-skill` (all 43 skills, including the two maintenance skills and the new deslop skill, are validated against the [agentskills.io](https://agentskills.io) spec via CI; the two maintenance skills have no separate benchmark suite)
+- **53 curated skills** — from `/validate-idea`, `/design`, and `/round-table` to `/shut-up`, `/motion`, `/develop`, `/launch`, `/verification-harness`, `/formal-verification`, `/statechart`, `/show-me-your-work`, `/issue-triage`, `/arena`, and `/in-your-own-words` (all 53 skills are validated against the [agentskills.io](https://agentskills.io) spec via CI; benchmark coverage is shared, not one suite per skill, and the two maintenance skills have no separate suite)
+- **Evidence a run can be checked** — `/verification-harness` drives the real UI, CLI or service and captures proof; `/formal-verification` records one bounded model check with its tool version and timeout; `/statechart` reviews states and failure paths; `/show-me-your-work` keeps an append-only run log.
 - **Prototype-first reverse mode** — `/design` turns a frozen prototype into an evidence-anchored PRD: every statement traces to a `path#id` anchor, and a recorded baseline hash blocks stale specs at the scope gate.
 - **Acceptance-criteria depth is gated, not advised** — every user story carries a self-audit across 16 risk categories, every feature carries a state model whose illegal transitions each name a real criterion, and in reverse mode every criterion is tagged `[prototype L-NN]` or `[derived]`. Criteria that point at nothing fail the build. Three reasoning smells print as warnings — they never block, but they mark coverage that was filled in rather than reasoned.
 - **Implementation coverage contract** — `/develop` sweeps every acceptance criterion for implementation evidence before QA: orphan ACs fail the build, and the 10 detail classes are audited or explicitly deferred.

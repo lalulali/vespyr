@@ -1,11 +1,11 @@
 {
   "version": "2.1.1",
-  "generated_at": "2026-12-10T14:50:28.946Z",
+  "generated_at": "2026-12-11T02:12:33.067Z",
   "file_count": 496,
   "files": {
     ".vespyr-manifest.json": "8c25a73af48168819da42ecf89d4dbb4175517ee25dbb902b5e20caca843a24f",
     "GUARDRAILS.md": "57e71f0d24d3c141b59384f484c19da8bcfe031a5d9f4f18069fa35dc01bebf4",
-    "TROUBLESHOOTING.md": "0ad6bc36572c440a947a81e6bdcfd083737d447cdcad8cf008530d09a28fa59d",
+    "TROUBLESHOOTING.md": "9fa69b6c29b857ba9bf0f2db10041d5381ed044a25de54142d3196e8c1ee3424",
     "agents/architect.md": "2761c4a9849be37f4aec69dddb4b1e53951b05fbfa30d28d22a97705a859444e",
     "agents/code-reviewer.md": "501273d5f95e1bff165e546412c815efce26723dc7ad7df81b1951d7e8934080",
     "agents/data-analyst.md": "370e08b62827153edc73876e0e0865b64ee2e5907f7a1edcd02cff16afef6d06",
@@ -494,11 +494,11 @@
     "templates/spec-kernel-template.md": "4e3a55d7bd79becfa654d32fa34056555b15c7886e39e7b5e93c8127da5e1480",
     "templates/spec-law.md": "979b58ff5604eeafc079e1e6d15fd799bdb9353961f26ab8e8745cc2a98b34ba",
     "templates/step-file-template.md": "a9437f63f90df2b0bba86fc93a99748e0dd6c8ea78892b94749bf41b009a81ed",
-    "templates/system/AGENTS.md.canonical": "47307af8f5e74b3db26a2a0ef4f53f6ea17278fadcff4cae5ac7bfa413de8af2",
+    "templates/system/AGENTS.md.canonical": "831f17b7ef16158f5df0f525e82b08855f891fd97a81853398a5c691696563da",
     "templates/system/agent.md.canonical": "937d9725e6d11f40774d19ebd0596a61d453b1785120667163bf95e354b33c44",
     "templates/system/opencode.json.template": "99d44789956f058dfb2c15615a50ff6db4f1255c7a9b1360ef81da7417e4d610",
     "templates/system/vespyr-steering.md.canonical": "6cb253bcdaaa3b7577c0a9638c4589556fd41026b8cad1a653d236f6f1174e81",
-    "workflow.md": "a3d0f64cfd8c85abd1f573952762df78b235614be66fc5b01ab5362e52eee191"
+    "workflow.md": "2ac73ba221ad8e0fc6170c648d1e703883aa7b97e514ae625fdb5b001dfb8873"
   },
   "files_root": {
     "bin/cli.js": "0a1c0bccd90004443f91d2e7e4c2b8ad2feae783bf747bf133e35bc56b485d38"

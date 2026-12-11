@@ -300,6 +300,92 @@ Two adjacent failures have their own remedy. `Session ID already exists; refusin
 
 ---
 
+## `/status` says “no telemetry” while telemetry files exist
+
+**Problem:** `/status` reports no hot paths even though `artifacts/telemetry/events-*.ndjson` exists.
+
+**Cause:** `hot_path_analyzer.js` scans a fixed window and ignores an event file with no `agent_invoke` rows. The newest file can be newer than the newest measurable event.
+
+**Fix:** Widen the window explicitly and read the date the script prints:
+
+```bash
+node .agents/scripts/hot_path_analyzer.js --days=90
+```
+
+Both `--days=90` and `--days 90` work. If the newest measurable event is older than the window, state its date instead of “no telemetry”; do not invent a trail.
+
+**Prevention:** Keep telemetry files per day and check the newest `agent_invoke` row, not just the newest filename.
+
+---
+
+## `/verification-harness` cannot build or start the app
+
+**Problem:** The generated harness or maintain-mode sweep cannot launch the checkout.
+
+**Cause:** The app needs a missing service, dependency, migration or environment value — or the launch command is wrong.
+
+**Fix:** Record the exact failing command and output, then stop. Do not edit product code to make the harness start; that is a product gap for its owner. Fix the harness command only when the app itself starts.
+
+**Prevention:** In create mode, run launch, doctor, one drive and cleanup before calling the harness done. Cap a maintain sweep at 20 features or 30 minutes and list every unexercised feature as `unproven`.
+
+---
+
+## `/formal-verification` returns “unverified”
+
+**Problem:** The formal check reports `unverified` instead of a pass.
+
+**Cause:** No TLC, Lean or other verifier is installed, or the check has no `.agents/skills/check-*` record.
+
+**Fix:** This is the intended fail-closed result. The skill produces a static model and does not claim a proof. Installing a toolchain is a separate, explicit user decision. If a record exists, run its documented command and revision; if the tool version or timeout is missing, add it before trusting the result.
+
+**Prevention:** Record the property, tool and version, bounds, wall-clock bound and sync commit in the `check-*` skill. Over the bound, report `inconclusive (timeout)`, never a pass.
+
+---
+
+## `/issue-triage` cannot reach a tracker
+
+**Problem:** The skill returns `NEEDS-INFO — no tracker access`.
+
+**Cause:** `gh` is missing or unauthenticated, and no issue text was supplied.
+
+**Fix:** Authenticate `gh` (`gh auth login`), or paste the issue text into the prompt and accept the `source: pasted` marker. With neither, the skill must refuse to file or publish. If a person has claimed the fix, stop and report; do not duplicate or re-file the work.
+
+**Prevention:** `VALID` requires `confirmed` or `likely` evidence. `unverified` caps the verdict at `NEEDS-INFO`.
+
+---
+
+## Two different `decision-log.md` files
+
+**Problem:** `/status` reads the run log but finds a narrative product decision log, or the run log is mistaken for the spec companion.
+
+**Cause:** `show-me-your-work` writes `artifacts/output/<phase>/run-log.md`; the spec companion is `.agents/templates/product/companions/decision-log.md` and is written to the same phase folder by `/design`.
+
+**Fix:** Keep them separate. `/status` reads `run-log.md` first and falls back to the sectioned `decision-log.md`. Append a superseding row to a run log; never rewrite history.
+
+**Prevention:** Use `run-log.md` for run provenance and `decision-log.md` for product decisions.
+
+---
+
+## The bug-fix gate rejects a QA report
+
+**Problem:** `qa_check.js --require-bugfix-proof` fails with “requires a `## Bug-Fix Evidence` section”.
+
+**Cause:** The report has no section, or a field is still `TODO`, `TBD`, `n/a` or a `{placeholder}`.
+
+**Fix:** Add all four fields with real values:
+
+```markdown
+## Bug-Fix Evidence
+- Baseline broken: <failing repro or exact error>
+- Repro: <command or path>
+- Fix: <commit or change>
+- Result: <pass evidence, ideally twice>
+```
+
+**Prevention:** Run the gate before signing the report. A green suite alone is not proof the bug was fixed.
+
+---
+
 *Canonical source files:*
 - *Workflow orchestration:* `workflow.md`
 - *Guardrails:* `GUARDRAILS.md`

@@ -1,7 +1,7 @@
 # Harness-Coupled Skill Adoption (03k)
 
 > **Release:** v2.1
-> **Status:** Implemented (2026-12-10) — authored and suite-verified; five live proofs pending (see §7)
+> **Status:** Implemented (2026-12-10; documentation surfaces synced 2026-12-11) — authored and suite-verified; five live proofs pending (see §7)
 > **Themes:** T3 (Artifact rigor), T4 (Harness contracts), T5 (Self-improvement), T8 (UTTERLY SATISFIED culture)
 > **Depends on:** `03b-phase-2-deterministic-foundation.md` (`DF-1`–`DF-16` implemented), `03f-phase-2-multi-agent-orchestration.md` (worker contracts), `04-phase-3-observability.md` (telemetry surface, `F3.8`/`F3.10`), and the `backnotprop/pstack` audit in `external-skills-deep-audit.md`.
 > **Precedes:** `03f` worker-isolation and evidence contracts.
@@ -170,6 +170,7 @@ Start with `HS-1` and `HS-9`: telemetry gives the decision log something to link
 - All seven new skills pass `skill_audit.js` with zero errors.
 - `verify` passes against the regenerated manifest.
 - `qa_check.js --require-bugfix-proof` rejects a report with no Bug-Fix Evidence section (covered by `tests/test_harness_skill_adoption.test.js`).
+- Documentation surfaces were synced on 2026-12-11: `README.md`, `README_CN.md`, `QUICK-REFERENCE.md`, both guides, `.agents/workflow.md`, `.agents/skills.md`, `.agents/TROUBLESHOOTING.md` and `CHANGELOG.md` all list 53 skills and the new evidence workflows.
 - `/status` reads `hot_path_analyzer.js --days=90`; the newest telemetry event on disk is 2026-11-25, so the wide window is what makes the data visible.
 - Live proof is still pending for `show-me-your-work` on a real long run, `verification-harness` on a real app, `formal-verification` with an installed TLC or Lean tool, `statechart` on a real design handoff, and `issue-triage` against a synthetic tracker issue. The skills are authored and audited; the live exercises are the next acceptance step.
 

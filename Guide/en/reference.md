@@ -50,7 +50,7 @@ Terminology is locked — no synonyms allowed. Full glossary at `.agents/referen
 | Term | Definition |
 |------|-----------|
 | **Agent** | A specialized AI persona with defined scope, guardrails, and decision trees |
-| **Skill** | A multi-step workflow (folder with SKILL.md + steps/) |
+| **Skill** | A workflow folder with a `SKILL.md` router and, when it has multiple steps, a `steps/` directory |
 | **Phase** | One of 11 sequential pipeline stages |
 | **Artifact** | Any file produced by an agent (specs, ADRs, code, tests) |
 | **Spec Kernel** | 5-field spec structure: Why / Capabilities / Constraints / Non-goals / Success signal |

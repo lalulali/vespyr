@@ -1,7 +1,7 @@
 ---
 description: Defines agent execution order, handoff contracts, and conflict resolution
-version: "3.0"
-last_updated: 2026-07-31
+version: "3.1"
+last_updated: 2026-12-11
 ---
 
 # Workflow Orchestration
@@ -535,7 +535,7 @@ Optional agents add time to the schedule. Planning guidance:
 
 ## 8. Workflows & Skills
 
-Vespyr organizes complex product building operations into 43 specialized skills. Skills can function as **structured lifecycle workflow steps** that advance the 11-phase pipeline, as **flexible standalone entry points** invoked on demand, or as **internal engine-maintenance steps** that run outside the pipeline entirely (see §8.9).
+Vespyr organizes complex product building operations into 53 specialized skills. Skills can function as **structured lifecycle workflow steps** that advance the 11-phase pipeline, as **flexible standalone entry points** invoked on demand, or as **internal engine-maintenance steps** that run outside the pipeline entirely (see §8.9).
 
 ### 8.1 Lifecycle Workflows & Idea Shaping Bridges
 
@@ -548,6 +548,7 @@ These skills form the backbone of the product development lifecycle. Skills like
 | `explore-idea` | 0-1 | @founder, @researcher, @user-researcher | Validated idea brief, market analysis, personas |
 | `shape-up` | 1-2 | @founder, @product-manager | Structures semi-cooked ideas into design-ready briefs. Dual: standalone or Phase 1→2 bridge |
 | `design` | 2-3 | @product-manager, @product-designer | PRD, user stories, screen specifications |
+| `statechart` | 2-5 | @product-designer, @architect, @tech-lead | State/transition review as Mermaid, reachability and proof-gap findings, optional formal check from a `check-*` record |
 | `motion` | 2-4 | @product-designer, @researcher, @ux-researcher, @tech-lead | On-demand motion research, motion spec, and explicit handoff to `/develop` |
 | `plan` | 4 | @tech-lead, @product-manager | Granular task breakdown, estimation (1-4h), and worktree setup |
 | `develop` | 5 | @architect, @tech-lead, @developer, @qa-engineer | Working, tested feature MVP cycle |
@@ -566,6 +567,7 @@ These skills form the backbone of the product development lifecycle. Skills like
 | `discovery-report` | 0-1 | @user-researcher, @ux-researcher | Unified research and usability report with dynamic scoring |
 | `root-cause` | Any | @tech-lead, @architect | Socratic 5-Whys and Fishbone root cause analysis |
 | `validation-patterns` | -1-1 | @founder, @researcher | Selection and execution of validation methods from 30-method catalog |
+| `synthetic-consumers` | -1-1 | @founder, @user-researcher | Opt-in synthetic consumer panel screen; rankings stay labeled unvalidated and never count as demand evidence |
 
 ### 8.3 Ideation & Socratic Alignment
 
@@ -573,6 +575,8 @@ These skills form the backbone of the product development lifecycle. Skills like
 |-------|-------|----------------|--------------------------|
 | `brainstorming` | Any | @founder, @product-designer | 60-method ideation catalog (SCAMPER, Six Hats, Starbursting, etc.) |
 | `grill-me` | Pre-design | Harness / Any | Relentless Socratic stress-test — follows each thread until it holds or breaks; any plan, program, or decision |
+| `in-your-own-words` | Pre-work | Harness / Any | One-turn restatement of goal, constraints, non-goals and done condition; waits only on a blocking question |
+| `arena` | Any | Harness / Any | Runs complete candidates in isolated paths or worktrees, cross-judges them and grafts the strongest parts |
 | `shut-up` | Execution / Any | Harness / Any | One-shot silent execution mode — zero unsolicited critique, ultra-minimal output |
 
 ### 8.4 Data & Analytics
@@ -602,10 +606,17 @@ These skills form the backbone of the product development lifecycle. Skills like
 | Skill | Phase | Primary Agents | Key Output / Description |
 |-------|-------|----------------|--------------------------|
 | `help-me` | Any | Harness (Direct) | Dynamic project navigator, phase readiness check, and command recommendations |
-| `status` | Any | @product-manager | Quick snapshot of project state, active phase, blockers, memory health |
+| `status` | Any | @product-manager | Project snapshot with telemetry (90-day window) and the last three run-log decisions |
 | `phase` | Any | @product-manager | Display current phase, switch active phase, list phase artifacts |
-| `review` | Any | @code-reviewer | Standalone code review on current changes outside full development loop |
-| `test` | Any | @qa-engineer | Run test suite, summarize failures, enrich acceptance criteria, QA report |
+| `review` | Any | @code-reviewer | Standalone code review with comment-debt check and bug-fix evidence gate |
+| `test` | Any | @qa-engineer | Run test suite, summarize failures, orphan-AC sweep, bug-fix repro gate, QA report |
+| `verification-harness` | Any | @qa-engineer, @developer | Create/maintain `.agents/skills/verify-<app>/` that launches the real app, drives a user path and captures proof |
+| `formal-verification` | Any | @architect, @developer, @qa-engineer | Create/maintain `.agents/skills/check-<area>/` with one high-value property, tool version, bounds and timeout |
+| `issue-triage` | Any | @product-manager, @qa-engineer | One evidence-backed verdict per issue, dedupe, ownership gate and tracker decision |
+| `show-me-your-work` | Any | Harness / Any | Append-only `run-log.md` of decisions, evidence pointers and results for long or unattended runs |
+| `self-learning` | Any | Harness / Any | Promote recurring lessons into house-style instincts; human approval required |
+| `authorized-pentest-engagement` | Any | @security-engineer | RoE-gated pentest plan and evidence review; a human operator executes |
+| `legal-safety-audit` | Any | @technical-writer, @security-engineer, @product-designer | Compliance drafts and app legal-risk audit: consent, data, dark patterns, accessibility and deletion |
 | `kanban` | Any | @product-manager | Interactive Kanban board display and status updates |
 | `memory` | Any | @memory-controller | Search archived project context and compacted memory entries |
 

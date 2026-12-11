@@ -39,7 +39,7 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `02u-phase-1-agent-capability-and-teamwork.md` | Agent capability & teamwork | **Executed 2026-09-30 (owner Track C).** Audit → per-capability registry (101 caps, 7-check gate) → 9 drops + 1 rename → 5 new evidence artifacts → evals 60→65 → 19-seat native round-table (coverage 1.0, stability RESHAPE) → fix round → all 20 agents SATISFIED (`artifacts/docs/review/14-satisfaction-record.md`); suite 702/702; manifest 352. Uncommitted for owner review |
 | `03-phase-2-enablement.md` | Phase 2 enablement | Planned (v2.1) |
 | `03a-phase-2-external-skills-research-and-ingestion.md` | External skills research & ingestion | Implemented, not committed; sign-offs pending |
-| `03b-phase-2-deterministic-foundation.md` | Deterministic guardrails & runtime verification foundation | Implemented, not committed (2026-12-07); sign-off blocked on pre-existing scanner re-baseline |
+| `03b-phase-2-deterministic-foundation.md` | Deterministic guardrails & runtime verification foundation | Implemented, not committed (2026-12-07); all gates green after the 2026-12-11 reviewed re-baseline |
 | `03c-phase-2-self-learning-architecture.md` | Self-learning architecture (formerly `03h`) | Implemented, not committed (2026-12-07); sign-offs pending |
 | `03d-phase-2-mcp-integration-plan.md` | MCP integration (formerly `03b`) | Planned |
 | `03e-phase-2-mcp-implementation.md` | MCP implementation (formerly `03g`) | Planned |

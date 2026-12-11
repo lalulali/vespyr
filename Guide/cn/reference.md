@@ -50,7 +50,7 @@ Vespyr 的 20 个智能体分为三大功能类别（核心 Swarm、专门领域
 | 术语 | 定义 |
 |------|-----------|
 | **智能体（Agent）** | 一个专门的 AI 角色，有定义的范围、护栏和决策树 |
-| **技能（Skill）** | 一个多步骤工作流（包含 SKILL.md + steps/ 的文件夹） |
+| **技能（Skill）** | 一个工作流文件夹，包含 `SKILL.md` 路由器；多步骤技能还包含 `steps/` 目录 |
 | **阶段（Phase）** | 11 个顺序流水线阶段之一 |
 | **制品（Artifact）** | 智能体产出的任何文件（规格、ADR、代码、测试） |
 | **Spec Kernel** | 5 字段规格结构：Why / Capabilities / Constraints / Non-goals / Success signal |

@@ -91,11 +91,11 @@ The pipeline enforces ordering — you can't execute development without passing
 | Command | What It Does |
 |---------|-------------|
 | `/help-me` | Dynamic navigator — tells you what to do next |
-| `/status` | Quick snapshot of phase, blockers, memory health |
+| `/status` | Snapshot of phase, blockers, memory health, telemetry and recent decisions |
 | `/phase` | Show or switch phases |
-| `/sprint-status` | Display the sprint-status.yaml pipeline state |
 | `/kanban` | Display and update the Kanban board |
 | `/memory` | Search archived project context |
+| `/show-me-your-work` | Keep an append-only run log for long or unattended work |
 
 ## Project Structure
 

@@ -4,7 +4,7 @@
 
 **一个平台无关、基于文件的多智能体引擎。** 将 20 个专业 AI 角色直接安装到你的仓库中。它们规划、设计、构建、审查、测试和交付——拥有跨会话持久化的结构化记忆，以及两大其他框架无法同时具备的架构护城河。
 
-[![Vespyr Version](https://img.shields.io/badge/version-2.0.11-blue)](https://github.com/lalulali/vespyr)
+[![Vespyr Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/lalulali/vespyr)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 📖 **[完整文档 →](Guide/cn/index.md)**
@@ -53,7 +53,8 @@ npx vespyr --yes --target /path/to/my-project --harness opencode,claude
 /validate-idea   →   /explore-idea   →   /design   →   /develop   →   /launch
 ```
 
-涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/legal-safety-audit`、`/maintenance-plan`、`/maintenance-execute`、`/customize-skill` 和 `/create-skill` 等 43 个端到端工作流（全部 43 个技能——包括两个维护技能——都通过 CI 校验符合 [agentskills.io](https://agentskills.io) 智能体技能规范；这两个维护技能没有独立的基准测试套件）。
+涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/verification-harness`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等 53 个端到端工作流（全部 53 个技能都通过 CI 校验符合 [agentskills.io](https://agentskills.io) 智能体技能规范；基准测试为共享覆盖，并非每个技能都有独立套件，两个维护技能没有独立套件）。
+- **可核查的运行证据** — `/verification-harness` 启动真实 UI、CLI 或服务并采集证据；`/formal-verification` 记录一项有边界、工具版本与超时限制的模型检查；`/statechart` 审查状态与失败路径；`/show-me-your-work` 维护只追加的运行日志。
 - **原型优先逆向模式** — `/design` 将冻结的原型转化为有证据锚定的 PRD：每条陈述都可追溯到 `path#id` 锚点，哈希见证在范围门处拦截过期规格。
 - **实现覆盖契约** — `/develop` 在 QA 前扫描每条验收标准的实现证据：孤儿 AC 会使构建失败，10 个细节类别要么被审计实现，要么显式延期。
 
@@ -114,7 +115,7 @@ validate → explore → design → plan → develop → launch → iterate → 
 
 ## 🧩 核心功能
 
-- **43 个精心策划的技能** — 涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/legal-safety-audit`、`/maintenance-plan`、`/maintenance-execute`、`/customize-skill`、`/create-skill` 和新的 `/deslop` 核心去 AI 味与清晰表达引擎等。
+- **53 个精心策划的技能** — 涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/verification-harness`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等。
 - **整合的三级记忆与机器状态栅栏** — `project-context.md` 原子状态自动同步、精简的 5 文件共享记忆与阶段边界自动归档压缩。
 - **安全与完整性引擎** — 已签名的 SHA-256 清单校验（`vespyr verify`）、供应链安全审计（`vespyr audit`）、封闭权限注册表与 T3 数据信任边界准入控制。
 - **智能体自定义** — 双文件 TOML 合并。升级时你的覆盖配置保持不变。

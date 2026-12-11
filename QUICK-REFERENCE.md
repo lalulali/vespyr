@@ -18,7 +18,7 @@ Product flow:   Entry Point → /explore-idea → /shape-up → /design (/motion
 Navigation:    /help-me [query]      (conversational navigator for project state)
 Stress-test:   /grill-me             (Socratic alignment / Q&A pressure test)
 Elicit/refine: /elicitation          (Interactive output critique and improvement loop)
-Status:        /status               (Quick project state snapshot)
+Status:        /status               (Project snapshot + telemetry + recent decisions)
 
 PRIMARY AGENTS (by phase)
 ──────────────────────────────────────────────────
@@ -118,16 +118,23 @@ Entry Points:
 Lifecycle Workflows:
   /explore-idea        Market, competitor, and user research
   /design              PRD, user stories, product specs (reverse: prototype-first)
+  /statechart          State/transition review as Mermaid + optional formal check
   /motion              Motion research, motion spec, handoff to /develop
   /plan                Standalone task breakdown & worktree execution planning
   /develop             Core MVP cycle (architecture, implementation, coverage fidelity review, QA)
-  /review              Standalone read-only code review and security audit
-  /test                Test execution, failure analysis (orphan-AC sweep), and QA reporting
+  /review              Standalone code review + comment debt + bug-fix evidence gate
+  /test                Test execution, failure analysis (orphan-AC sweep, repro gate), QA reporting
+  /verification-harness  Create/maintain a skill that drives the real app and captures proof
+  /formal-verification   Create/maintain a model-checking or proof harness
+  /issue-triage        One evidence-backed issue verdict, dedupe and tracker decision
+  /show-me-your-work   Append-only decision/evidence run log for long or unattended work
+  /arena               Run several complete candidates, cross-judge, graft the best parts
   /launch              Release readiness, deployment, monitoring
   /iterate             Post-launch feature improvements from telemetry/data
   /retro               Post-cycle review & memory compaction
   /incident            Production incident triage and resolution
   /legal-safety-audit  Compliance drafts + app legal-risk audit (privacy/terms, consent, dark patterns, a11y)
+  /authorized-pentest-engagement  RoE-gated pentest plan/evidence review; human executes
 
 Discovery & Ideation:
   /brainstorming       60-method ideation catalog (SCAMPER, Six Hats, etc.)
@@ -138,20 +145,24 @@ Discovery & Ideation:
   /discovery-report    Unified research & usability report with dynamic scoring
   /research-plan       Research goals, methodology & 2-part interview guide
   /root-cause          Socratic 5-Whys and Fishbone root cause analysis
+  /synthetic-consumers Opt-in synthetic panel screen; rankings labeled unvalidated
 
 Socratic & Intelligence:
   /grill-me            Relentless Socratic stress-test, any domain
+  /in-your-own-words   Restate goal/constraints/non-goals/done in one turn
   /elicitation         98 structured methods to critique & refine LLM output
   /round-table         Multi-agent roundtable discussions
   /humanize            AI-writing tell detector & style normalizer
+  /deslop              Plain-language alias of /humanize
   /analyze-data        EDA, dataset provision & PM metric co-piloting
 
 Operations & Customization:
   /help-me             Conversational next-step navigator and co-pilot
-  /status              Quick project state snapshot
+  /status              Project snapshot, telemetry and recent decisions
   /phase               Show/switch active phase & list phase artifacts
   /kanban              Interactive Kanban board display & updates
   /memory              Search archived project context & compacted memory
+  /self-learning       Promote recurring lessons into house-style instincts
   /teach-me            Personal learning partner (Quick, Core-20, Explain, Deep Dive)
   /craft-lesson        Multi-format educational content generator
   /shut-up             One-shot silent execution mode (zero commentary, minimal output)
