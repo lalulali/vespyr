@@ -233,9 +233,12 @@ When given code changes or a PR:
 7. **Bugs** — race conditions, null pointer risks, off-by-one errors, state issues, resource leaks
 8. **Tests** — run tests and linters to verify the build passes. Every acceptance criterion should have corresponding test coverage.
 9. **Documentation** — public APIs documented, complex logic commented, README updated for new features
-10. **Contract shifts carry deltas (Review 10 / 02n)** — if the PR changes the user contract (new required field, new validation message, changed behavior), the spec side must carry an appended `[DELTA-NN]` in `requirements.md` and an `AC-E*` criterion in `user-stories.md`. Silent in-place spec edits and undelted contract shifts are rejected; post-handoff in-place edits are banned outright.
-11. **No rogue UI values (Review 10 / 02n)** — untokenized styles (ad-hoc hex colors, magic spacing or radii outside the token layer) are rejected; the design system is the contract.
-12. **Big features are not reviewable in-flight (Review 10 / 02n)** — if the PR adds any Rule-of-Any-One trigger (new DB entity, route/IA shift, external integration, persona/JTBD, >1 day blast radius) without a restart decision, reject and escalate to `@founder`.
+10. **Contract shifts carry deltas** — if the PR changes the user contract (new required field, new validation message, changed behavior), the spec side must carry an appended `[DELTA-NN]` in `requirements.md` and an `AC-E*` criterion in `user-stories.md`. Silent in-place spec edits and undelted contract shifts are rejected; post-handoff in-place edits are banned outright.
+11. **No rogue UI values** — untokenized styles (ad-hoc hex colors, magic spacing or radii outside the token layer) are rejected; the design system is the contract.
+12. **Big features are not reviewable in-flight** — if the PR adds any Rule-of-Any-One trigger (new DB entity, route/IA shift, external integration, persona/JTBD, >1 day blast radius) without a restart decision, reject and escalate to `@founder`.
+13. **Turn recurring findings into deterministic checks** — when a review issue recurs twice across commits or PRs, require a recommendation to either fix the API boundary or add a deterministic lint/test rule instead of issuing another prose reminder.
+14. **Comment debt** — comments that restate the code are noise. Workaround or timer-deferral comments need an ADR or issue link. Constraint comments stay until the constraint is encoded or resolved.
+15. **Bug-fix proof** — a fix PR without baseline-broken evidence, a root-cause note, fix evidence and a repro link is blocking. Re-run the repro when it is cheap; otherwise mark the claim `unverified`. A green suite alone does not prove the bug was fixed. Measured claims also need the limiter, run count and range.
 
 ## Common False Positives — Skip These
 

@@ -39,8 +39,8 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `02u-phase-1-agent-capability-and-teamwork.md` | Agent capability & teamwork | **Executed 2026-09-30 (owner Track C).** Audit → per-capability registry (101 caps, 7-check gate) → 9 drops + 1 rename → 5 new evidence artifacts → evals 60→65 → 19-seat native round-table (coverage 1.0, stability RESHAPE) → fix round → all 20 agents SATISFIED (`artifacts/docs/review/14-satisfaction-record.md`); suite 702/702; manifest 352. Uncommitted for owner review |
 | `03-phase-2-enablement.md` | Phase 2 enablement | Planned (v2.1) |
 | `03a-phase-2-external-skills-research-and-ingestion.md` | External skills research & ingestion | Implemented, not committed; sign-offs pending |
-| `03b-phase-2-deterministic-foundation.md` | Deterministic guardrails & runtime verification foundation | Planned (Next up — blocks `03f`) |
-| `03c-phase-2-self-learning-architecture.md` | Self-learning architecture (formerly `03h`) | In progress (WS-1 & WS-2 shipped; WS-3/WS-4 + `03b` graduation alignment remaining) |
+| `03b-phase-2-deterministic-foundation.md` | Deterministic guardrails & runtime verification foundation | Implemented, not committed (2026-12-07); sign-off blocked on pre-existing scanner re-baseline |
+| `03c-phase-2-self-learning-architecture.md` | Self-learning architecture (formerly `03h`) | Implemented, not committed (2026-12-07); sign-offs pending |
 | `03d-phase-2-mcp-integration-plan.md` | MCP integration (formerly `03b`) | Planned |
 | `03e-phase-2-mcp-implementation.md` | MCP implementation (formerly `03g`) | Planned |
 | `03f-phase-2-multi-agent-orchestration.md` | Multi-agent orchestration (formerly `03c`) | Planned |
@@ -48,6 +48,7 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `03h-phase-2-harness-integration.md` | Harness integration (formerly `03d`) | Planned |
 | `03i-phase-2-release-signing.md` | Release signing | Planned |
 | `03j-phase-2-implementation-specs.md` | Implementation specs (formerly `03e`) | Planned |
+| `03k-phase-2-harness-skill-adoption.md` | Harness-coupled skill adoption (follow-on to `03b`) | Implemented, not committed (2026-12-10); live proofs pending |
 | `04-phase-3-observability.md` | Phase 3 observability | Planned (v2.2) |
 | `04a-phase-3-observability-engine.md` | Observability engine | Planned |
 | `04b-phase-3-observability-ui-miniapp.md` | Observability UI | Planned |
@@ -57,6 +58,17 @@ Every `NN[X]-*.md` file in this directory MUST have a row here; numbers are clai
 | `08-cross-cutting-utter-satisfaction-dna.md` | Utter-satisfaction DNA | Cross-cutting |
 | `09-phase-7-pkm-knowledge-engine.md` | PKM knowledge engine | Planned (Phase 7) |
 | `10-phase-8-game-development-track.md` | Game development track (v2 rebuild) | Planned (Phase 8, entry gate: Phase 7 PKM complete) |
+
+---
+
+## Standing Engineering Standard — Deterministic-First (Lauren Tan Partial Model)
+
+All future development (`03d` onward) follows Lauren Tan's partial deterministic-first model:
+
+1. **Graduate machine-checkable rules into code, not prose.** Recurring defects that code can verify (imports, schema, boundaries, comment hygiene, self-learning classification) MUST land in lints, hooks, `corpus_hygiene.js`, or tests rather than prompt reminders (`self_learn.js graduate-check`).
+2. **Zero internal plan or task IDs in shipped `.agents/` files and root docs.** Shipped agent personas, skills, references, templates, `GUARDRAILS.md`, `AGENTS.md`, `agent.md`, and `CLAUDE.md` must never cite internal plan numbers (`02n`, `03b`, `Review 10`, `DF-x`, `Task x.y`, `F2.x`, or `artifacts/docs/strategy/development-plan/...`); `NO-INTERNAL-PLAN-REFS` in `.agents/scripts/lib/corpus_hygiene.js` enforces this mechanically.
+3. **Scaffold or verify repo-local guardrails before feature code.** Require import boundaries, banned footgun APIs, and a fast verify command (`.agents/templates/architecture/repo-guardrails-template.md`) prior to implementation.
+4. **Require executable Behavioral Proof for runtime/UI changes.** Validate live runtime/UI transitions and persist real on-disk proof (`node .agents/scripts/qa_check.js --require-behavioral-proof`).
 
 ---
 

@@ -1,6 +1,6 @@
 # Workflows & Skills
 
-Vespyr organizes multi-agent execution into **20 specialized personas**, structured **skills** (44 curated workflows located in `.agents/skills/`), and a **shared persistent memory layer** (`artifacts/memory/`).
+Vespyr organizes multi-agent execution into **20 specialized personas**, structured **skills** (53 curated workflows located in `.agents/skills/`), and a **shared persistent memory layer** (`artifacts/memory/`).
 
 The canonical pipeline consists of 11 phases (Phase -1…9, see [phase-table.md](./references/phase-table.md)); the core milestone groupings below provide rapid orientation.
 
@@ -64,7 +64,7 @@ Every agent persona adheres to the core system principle:
 
 ---
 
-## 4. Curated Skills Catalog (44 Skills)
+## 4. Curated Skills Catalog (53 Skills)
 
 Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SKILL.md`.
 
@@ -79,8 +79,10 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 - **`/brainstorming`**: 60-method ideation catalog (SCAMPER, Six Thinking Hats, Starbursting, etc.).
 - **`/validation-patterns`**: 30-method validation catalog (smoke tests, concierge MVPs, etc.).
 - **`/shape-up`**: Structure and stress-test semi-cooked ideas into design-ready briefs.
+- **`/in-your-own-words`**: One-turn restatement of the goal, constraints, non-goals and done condition before work starts.
 
 ### 👥 User & Market Research
+- **`/synthetic-consumers`**: Opt-in SSR concept screen — synthetic persona rankings and qualitative themes, always labeled unvalidated; never demand evidence for a Decision Gate.
 - **`/explore-idea`**: Comprehensive market, competitor, and customer research.
 - **`/research-plan`**: Research goals, hypotheses, and 2-part interview guides (Profile + Behavioral).
 - **`/empathy-map`**: User empathy quadrant canvas (Says / Thinks / Does / Feels).
@@ -91,12 +93,19 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 ### 🎨 Product Design & Motion
 - **`/design`**: Product requirements scoping (PRD) and detailed developer-ready screen specs. Reverse mode turns a prototype into an evidence-anchored PRD (prototype-first).
 - **`/motion`**: Motion design research, animation specifications, and development handoff.
+- **`/statechart`**: State, transition, invariant and failure-path review as Mermaid, with optional formal-model checks.
 
 ### 💻 Engineering, Quality & Architecture
+- **`/authorized-pentest-engagement`**: RoE-gated active-testing planner and evidence reviewer; never sends requests itself, executed by a human operator.
 - **`/shut-up`**: One-shot silent execution mode — executes tasks directly with zero unsolicited critique, no conversational filler, and ultra-minimal output.
 - **`/develop`**: Core MVP engineering lifecycle (spec review, architecture, coding, coverage fidelity review, QA).
 - **`/plan`**: Standalone granular execution planning outside the develop loop.
-- **`/review`**: Standalone read-only code review and security audit.
+- **`/review`**: Standalone read-only code review, comment-debt check and bug-fix evidence gate.
+- **`/issue-triage`**: One evidence-backed issue verdict, dedupe and tracker decision.
+- **`/verification-harness`**: Create or maintain a project-local skill that drives the real app and captures proof.
+- **`/formal-verification`**: Create or maintain a project-local model-checking or proof harness.
+- **`/show-me-your-work`**: Append-only decision and evidence log for long, multi-phase or unattended runs.
+- **`/arena`**: Run several complete candidates for one artifact, cross-judge them and graft the best parts.
 - **`/test`**: Test execution, failure analysis (orphan-AC sweep cited), acceptance criteria enrichment, and QA reporting.
 - **`/analyze-data`**: Exploratory data analysis, visualization mapping, and metric co-piloting.
 

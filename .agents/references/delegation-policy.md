@@ -2,7 +2,7 @@
 
 > **Companion to:** ~~`.agents/delegation-pattern.md`~~ (deleted 2026-08-10; capability-based direct I/O is canonical) — this file is the Vespyr-specific operational policy.
 
-**Rule:** Reasoning agents do direct I/O via harness-native subagents where the harness supports them, direct calls where it does not. The `@reader`/`@writer`/`@executor` trio personas were deleted 2026-08-10 (02g re-scope) and MUST NOT be referenced as dispatch targets. `@memory-controller` remains the mandatory memory path.
+**Rule:** Reasoning agents do direct I/O via harness-native subagents where the harness supports them, direct calls where it does not. The `@reader`/`@writer`/`@executor` trio personas were deleted 2026-08-10 and MUST NOT be referenced as dispatch targets. `@memory-controller` remains the mandatory memory path.
 
 ## Task → Sub-agent mapping
 
@@ -34,13 +34,13 @@ If you must do I/O directly (outside the table above), emit one line:
 [DIRECT-IO-JUSTIFIED: {task} because {reason}]
 ```
 
-Allowed for tiny, low-risk operations. The justification is appended to `.agents/state/delegation-log.ndjson` for audit (F2.21/F2.22 — append-only, tail-read at ~10MB; the legacy `.json` log is still read for backward compatibility).
+Allowed for tiny, low-risk operations. The justification is appended to `.agents/state/delegation-log.ndjson` for audit (append-only, tail-read at ~10MB; the legacy `.json` log is still read for backward compatibility).
 
-**Cadence (02p R1.10, 2026-09-29; updated F2.21 2026-11-19):** run `node .agents/scripts/delegation_audit.js --since 7d --fail-below 50` weekly. The append-only log is `.agents/state/delegation-log.ndjson`; the legacy `.json` file remains readable for existing installs. The roster is derived from `.agents/agents/*.md`, never hardcoded. The audit reports per-agent delegated/direct counts and rate, flags agents below the threshold (exit 1), and flags implausible justification rates. When no log data exists it falls back to session-summary mentions, explicitly labeled lower confidence — no delegation count is fabricated. Hooks write the log events (F2.1); until a harness exposes subagent-spawn telemetry, direct-I/O rate is the only signal on that harness.
+**Cadence:** run `node .agents/scripts/delegation_audit.js --since 7d --fail-below 50` weekly. The append-only log is `.agents/state/delegation-log.ndjson`; the legacy `.json` file remains readable for existing installs. The roster is derived from `.agents/agents/*.md`, never hardcoded. The audit reports per-agent delegated/direct counts and rate, flags agents below the threshold (exit 1), and flags implausible justification rates. When no log data exists it falls back to session-summary mentions, explicitly labeled lower confidence — no delegation count is fabricated. Hooks write the log events; until a harness exposes subagent-spawn telemetry, direct-I/O rate is the only signal on that harness.
 
-## Delegation-path lines (decision 2026-09-29, 02p R1.11 — DESCOPE)
+## Delegation-path lines (descoped)
 
-The per-skill `Delegation path: <capability> → <role> | direct-fallback` rollout is **descoped**. The line was designed for the trio-persona delegation model that was removed outright (2026-08-10), and the ban-only lint (`compile_skills.js`, 02p R0.2) does not require it. Exactly **one** skill retains the line because it genuinely dispatches persona subagents: `round-table/SKILL.md:27`. No other skill gets one — fabricating them would manufacture record claims without semantics (the exact defect class `02p` exists to kill). Verify: `grep -rl "^Delegation path:" .agents/skills/ | wc -l` → 1.
+The per-skill `Delegation path: <capability> → <role> | direct-fallback` rollout is **descoped**. The line was designed for the trio-persona delegation model that was removed outright (2026-08-10), and the ban-only lint (`compile_skills.js`) does not require it. Two skills genuinely dispatch persona subagents: `round-table/SKILL.md:27` and `arena/SKILL.md` (parallel candidates, not a roster). Only `round-table` retains the line. No other skill gets one — fabricating them would manufacture record claims without semantics. Verify: `grep -rl "^Delegation path:" .agents/skills/ | wc -l` → 1.
 
 ## Anti-patterns
 

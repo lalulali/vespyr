@@ -307,7 +307,7 @@ Executed on-demand for ongoing product management support. You must adhere to th
 *   **B6. Stakeholder Communication:** Draft updates, release notes, and changelogs.
 *   **B7. Change Request Response:** Respond directly to change requests in `change-requests.md` for specific sections only, bumping versions.
 
-### Workflow C: Reverse Mode — Prototype-First (Review 10 / 02n)
+### Workflow C: Reverse Mode — Prototype-First
 When a prototype exists and no `requirements.md` yet (reverse is checked FIRST — A1):
 *   **Spec Kernel first:** reverse mode requires `artifacts/output/03-strategy/SPEC.md`; a kernel-less prototype-first run halts.
 *   **Canonical documents for both modes:** write `requirements.md` from `.agents/templates/product/prd-template.md` and `user-stories.md` from `.agents/templates/product/user-story-template.md`; preserve their complete structures instead of producing a compact evidence report. Reverse-only additions live inside those documents (§14 and `L-NN` evidence references).
@@ -392,7 +392,7 @@ When defining success criteria for the product or features (such as in step 6 of
 
 ## AI-PM Mode (AI Product Manager)
 
-When the product is AI-native (LLM features, RAG systems, multi-agent workflows, generative UI), activate AI-PM mode for additions beyond classical PM decision-making. The full AI-PM pillars, skill integrations, and evaluation frameworks live in the companion doc: [`artifacts/docs/strategy/development-plan/02d-phase-1-ai-ready-team.md`](../../artifacts/docs/strategy/development-plan/02d-phase-1-ai-ready-team.md) (per CR-002 Row 8; spec source: plan §F1.33.1/F1.33.2).
+When the product is AI-native (LLM features, RAG systems, multi-agent workflows, generative UI), activate AI-PM mode for additions beyond classical PM decision-making.
 
 ### When to activate
 - The product has LLM features, RAG systems, multi-agent workflows, or generative UI

@@ -49,6 +49,7 @@ const VALUE_FLAGS = new Set([
   'root', 'since', 'min-occurrences', 'min-agents', 'min-span-days',
   'title', 'occurrences', 'agents', 'last-seen', 'pattern', 'id',
   'reason', 'min-sessions', 'agent', 'summary', 'context', 'outcome',
+  'kind', 'enforced-by',
 ]);
 
 function parseFlags(args) {
@@ -183,21 +184,50 @@ function findPatternCandidates(episodes, minOccurrences = 3, minAgents = 2, minS
   return { clusters: multiClusters, candidates };
 }
 
-const PATTERN_RE = /^###\s+\[PATTERN\]\s+(.+?)\s+\[promoted:\s*(\d{4}-\d{2}-\d{2})\](?:\s+\[date:\s*(\d{4}-\d{2}-\d{2})\])?\s+\[occurrences:\s*(\d+)\]\s+\[agents:\s*([^\]]+)\](?:\s+\[agent:\s*@?([^\]]+)\])?(?:\s+\[last_seen:\s*(\d{4}-\d{2}-\d{2})\])?/gm;
+const PATTERN_RE = /^###\s+\[PATTERN\]\s+(.+?)\s+\[promoted:\s*(\d{4}-\d{2}-\d{2})\](?:\s+\[date:\s*(\d{4}-\d{2}-\d{2})\])?\s+\[occurrences:\s*(\d+)\]\s+\[agents:\s*([^\]]+)\](?:\s+\[agent:\s*@?([^\]]+)\])?(?:\s+\[last_seen:\s*(\d{4}-\d{2}-\d{2})\])?([^\n]*)/gm;
+const VALID_PATTERN_KINDS = new Set(['judgment', 'checkable']);
+
+function parsePatternSectionMeta(sectionText, headerTail) {
+  const kindMatch = sectionText.match(/^\*\*Kind:\*\*\s*(judgment|checkable)\b/im) ||
+    String(headerTail || '').match(/\[kind:\s*(judgment|checkable)\]/i);
+  const enforcedMatch = sectionText.match(/^\*\*Enforced-By:\*\*\s*`?([^\n`]+?)`?\s*$/im) ||
+    String(headerTail || '').match(/\[enforced_by:\s*([^\]]+)\]/i);
+  const statusMatch = sectionText.match(/^\*\*Status:\*\*\s*(\S+)/im);
+  const gradMatch = String(headerTail || '').match(/\[GRADUATED:\s*([^\]]+)\]/i);
+  return {
+    kind: kindMatch ? kindMatch[1].toLowerCase() : 'judgment',
+    enforced_by: enforcedMatch ? enforcedMatch[1].trim() : (gradMatch ? gradMatch[1].trim() : null),
+    status: gradMatch ? 'graduated' : (statusMatch ? statusMatch[1].toLowerCase() : 'active'),
+    graduated_by: gradMatch ? gradMatch[1].trim() : null,
+  };
+}
 
 function loadPatterns(p) {
   const text = readIf(p.patterns);
-  const out = [];
+  const matches = [];
   let m;
   PATTERN_RE.lastIndex = 0;
   while ((m = PATTERN_RE.exec(text)) !== null) {
+    matches.push({ m, index: m.index });
+  }
+  const out = [];
+  for (let i = 0; i < matches.length; i++) {
+    const { m: cur, index } = matches[i];
+    const nextIdx = i + 1 < matches.length ? matches[i + 1].index : text.length;
+    const sectionText = text.slice(index, nextIdx);
+    const meta = parsePatternSectionMeta(sectionText, cur[8]);
     out.push({
-      title: m[1].trim(),
-      promoted: m[2],
-      occurrences: +m[4],
-      agents: m[5].split(/[, ]+/).map((a) => a.replace(/^@+/, '').trim()).filter(Boolean),
-      last_seen: m[7] || m[3] || m[2],
-      rawHeader: m[0],
+      title: cur[1].trim(),
+      promoted: cur[2],
+      occurrences: +cur[4],
+      agents: cur[5].split(/[, ]+/).map((a) => a.replace(/^@+/, '').trim()).filter(Boolean),
+      last_seen: cur[7] || cur[3] || cur[2],
+      rawHeader: cur[0],
+      rawSection: sectionText,
+      kind: meta.kind,
+      enforced_by: meta.enforced_by,
+      status: meta.status,
+      graduated_by: meta.graduated_by,
     });
   }
   return out;
@@ -263,23 +293,52 @@ function promotePattern(p, args) {
   const seen = flag(args, 'last-seen', today());
   if (Number.isNaN(Date.parse(seen))) throw new Error(`Invalid --last-seen date: ${seen}`);
 
+  const rawKind = flag(args, 'kind', null);
+  const kind = rawKind ? String(rawKind).toLowerCase().trim() : null;
+  if (kind && !VALID_PATTERN_KINDS.has(kind)) {
+    throw new Error(`Invalid --kind "${rawKind}": expected judgment or checkable`);
+  }
+  const rawEnforced = flag(args, 'enforced-by', null);
+  const enforcedBy = rawEnforced ? cleanText(rawEnforced).trim() : null;
+
   return withLock(p.lock, () => {
     const patterns = loadPatterns(p);
     const existing = patterns.find((x) => x.title.toLowerCase() === title.toLowerCase());
     let text = readIf(p.patterns) || '# Patterns & Conventions\n\n';
+    const effectiveKind = kind || (existing ? existing.kind : 'judgment');
+    const effectiveEnforced = enforcedBy || (existing ? existing.enforced_by : null);
     if (existing) {
       const nextOccurrences = Math.max(existing.occurrences, occurrences);
       const nextSeen = existing.last_seen > seen ? existing.last_seen : seen;
       const mergedAgents = [...new Set([...existing.agents, ...agents])];
-      const newHeader = `### [PATTERN] ${existing.title} [promoted: ${existing.promoted}] [date: ${nextSeen}] [occurrences: ${nextOccurrences}] [agents: ${mergedAgents.join(', ')}] [agent: @self-learning] [last_seen: ${nextSeen}]`;
-      text = text.replace(existing.rawHeader, () => newHeader);
+      const gradTag = existing.graduated_by ? ` [GRADUATED: ${existing.graduated_by}]` : '';
+      const newHeader = `### [PATTERN] ${existing.title} [promoted: ${existing.promoted}] [date: ${nextSeen}] [occurrences: ${nextOccurrences}] [agents: ${mergedAgents.join(', ')}] [agent: @self-learning] [last_seen: ${nextSeen}]${gradTag}`;
+      let nextSection = existing.rawSection.replace(existing.rawHeader, () => newHeader);
+      if (kind) {
+        if (/^\*\*Kind:\*\*/im.test(nextSection)) {
+          nextSection = nextSection.replace(/^\*\*Kind:\*\*.*$/im, `**Kind:** ${effectiveKind}`);
+        } else {
+          nextSection = nextSection.replace(/(\*\*Status:\*\*.*)/im, `**Kind:** ${effectiveKind}\n$1`);
+        }
+      }
+      if (enforcedBy) {
+        if (/^\*\*Enforced-By:\*\*/im.test(nextSection)) {
+          nextSection = nextSection.replace(/^\*\*Enforced-By:\*\*.*$/im, `**Enforced-By:** ${effectiveEnforced}`);
+        } else {
+          nextSection = nextSection.replace(/(\*\*Status:\*\*.*)/im, `**Enforced-By:** ${effectiveEnforced}\n$1`);
+        }
+      }
+      text = text.replace(existing.rawSection, () => nextSection);
     } else {
       const d = today();
-      text += `\n### [PATTERN] ${title} [promoted: ${d}] [date: ${seen}] [occurrences: ${occurrences}] [agents: ${agents.join(', ')}] [agent: @self-learning] [last_seen: ${seen}]\n\n**Status:** active\n`;
+      const metaLines = [`**Kind:** ${effectiveKind}`];
+      if (effectiveEnforced) metaLines.push(`**Enforced-By:** ${effectiveEnforced}`);
+      metaLines.push('**Status:** active');
+      text += `\n### [PATTERN] ${title} [promoted: ${d}] [date: ${seen}] [occurrences: ${occurrences}] [agents: ${agents.join(', ')}] [agent: @self-learning] [last_seen: ${seen}]\n\n${metaLines.join('\n')}\n`;
     }
     atomicWrite(p.patterns, text);
     refreshWitnessIfActive(p, p.patterns);
-    return { title, created: !existing, occurrences, agents };
+    return { title, created: !existing, occurrences, agents, kind: effectiveKind, enforced_by: effectiveEnforced };
   });
 }
 
@@ -313,6 +372,12 @@ function promoteInstinct(p, args) {
   if (!title) throw new Error('promote-instinct requires --pattern=...');
   const pattern = loadPatterns(p).find((x) => x.title.toLowerCase() === title.toLowerCase());
   if (!pattern) throw new Error(`Pattern not found: ${title}`);
+  if (pattern.status === 'graduated') {
+    throw new Error(`Pattern already graduated to deterministic check: ${pattern.enforced_by || pattern.title}`);
+  }
+  if (pattern.kind === 'checkable') {
+    throw new Error(`Checkable pattern "${pattern.title}" must graduate to a deterministic check via --enforced-by and graduate-check, not instincts.md`);
+  }
   const promotedMs = Date.parse(pattern.promoted);
   if (!Number.isFinite(promotedMs)) throw new Error(`Invalid pattern promoted date: ${pattern.promoted}`);
   const ageDays = (Date.now() - promotedMs) / DAY;
@@ -468,10 +533,12 @@ function scan(p, args) {
   const patterns = loadPatterns(p);
   const stale = stalePatterns(p);
   const instinctCandidates = patterns.filter((x) => {
+    if (x.kind === 'checkable' || x.status === 'graduated') return false;
     const t = Date.parse(x.promoted);
     if (!Number.isFinite(t)) return false;
     return (Date.now() - t) / DAY >= 30 && countAdrRefs(p, x) >= 2;
   });
+  const graduation = graduateCheck(p, []);
   const digest = [
     '# Self-Learning Digest',
     '',
@@ -483,6 +550,9 @@ function scan(p, args) {
     `Curated patterns: ${patterns.length}`,
     `Instinct candidates (30d + 2 ADRs): ${instinctCandidates.length}`,
     `Stale patterns (last_seen > 90d, <3 recent occurrences): ${stale.length}`,
+    graduation.total_checkable === 0
+      ? 'Rule graduation rate: no checkable rules yet'
+      : `Rule graduation rate: ${(graduation.graduation_rate * 100).toFixed(0)}% (${graduation.graduated_count}/${graduation.total_checkable} graduated, ${graduation.ungraduated.length} ungraduated)`,
     '',
     '## Candidates',
     ...candidates.map((c) => `- ${c.title} — ${c.occurrences} episodes, ${c.agents.length} agents, ${c.spanDays.toFixed(0)}d span`),
@@ -493,7 +563,7 @@ function scan(p, args) {
   ].join('\n');
   atomicWrite(p.digest, digest);
   if (!has(args, 'quiet')) console.log(digest);
-  return { episodes: episodes.length, candidates: candidates.length, stale: stale.length, digest: p.digest };
+  return { episodes: episodes.length, candidates: candidates.length, stale: stale.length, graduation, digest: p.digest };
 }
 
 const DOMAIN_HINTS = [
@@ -569,6 +639,7 @@ function suggest(p, args) {
   const patterns = loadPatterns(p);
   const activeInstincts = instinctsSections(p).filter((s) => !s.demoted);
   const instinctCandidates = patterns.filter((x) => {
+    if (x.kind === 'checkable' || x.status === 'graduated') return false;
     const t = Date.parse(x.promoted);
     if (!Number.isFinite(t)) return false;
     const alreadyActive = activeInstincts.some((i) => i.title.toLowerCase() === x.title.toLowerCase());
@@ -615,6 +686,7 @@ function suggest(p, args) {
     }
   }
 
+  const grad = graduateCheck(p, []);
   const out = {
     since_days: sinceDays,
     episodes_scanned: episodes.length,
@@ -623,9 +695,192 @@ function suggest(p, args) {
     create_skill_candidates: createSkillCandidates,
     create_agent_candidates: createAgentCandidates,
     stale_patterns: stalePatterns(p).map((s) => ({ title: s.title, last_seen: s.last_seen, occurrences: s.occurrences })),
+    graduation: {
+      total_checkable: grad.total_checkable,
+      graduated_count: grad.graduated_count,
+      ungraduated_count: grad.ungraduated.length,
+      ready_to_prune_count: grad.ready_to_prune.length,
+      graduation_rate: grad.graduation_rate,
+      ungraduated: grad.ungraduated,
+    },
   };
   if (!has(args, 'quiet')) console.log(JSON.stringify(out, null, 2));
   return out;
+}
+
+function hasSubstantiveCheckCode(filePath) {
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const stripped = raw
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('//') && !l.startsWith('#'));
+  return stripped.length > 0;
+}
+
+function resolveSafeEnforcedPath(root, relPath) {
+  if (!relPath || typeof relPath !== 'string') return null;
+  const trimmed = relPath.trim();
+  if (!trimmed || path.isAbsolute(trimmed)) return null;
+  const rootResolved = path.resolve(root);
+  const target = path.resolve(rootResolved, trimmed);
+  const rel = path.relative(rootResolved, target);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+  const exists = fs.existsSync(target) && fs.statSync(target).isFile();
+  const valid = exists && hasSubstantiveCheckCode(target);
+  return { rel: rel.split(path.sep).join('/'), abs: target, exists, valid };
+}
+
+/**
+ * 03b DF-2: Verify every `checkable` pattern/instinct has a real enforced_by check
+ * and optionally prune prose entries once their deterministic check exists (--prune).
+ */
+function graduateCheck(p, args = []) {
+  const prune = has(args, 'prune');
+  const evaluate = () => {
+    const patterns = loadPatterns(p);
+    const activeInstincts = instinctsSections(p).filter((s) => !s.demoted);
+    const patternByTitle = new Map(patterns.map((x) => [x.title.toLowerCase(), x]));
+
+    const ungraduated = [];
+    const ready_to_prune = [];
+    const allCheckableTitles = new Set();
+    const ungraduatedTitles = new Set();
+    let graduated_count = 0;
+
+    for (const pat of patterns) {
+      if (pat.kind !== 'checkable') continue;
+      const normTitle = pat.title.toLowerCase();
+      allCheckableTitles.add(normTitle);
+      if (pat.status === 'graduated') {
+        graduated_count++;
+        continue;
+      }
+      const resolved = resolveSafeEnforcedPath(p.root, pat.enforced_by);
+      if (!resolved || !resolved.valid) {
+        ungraduatedTitles.add(normTitle);
+        ungraduated.push({
+          source: 'pattern',
+          title: pat.title,
+          enforced_by: pat.enforced_by || null,
+          reason: !pat.enforced_by
+            ? 'missing enforced_by check path'
+            : !resolved
+              ? `invalid or escaping enforced_by path: ${pat.enforced_by}`
+              : !resolved.exists
+                ? `enforced_by file missing: ${pat.enforced_by}`
+                : `enforced_by file contains no executable/substantive check: ${pat.enforced_by}`,
+        });
+      } else {
+        ready_to_prune.push({
+          source: 'pattern',
+          title: pat.title,
+          enforced_by: resolved.rel,
+        });
+      }
+    }
+
+    const active_checkable_instincts = [];
+    for (const ins of activeInstincts) {
+      const meta = parsePatternSectionMeta(ins.body, '');
+      const linkedPat = patternByTitle.get(ins.title.toLowerCase());
+      const kind = meta.kind !== 'judgment' ? meta.kind : (linkedPat ? linkedPat.kind : 'judgment');
+      if (kind !== 'checkable') continue;
+      const normTitle = ins.title.toLowerCase();
+      allCheckableTitles.add(normTitle);
+      const enforcedRaw = meta.enforced_by || (linkedPat ? linkedPat.enforced_by : null);
+      const resolved = resolveSafeEnforcedPath(p.root, enforcedRaw);
+      if (!resolved || !resolved.valid) {
+        ungraduatedTitles.add(normTitle);
+        ungraduated.push({
+          source: 'instinct',
+          id: ins.id,
+          title: ins.title,
+          enforced_by: enforcedRaw || null,
+          reason: !enforcedRaw
+            ? 'missing enforced_by check path'
+            : !resolved
+              ? `invalid or escaping enforced_by path: ${enforcedRaw}`
+              : !resolved.exists
+                ? `enforced_by file missing: ${enforcedRaw}`
+                : `enforced_by file contains no executable/substantive check: ${enforcedRaw}`,
+        });
+      } else {
+        active_checkable_instincts.push({
+          id: ins.id,
+          title: ins.title,
+          enforced_by: resolved.rel,
+          section: ins,
+        });
+        ready_to_prune.push({
+          source: 'instinct',
+          id: ins.id,
+          title: ins.title,
+          enforced_by: resolved.rel,
+        });
+      }
+    }
+
+    const pruned = [];
+    if (prune && (ready_to_prune.length > 0 || active_checkable_instincts.length > 0)) {
+      if (fs.existsSync(p.patterns)) {
+        let patText = readIf(p.patterns);
+        let patChanged = false;
+        for (const pat of patterns) {
+          if (pat.kind !== 'checkable' || pat.status === 'graduated') continue;
+          const resolved = resolveSafeEnforcedPath(p.root, pat.enforced_by);
+          if (!resolved || !resolved.valid) continue;
+          const gradTag = ` [GRADUATED: ${resolved.rel}]`;
+          const nextHeader = /\[GRADUATED:/i.test(pat.rawHeader) ? pat.rawHeader : `${pat.rawHeader}${gradTag}`;
+          let nextSection = pat.rawSection.replace(pat.rawHeader, () => nextHeader);
+          if (/^\*\*Status:\*\*/im.test(nextSection)) {
+            nextSection = nextSection.replace(/^\*\*Status:\*\*.*$/im, '**Status:** graduated');
+          } else {
+            nextSection = nextSection.trimEnd() + '\n**Status:** graduated\n';
+          }
+          patText = patText.replace(pat.rawSection, () => nextSection);
+          patChanged = true;
+          graduated_count++;
+          pruned.push({ source: 'pattern', title: pat.title, enforced_by: resolved.rel });
+        }
+        if (patChanged) {
+          atomicWrite(p.patterns, patText);
+          refreshWitnessIfActive(p, p.patterns);
+        }
+      }
+
+      if (active_checkable_instincts.length > 0 && fs.existsSync(p.instincts)) {
+        let insText = readIf(p.instincts);
+        for (const item of active_checkable_instincts) {
+          const moved = `### [${item.id}] ${item.title}\n**Graduated:** ${today()} — Enforced by \`${item.enforced_by}\`\n**Status:** graduated\n\n`;
+          insText = insText.replace(item.section.raw, () => '');
+          if (insText.includes('## Demoted Instincts')) {
+            insText = insText.replace('## Demoted Instincts', () => '## Demoted Instincts\n\n' + moved);
+          } else {
+            insText = insText.replace(/\s*$/, '') + '\n\n## Demoted Instincts\n\n' + moved;
+          }
+          pruned.push({ source: 'instinct', id: item.id, title: item.title, enforced_by: item.enforced_by });
+        }
+        atomicWrite(p.instincts, insText);
+        refreshWitnessIfActive(p, p.instincts);
+      }
+    }
+
+    const totalCheckableItems = allCheckableTitles.size;
+    const enforcedCount = Math.max(0, totalCheckableItems - ungraduatedTitles.size);
+    const graduation_rate = totalCheckableItems === 0 ? null : Number((enforcedCount / totalCheckableItems).toFixed(3));
+
+    return {
+      total_checkable: totalCheckableItems,
+      graduated_count,
+      ungraduated,
+      ready_to_prune: prune ? [] : ready_to_prune,
+      pruned,
+      graduation_rate,
+    };
+  };
+
+  return prune ? withLock(p.lock, evaluate) : evaluate();
 }
 
 function main() {
@@ -648,6 +903,12 @@ function main() {
     case 'promote-instinct': console.log(JSON.stringify(promoteInstinct(p, args), null, 2)); break;
     case 'demote-instinct': console.log(JSON.stringify(demoteInstinct(p, args), null, 2)); break;
     case 'demote': console.log(JSON.stringify(demoteInstinct(p, args), null, 2)); break;
+    case 'graduate-check': {
+      const res = graduateCheck(p, args);
+      if (!has(args, 'quiet')) console.log(JSON.stringify(res, null, 2));
+      if (res.ungraduated.length > 0) process.exitCode = 1;
+      break;
+    }
     case 'scan': console.log(JSON.stringify(scan(p, args), null, 2)); break;
     case 'scan-patterns': {
       if (has(args, 'stale')) {
@@ -665,7 +926,7 @@ function main() {
     case 'episode': console.log(JSON.stringify(recordEpisode(p, args), null, 2)); break;
     case 'auto-capture': console.log(JSON.stringify(autoCapture(p, args), null, 2)); break;
     default:
-      console.log('Usage: self_learn.js scan-episodes|find-patterns|promote-pattern|promote-instinct|demote-instinct|scan|scan-patterns [--stale]|instinct-cost [--since=7d]|citation-rate [--since=14d]|suggest [--since=30d]|episode|auto-capture [--root DIR]');
+      console.log('Usage: self_learn.js scan-episodes|find-patterns|promote-pattern|promote-instinct|demote-instinct|graduate-check [--prune]|scan|scan-patterns [--stale]|instinct-cost [--since=7d]|citation-rate [--since=14d]|suggest [--since=30d]|episode|auto-capture [--root DIR]');
       process.exit(2);
   }
 }
@@ -676,5 +937,5 @@ module.exports = {
   paths, parseEpisodes, findPatternCandidates, loadPatterns, promotePattern,
   promoteInstinct, demoteInstinct, stalePatterns, instinctCost, citationRate,
   scan, countAdrRefs, recordEpisode, autoCapture, inferDomain, safeTitle,
-  safeAgent, syncPatternsFromEpisodes, clusterKey, suggest,
+  safeAgent, syncPatternsFromEpisodes, clusterKey, suggest, graduateCheck,
 };

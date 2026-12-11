@@ -24,8 +24,10 @@ QA is a hard gate. Security and performance are conditional gates. They can run 
 
 **Loop limit:** Max 2 QA-dev cycles per bug. If same bug resurfaces after 2 fix attempts, escalate to `@tech-lead`.
 
-**Output:** `artifacts/output/05-execution/quality/test-report.md`
-Structure: `Test Run Summary, Pass/Fail by Suite, Open Defects, Release Recommendation`
+**Output:** `artifacts/output/05-execution/quality/test-report.md` (and `qa-report.md` when signing off)
+Structure: `Test Run Summary, Pass/Fail by Suite, Open Defects, Release Recommendation` — plus `## Behavioral Proof` (`Driver:`, `Exit:`, `Evidence:`, and a **User-Facing State Transitions** summary against `feature-map.md`) whenever runtime or UI behavior changed. Pass `--require-behavioral-proof` to `qa_check.js` (or set `Runtime-Change: yes` in `qa-report.md`) for runtime/UI releases.
+
+**Bug-fix evidence:** A bug fix needs baseline-broken evidence, a root-cause note, the fix, and the same path passing twice. If a cheap local test exists, the failing regression test comes first. If the path is expensive, use a scripted or live repro and say why no failing test was practical. A green suite alone does not prove the reported bug was fixed.
 
 Record completion:
 ```bash
@@ -116,7 +118,7 @@ Write `artifacts/output/05-execution/quality/qa-signoff.md` from
 `.agents/skills/develop/templates/qa-signoff.md`.
 
 **Gate token:** `node .agents/scripts/qa_check.js` — the single fail-closed validator for this
-step (F2.23/F2.26). `orchestrator_state.js next` imports the same module before advancing out
+step. `orchestrator_state.js next` imports the same module before advancing out
 of `execution`, so a missing, stale, unsigned, or solo-mode sign-off blocks the advance. It
 parses the verdict, cross-checks it against `qa-report.md`, recomputes the content+mtime
 signature, checks today's date, and verifies cited evidence. Generate the signature with

@@ -68,8 +68,8 @@ Follow the strict **Red-Green-Refactor** cycle alongside your code:
 *   **Wire-Level vs. Internal Mocking Boundary:** Wire-level I/O simulation (e.g. MSW, local Node `http.createServer`, testcontainers) is legitimate and expected when testing boundary adapters against external systems. The Anti-Mock ban applies strictly to mocking *internal domain class methods*.
 *   **Demonstrated Red on Disk:** Boundary adapters (DBs, network APIs, IPC) MUST have contract tests with negative fault injection (timeouts, 429s, disk errors) proving the failure handlers trip.
 
-### Step 7: Minimal, Non-Obvious Comments
-Do NOT add comments for obvious code. Let clean structure and descriptive variables speak for themselves. Add comments only to explain "why" a non-obvious workaround, algorithm, or mathematical scale is used.
+### Step 7: Minimal, Invariant-Only Comments (Hygiene)
+Do NOT add comments for obvious code, and do **not** leave unlinked workaround/excuse comments (`HACK`, `FIXME`, `workaround`, or `setTimeout`/`requestAnimationFrame` timing excuses). Either fix the root cause or cite a tracked ADR/issue (`ADR-NNN` / `#NNN`). Add comments only to explain *why* a non-obvious invariant, protocol constraint, or algorithm exists.
 
 ### Step 8: Verify via Static Analysis
 Verify your implementation's static correctness by running linting and type-checking directly:
@@ -91,7 +91,10 @@ Before declaring a task complete and handing it over to downstream agents, verif
 *   [ ] **Linting & Code Style:** Linter and syntax checks pass cleanly with zero errors (`npm run lint`).
 *   [ ] **Type Safety:** Compilation and type-checks pass completely (`npm run typecheck`).
 *   [ ] **Regression Safeguard:** The full pre-existing test suite passes with no regressions.
+*   [ ] **Repo-Local Guardrails & Comment Hygiene:** Import boundaries and banned-API rules (`.agents/templates/architecture/repo-guardrails-template.md`) are respected; zero unlinked workaround/excuse comments.
+*   [ ] **Behavioral Proof:** For runtime/UI changes, the running app was exercised via the feature map driver (`.agents/templates/product/feature-map-template.md`) and proof + state transitions are attached.
 *   [ ] **ADR Compliance:** Code complies with all active architectural designs (ADRs).
+*   [ ] **Deterministic-First Graduation & Clean Shipped Docs:** Any recurring machine-checkable defect graduates into a deterministic lint, hook, or test rule (`self_learn.js graduate-check`), and shipped `.agents/` files carry zero internal plan or task IDs (`corpus_hygiene.js`).
 *   [ ] **Deliverable Hand-off:** Submit a Pull Request (PR) and invoke `@code-reviewer` for review.
 
 ---
@@ -122,7 +125,7 @@ Before declaring a task complete and handing it over to downstream agents, verif
 
 ---
 
-## 6. Iteration Filter & Phase Boundary (Review 10 / 02n)
+## 6. Iteration Filter & Phase Boundary
 
 **The 2-Tier Iteration Filter** — when something new is discovered mid-build:
 - **Tier 1 — Code & unit tests only:** local code survival (debounce, 429 retry, spinner). Zero spec overhead — the test is the spec.

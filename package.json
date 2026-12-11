@@ -26,7 +26,7 @@
     "eval:scenarios": "node tools/eval/gate-scenarios.js",
     "eval:baseline": "node bin/vespyr-eval.js record-baseline --mock --baseline artifacts/evals/mock-baseline.json",
     "sync-docs": "node bin/cli.js --sync-docs",
-    "lint": "node --check bin/cli.js && node --check bin/vespyr-eval.js && node --check tools/eval/runner.js",
+    "lint": "node --check bin/cli.js && node --check bin/vespyr-eval.js && node --check tools/eval/runner.js && node .agents/scripts/lib/corpus_hygiene.js && node .agents/scripts/spec_check.js && node .agents/scripts/validate_frontmatter.js",
     "typecheck": "node --check bin/cli.js",
     "validate:frontmatter": "node .agents/scripts/validate_frontmatter.js",
     "worktree:create": "node .agents/scripts/worktree.js create",

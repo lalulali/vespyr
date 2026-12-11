@@ -229,6 +229,85 @@ function runCheck(dir) {
   return failed === 0 ? 0 : 1;
 }
 
+const CORE_ENTRY_FILES = [
+  'active-decisions.md',
+  'lessons-learned.md',
+  'patterns-and-conventions.md',
+  'blockers-and-risks.md',
+  'project-context.md',
+  'teaching-style.md',
+];
+
+function countBracketedHeaders(filePath) {
+  if (!fs.existsSync(filePath)) return 0;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  let count = 0;
+  for (const line of lines) {
+    if (/^###\s+\[/.test(line)) count++;
+  }
+  return count;
+}
+
+/** 03c Task 3.2: Count active entries across non-archive core memory files. */
+function countActiveEntries(dir) {
+  let total = 0;
+  for (const name of CORE_ENTRY_FILES) {
+    total += countBracketedHeaders(path.join(dir, name));
+  }
+  return total;
+}
+
+/** 03c Task 3.2: Count archived entries in archive/index.ndjson (or archive markdown fallback). */
+function countArchivedEntries(dir) {
+  const ndjsonPath = path.join(dir, 'archive', 'index.ndjson');
+  if (fs.existsSync(ndjsonPath)) {
+    let total = 0;
+    for (const line of fs.readFileSync(ndjsonPath, 'utf8').split(/\r?\n/)) {
+      const s = line.trim();
+      if (!s) continue;
+      try {
+        const obj = JSON.parse(s);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj) && obj.id) total++;
+      } catch { /* corrupt lines flagged by checkArchiveIndex */ }
+    }
+    return total;
+  }
+  let total = 0;
+  for (const f of collectFiles(dir)) {
+    if (f.kind === 'entry' && f.rel.startsWith('archive/')) {
+      total += countBracketedHeaders(f.path);
+    }
+  }
+  return total;
+}
+
+/**
+ * 03c Task 3.2: Two-phase zero-loss compaction reconciliation:
+ * Active_Post + Archived_Post === Active_Pre + Archived_Pre.
+ */
+function reconcileCompaction({ dir = DEFAULT_DIR, preActive, preArchived }) {
+  const preA = Number(preActive);
+  const preAr = Number(preArchived);
+  if (!Number.isInteger(preA) || preA < 0 || !Number.isInteger(preAr) || preAr < 0) {
+    throw new Error('reconcileCompaction requires non-negative integer preActive and preArchived');
+  }
+  const postActive = countActiveEntries(dir);
+  const postArchived = countArchivedEntries(dir);
+  const expectedTotal = preA + preAr;
+  const actualTotal = postActive + postArchived;
+  const delta = actualTotal - expectedTotal;
+  return {
+    ok: delta === 0,
+    preActive: preA,
+    preArchived: preAr,
+    postActive,
+    postArchived,
+    expectedTotal,
+    actualTotal,
+    delta,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Witness registry (F2.16) — gitignored, machine-local, SHA-256 fingerprints.
 // ---------------------------------------------------------------------------
@@ -402,6 +481,8 @@ function main() {
   if (args.includes('--help') || args.includes('-h')) {
     console.log(`Usage:
   node memory_check.js check [--dir artifacts/memory] [--root DIR]
+  node memory_check.js snapshot [--dir artifacts/memory] [--root DIR]
+  node memory_check.js reconcile --pre-active N --pre-archived M [--dir artifacts/memory] [--root DIR] [--json]
   node memory_check.js sign <file> [<file> ...] [--root DIR]
   node memory_check.js verify <file> [<file> ...] [--root DIR]
   node memory_check.js list [--root DIR]
@@ -415,11 +496,52 @@ First integrity warning is informational; the second on the same file blocks.`);
   const cmd = args[0] && !args[0].startsWith('--') ? args[0] : 'check';
   let dir = DEFAULT_DIR;
   let root = process.cwd();
+  let preActive = null;
+  let preArchived = null;
+  let json = false;
   const files = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--dir') dir = args[++i];
     else if (args[i] === '--root') root = path.resolve(args[++i]);
+    else if (args[i] === '--pre-active') preActive = Number(args[++i]);
+    else if (args[i] === '--pre-archived') preArchived = Number(args[++i]);
+    else if (args[i] === '--json') json = true;
     else if (i > 0 && !args[i].startsWith('--')) files.push(args[i]);
+  }
+  const resolvedDir = path.isAbsolute(dir) ? dir : path.resolve(root, dir);
+
+  if (cmd === 'snapshot') {
+    if (!fs.existsSync(resolvedDir)) {
+      console.error(`Directory not found: ${resolvedDir}`);
+      process.exit(1);
+    }
+    const snap = {
+      active: countActiveEntries(resolvedDir),
+      archived: countArchivedEntries(resolvedDir),
+    };
+    console.log(JSON.stringify(snap));
+    process.exit(0);
+  }
+
+  if (cmd === 'reconcile') {
+    if (!fs.existsSync(resolvedDir)) {
+      console.error(`Directory not found: ${resolvedDir}`);
+      process.exit(1);
+    }
+    try {
+      const res = reconcileCompaction({ dir: resolvedDir, preActive, preArchived });
+      if (json) {
+        console.log(JSON.stringify(res, null, 2));
+      } else if (res.ok) {
+        console.log(`✓ Compaction reconciled: active(${res.postActive}) + archived(${res.postArchived}) == pre(${res.expectedTotal})`);
+      } else {
+        console.error(`✗ Compaction mismatch: active(${res.postActive}) + archived(${res.postArchived}) = ${res.actualTotal}, expected ${res.expectedTotal} (delta ${res.delta})`);
+      }
+      process.exit(res.ok ? 0 : 1);
+    } catch (e) {
+      console.error(e.message);
+      process.exit(2);
+    }
   }
 
   if (cmd === 'sign' || cmd === 'verify') {
@@ -435,11 +557,11 @@ First integrity warning is informational; the second on the same file blocks.`);
     process.exit(2);
   }
 
-  if (!fs.existsSync(dir)) {
-    console.error(`Directory not found: ${dir}`);
+  if (!fs.existsSync(resolvedDir)) {
+    console.error(`Directory not found: ${resolvedDir}`);
     process.exit(1);
   }
-  const structureCode = runCheck(dir);
+  const structureCode = runCheck(resolvedDir);
   const witnessCode = runWitnessCheck(root);
   process.exit(structureCode !== 0 ? structureCode : witnessCode);
 }
@@ -449,6 +571,9 @@ if (require.main === module) main();
 module.exports = {
   runCheck,
   collectFiles,
+  countActiveEntries,
+  countArchivedEntries,
+  reconcileCompaction,
   signFiles,
   verifyFiles,
   verifyOne,

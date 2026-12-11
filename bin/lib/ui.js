@@ -10,7 +10,108 @@ const { R } = require("./state.js");
 const { log } = require("./logger.js");
 const { ADAPTERS: HARNESS_ADAPTERS } = require("./harnesses/index.js");
 
-function createUi({ VERSION, ASCII_ART, IS_TTY = process.stdout.isTTY, wizardState = {} }) {
+function createUi({ VERSION, ASCII_ART, IS_TTY = Boolean(process.stdout && process.stdout.isTTY), wizardState = {} }) {
+let inTui = false;
+let exitHookRegistered = false;
+
+function ensureExitRestore() {
+	if (exitHookRegistered) return;
+	exitHookRegistered = true;
+	process.once("exit", () => {
+		if (inTui && IS_TTY) {
+			process.stdout.write("\x1b[?25h\x1b[?1049l");
+			inTui = false;
+		}
+	});
+}
+
+function enterTui() {
+	if (!IS_TTY || inTui) return;
+	inTui = true;
+	ensureExitRestore();
+	process.stdout.write("\x1b[?1049h\x1b[2J\x1b[H");
+}
+
+function leaveTui() {
+	if (!IS_TTY || !inTui) return;
+	inTui = false;
+	process.stdout.write("\x1b[?25h\x1b[?1049l");
+}
+
+function isInTui() {
+	return inTui;
+}
+
+/**
+ * Truncate a single terminal line to `maxWidth` visible columns while keeping
+ * ANSI SGR escape codes intact and emitting a trailing reset if styled.
+ */
+function truncateAnsi(str, maxWidth) {
+	const text = String(str ?? "");
+	if (maxWidth <= 0) return "";
+	let vis = 0;
+	let out = "";
+	let hasAnsi = false;
+	let i = 0;
+	while (i < text.length) {
+		if (text[i] === "\x1b" && text[i + 1] === "[") {
+			const end = text.indexOf("m", i + 2);
+			if (end !== -1 && end - i <= 24) {
+				hasAnsi = true;
+				out += text.slice(i, end + 1);
+				i = end + 1;
+				continue;
+			}
+		}
+		if (vis >= maxWidth) {
+			// Replace last visible character with ellipsis so line never wraps
+			let trimmed = out;
+			let popped = false;
+			for (let j = trimmed.length - 1; j >= 0; j--) {
+				if (trimmed[j] === "m") {
+					const esc = trimmed.lastIndexOf("\x1b[", j);
+					if (esc !== -1) {
+						j = esc;
+						continue;
+					}
+				}
+				trimmed = trimmed.slice(0, j) + trimmed.slice(j + 1);
+				popped = true;
+				break;
+			}
+			out = (popped ? trimmed : out) + "…";
+			if (hasAnsi) out += "\x1b[0m";
+			return out;
+		}
+		out += text[i];
+		vis++;
+		i++;
+	}
+	return out;
+}
+
+/**
+ * Render an entire TUI screen atomically in place (`\x1b[H` + per-line `\x1b[K`
+ * + trailing `\x1b[J`) without `\x1b[2J` scrollback flicker.
+ */
+function renderFrame(lines, { showCursor = false } = {}) {
+	if (!IS_TTY) return;
+	const cols = Math.max(20, (process.stdout.columns || 80) - 1);
+	const flatLines = [];
+	for (const item of lines) {
+		for (const sub of String(item ?? "").split(/\r?\n/)) {
+			flatLines.push(truncateAnsi(sub, cols));
+		}
+	}
+	const cursorSeq = showCursor ? "\x1b[?25h" : "\x1b[?25l";
+	let buf = `\x1b[H${cursorSeq}`;
+	for (const line of flatLines) {
+		buf += `${line}\x1b[K\n`;
+	}
+	buf += "\x1b[J";
+	process.stdout.write(buf);
+}
+
 function printSummary(targetDir, selections) {
 	const agentsDir = path.join(targetDir, ".agents", "agents");
 	let count = 0;
@@ -93,6 +194,7 @@ function setupSignalHandler(targetDir, opts = {}) {
 		}
 	})();
 	const handler = () => {
+		leaveTui();
 		const isFreshSession = !R.dryRun && R.installed && !existedBefore;
 		if (isFreshSession) {
 			try {
@@ -153,7 +255,7 @@ function clearScreen() {
 	if (IS_TTY) process.stdout.write("\x1b[2J\x1b[H");
 }
 
-function printWizardSummary() {
+function getWizardSummaryLines() {
 	const lines = [];
 	if (wizardState.harnesses !== undefined) {
 		lines.push(
@@ -175,14 +277,39 @@ function printWizardSummary() {
 	if (wizardState.languageArtifacts !== undefined) {
 		lines.push(`  Artifacts language: ${wizardState.languageArtifacts}`);
 	}
+	if (wizardState.externalSkills !== undefined) {
+		lines.push(
+			`  External skills: ${wizardState.externalSkills.length ? wizardState.externalSkills.join(", ") : "none"}`,
+		);
+	}
+	if (lines.length === 0) return [];
+	return [
+		`  \x1b[2m── Current Selections ──\x1b[0m`,
+		...lines,
+		`  \x1b[2m────────────────────────\x1b[0m`,
+	];
+}
+
+function printWizardSummary() {
+	const lines = getWizardSummaryLines();
 	if (lines.length > 0) {
-		process.stdout.write(`\n  \x1b[2m── Current Selections ──\x1b[0m\n`);
-		lines.forEach((l) => process.stdout.write(l + "\n"));
-		process.stdout.write(`  \x1b[2m────────────────────────\x1b[0m\n`);
+		process.stdout.write("\n" + lines.join("\n") + "\n");
 	}
 }
 
-	return { printSummary, setupSignalHandler, teardownSignalHandler, clearScreen, printWizardSummary };
+	return {
+		printSummary,
+		setupSignalHandler,
+		teardownSignalHandler,
+		clearScreen,
+		printWizardSummary,
+		getWizardSummaryLines,
+		enterTui,
+		leaveTui,
+		isInTui,
+		renderFrame,
+		truncateAnsi,
+	};
 }
 
 module.exports = { createUi };

@@ -17,6 +17,8 @@
     },
     "skill": {
       "analyze-data": "allow",
+      "arena": "allow",
+      "authorized-pentest-engagement": "allow",
       "brainstorming": "allow",
       "craft-lesson": "allow",
       "create-agent": "allow",
@@ -30,10 +32,13 @@
       "elicitation": "allow",
       "empathy-map": "allow",
       "explore-idea": "allow",
+      "formal-verification": "allow",
       "grill-me": "allow",
       "help-me": "allow",
       "humanize": "allow",
+      "in-your-own-words": "allow",
       "incident": "allow",
+      "issue-triage": "allow",
       "iterate": "allow",
       "journey-map": "allow",
       "jtbd": "allow",
@@ -53,13 +58,17 @@
       "round-table": "allow",
       "self-learning": "allow",
       "shape-up": "allow",
+      "show-me-your-work": "allow",
       "shut-up": "allow",
+      "statechart": "allow",
       "status": "allow",
+      "synthetic-consumers": "allow",
       "teach-me": "allow",
       "test": "allow",
       "unpack-problem": "allow",
       "validate-idea": "allow",
-      "validation-patterns": "allow"
+      "validation-patterns": "allow",
+      "verification-harness": "allow"
     }
   },
   "mcp": {

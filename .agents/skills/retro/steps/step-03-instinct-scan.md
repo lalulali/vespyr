@@ -9,7 +9,7 @@ output_contract:
 
 # Step 3 — Instinct Scan
 
-Review execution quality, team process, product alignment, and architecture. Surface instinct candidates — patterns stable 30+ days with 2+ ADR refs that should become conventions.
+Review execution quality, team process, product alignment, and architecture. Surface instinct candidates — `judgment` patterns stable 30+ days with 2+ ADR refs that should become prose conventions — and run `node .agents/scripts/self_learn.js graduate-check` so `checkable` patterns move into deterministic lints/hooks/tests and are pruned from `instincts.md` once enforced.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js begin --skill retro --step 3`
 ## 3a. Execution Review

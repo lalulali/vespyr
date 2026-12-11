@@ -165,9 +165,10 @@ Add the new agent to every catalog that lists personas:
    node .agents/scripts/validate_frontmatter.js
    ```
    The agent file must appear in the pass list (required fields, identity block, response format).
-2. Confirm the persona is present in the roster (`resolve_agents.js` lists all agents and ignores arguments):
+2. Confirm the persona is present in the roster (`resolve_agents.js` lists all agents and ignores arguments) and passes corpus hygiene:
    ```bash
    node .agents/scripts/resolve_agents.js
+   node .agents/scripts/lib/corpus_hygiene.js
    ```
 3. Load the persona in the harness (`@.agents/agents/<name>.md`) and smoke-test one invocation.
 4. Confirm the identity block, socratic stance, and citation protocol are present.

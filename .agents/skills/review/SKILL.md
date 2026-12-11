@@ -2,8 +2,8 @@
 name: review
 description: Standalone code review on current changes — outside the dev loop. Use when the user says "review my changes", "check this PR", "is this code following our patterns", or invokes /review for a review without the full /develop workflow.
 metadata:
-  version: "1.0"
-  last_updated: "2026-09-30"
+  version: "1.1"
+  last_updated: "2026-12-10"
 ---
 
 # Review — Standalone Code Review
@@ -40,7 +40,7 @@ Use git to find changed files:
 Run git diff --name-only HEAD~1 (or appropriate range)
 ```
 
-### Step 3: Orphan-AC sweep (02o parity)
+### Step 3: Orphan-AC sweep (parity)
 
 Run the same coverage sweep the in-loop reviewer runs at `develop` **step 06a (fidelity review)**, so a standalone review is not weaker than the in-loop one:
 
@@ -57,7 +57,11 @@ Check each changed file for:
 - **Security:** Input validation, auth flows, data exposure
 - **Performance:** N+1 queries, unnecessary allocations, hot paths
 - **Patterns:** Adherence to project conventions from `patterns-and-conventions.md`
-- **Tests:** Coverage of new/changed logic
+- **Deterministic Guardrails & Hygiene:** Verify adherence to the repo's filled guardrails file (scaffolded from `.agents/templates/architecture/repo-guardrails-template.md`), confirm the `stop:check-console-log` hook's excuse-comment findings (`.agents/scripts/lib/excuse_comment_check.js`), and if a finding recurs twice, recommend an API boundary fix or deterministic lint/test rule instead of prose
+- **Tests:** Coverage of new/changed logic (plus Behavioral Proof for runtime/UI changes)
+- **Comment debt:** Comments that restate the code, and workaround or timer-deferral comments with no ADR or issue link. Constraint comments (`do not remove`, `talk to X`) stay until the constraint is encoded or resolved.
+- **Bug-fix evidence:** A fix PR must show baseline-broken evidence, a root-cause note, fix evidence and a link to the repro. Re-run the repro when it is cheap; otherwise mark the claim `unverified` in the finding. A green suite alone is not proof the bug was fixed.
+- **Measurement claims:** A performance or cost claim must name the limiter, run count, range and whether the work actually ran. A single unqualified number is not evidence.
 
 ### Step 5: Report
 
@@ -75,6 +79,8 @@ Any one halts the review and escalates to `@tech-lead`:
   an empty diff is a green with nothing behind it.
 - **A security finding rated Critical or High.** Report it and stop; do not continue the checklist
   past it as though it were one finding among many.
+- **A bug-fix PR has no baseline-broken proof or no fix proof.** Report it as blocking and stop;
+  a green suite is not a reproduction.
 - **The orphan-AC sweep cannot run.** `req_to_impl_check.js` exits **2** in two cases, and both are
   fail-closed rather than a pass: `artifacts/output/03-strategy/user-stories.md` is **absent**, or it
   is present but contains **no `AC-###` ids at all** — a sweep over zero criteria is not a clean

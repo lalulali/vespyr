@@ -15,7 +15,7 @@ Confirm the user prompt states all three:
 - **Boundary constraints** — platform invariants, design-system constraints, breakpoints in/out of scope
 - **Target decision** — the decision this design work informs
 
-## 2. Staleness Hook (all modes — 02n.1)
+## 2. Staleness Hook (all modes)
 Before mode routing, run the deterministic baseline hash check:
 
 ```bash
@@ -26,7 +26,7 @@ node .agents/scripts/step0_staleness.js --report artifacts/output/03-strategy/pa
 - **exit 1** (`[BLOCK] ...`) → **HALT**. A stale, broken, or partial baseline hash blocks every mode. Restore the frozen prototype, or run the step-05d Spike Rollback to re-extract and re-record the baseline hash, before any step executes.
 - **script missing / unexpected failure** → **HALT loudly**. Never proceed silently — a bypassed staleness gate is a correctness failure (DoD 3).
 
-Reverse mode additionally requires the **SPEC.md Spec Kernel anchor** (`artifacts/output/03-strategy/SPEC.md`); missing kernel → halt (Review 10 §4) **for the `generated` sub-track only**. See the prototype-source resolution below — the `imported` sub-track derives the kernel instead of halting.
+Reverse mode additionally requires the **SPEC.md Spec Kernel anchor** (`artifacts/output/03-strategy/SPEC.md`); missing kernel → halt **for the `generated` sub-track only**. See the prototype-source resolution below — the `imported` sub-track derives the kernel instead of halting.
 
 ## Reverse-mode prototype source (resolve before Step 1 — sub-track selection)
 

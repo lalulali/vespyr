@@ -178,7 +178,7 @@ node -e "console.log(require('./evals/suites/skills/<group>.json').benchmarks.le
 
 - **Do not create `.agents/skills/<name>/evals/evals.json`.** Nothing reads it.
   It is the exact dead file `motion/evals/evals.json` became.
-- **Do not add a `.opencode` mirror.** That tree was removed in 02e;
+- **Do not add a `.opencode` mirror.** That tree was removed;
   `.agents/skills/` is the single source of truth.
 - **Do not duplicate invariant coverage in `skills/*`.** Extend the invariant
   suite instead.

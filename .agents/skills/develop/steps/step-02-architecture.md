@@ -30,6 +30,7 @@ Design system architecture, select the tech stack, define data models, and docum
 
 ## Outputs
 `artifacts/output/04-architecture/adr-NNN-*.md` — use template `.agents/templates/architecture/adr-template.md`
+Plus repo-local deterministic guardrail boundaries (`.agents/templates/architecture/repo-guardrails-template.md`) verified or scaffolded before `@developer` writes feature code.
 
 After each key decision, persist:
 ```

@@ -1,8 +1,8 @@
 # Deterministic Guardrails & Runtime Verification Foundation (03b)
 
 > **Release:** v2.1  
-> **Status:** Planned (Next up — blocks `03f` Multi-Agent Orchestration)  
-> **Date:** 2026-12-05  
+> **Status:** Implemented (2026-12-07) — sign-off blocked on gate 2 (pre-existing scanner re-baseline). Follow-on harness-skill adoption is implemented in `03k-phase-2-harness-skill-adoption.md` (2026-12-10).  
+> **Date:** 2026-12-05 (Implemented 2026-12-07)  
 > **Themes:** T3 (Artifact rigor), T4 (Harness contracts), T5 (Self-improvement), T8 (UTTERLY SATISFIED culture)  
 > **Depends on:** `03-phase-2-enablement.md` (13 hooks, `self_learn.js`, `qa_check.js`), `03a-phase-2-external-skills-research-and-ingestion.md`, `08-cross-cutting-utter-satisfaction-dna.md`  
 > **Precedes:** `03c-phase-2-self-learning-architecture.md`, `03f-phase-2-multi-agent-orchestration.md`  
@@ -47,37 +47,37 @@ Vespyr drops into arbitrary user repositories and owns upstream product discover
 
 **Goal:** Stop `self_learn.js` and `/self-learning` from keeping machine-checkable mistakes in `instincts.md`.
 
-- [ ] **DF-1** — Extend `.agents/scripts/self_learn.js` pattern records with a `kind` classification (`judgment` | `checkable`) and `enforced_by` metadata field (path to lint rule, hook, or test). `judgment` patterns follow the normal `patterns-and-conventions.md → instincts.md` path; `checkable` patterns target deterministic enforcement.
-- [ ] **DF-2** — Add `self_learn.js graduate-check` command: flags any active pattern or instinct marked `checkable` that lacks a verified `enforced_by` check, and proposes pruning/archiving any prose instinct once its `enforced_by` check exists and passes in tests.
-- [ ] **DF-3** — Update `.agents/skills/self-learning/SKILL.md` and `.agents/skills/retro/steps/step-01-collect.md` (plus compaction review) so recurring technical mistakes are routed to lints/hooks/tests first and removed from prose once enforced.
-- [ ] **DF-4** — Add unit tests in `tests/test_self_learn_graduation.test.js` covering `judgment` vs `checkable` routing, missing `enforced_by` detection, and safe prose pruning without dropping `judgment` instincts.
+- [x] **DF-1** — Extended `.agents/scripts/self_learn.js` pattern records with `kind` (`judgment` | `checkable`) and `enforced_by` metadata (`--kind`, `--enforced-by` flags in `promote-pattern` and `loadPatterns` parser, implemented 2026-12-07).
+- [x] **DF-2** — Added `self_learn.js graduate-check [--prune]` command: flags active `checkable` patterns/instincts lacking an existing `enforced_by` check and prunes enforced prose rules (`[GRADUATED: <path>]` + move to `## Demoted Instincts`) without touching `judgment` instincts (implemented 2026-12-07).
+- [x] **DF-3** — Updated `.agents/skills/self-learning/SKILL.md`, `.agents/skills/retro/steps/step-02-pattern-scan.md`, and `.agents/skills/retro/steps/step-03-instinct-scan.md` so recurring technical mistakes route to deterministic checks and leave prose once enforced (implemented 2026-12-07).
+- [x] **DF-4** — Added unit tests in `tests/test_self_learn_graduation.test.js` covering `judgment` vs `checkable` routing, missing `enforced_by` exit 1 detection, and `--prune` graduation without dropping `judgment` instincts (implemented 2026-12-07).
 
 ### WS2 (`DF-5`–`DF-8`, ~5–7h) — Corpus Gardening & Excuse-Comment Hygiene
 
 **Goal:** Keep stale conventions and workaround rationalizations out of the repository so agents do not copy dead patterns [2].
 
-- [ ] **DF-5** — Add a machine-readable legacy-pattern blocklist (e.g., `.agents/scripts/lib/banned_legacy_patterns.json`) listing retired symbols and stale doc conventions (such as `@reader`/`@writer`/`@executor` dispatch targets, phantom `ml-engineer`, retired `witness.js` script refs, and stale Phase 2 plan codes) with scope exemptions for historical changelogs/reconciliation records.
-- [ ] **DF-6** — Extend `.agents/scripts/check_corpus_invariants.js` (or add a companion corpus hygiene subcheck invoked by it) to fail with actionable diagnostics when banned legacy patterns appear in active `.agents/` skills, agents, references, or templates.
-- [ ] **DF-7** — Add an excuse-comment detector (integrated into the `stop:check-console-log` family or a dedicated `stop:check-excuse-comments` warning/strict-block check) that flags newly added workaround comments (`HACK`, `FIXME`, `workaround`, `temp fix`, or timer-deferral excuses like `setTimeout`/`requestAnimationFrame` workarounds) unless linked to a tracked issue/ADR ID, while allowing invariant/why comments.
-- [ ] **DF-8** — Add fixture tests in `tests/test_corpus_gardening.test.js` verifying positive/negative matches for legacy-pattern checks and excuse-comment vs invariant-comment handling.
+- [x] **DF-5** — Added `.agents/scripts/lib/banned_legacy_patterns.json` listing retired symbols (`@reader`/`@writer`/`@executor` dispatch, phantom `ml-engineer`, `witness.js`, `delegation-log.json`) with line exemptions for explicit prohibition/history notes (implemented 2026-12-07).
+- [x] **DF-6** — Created `.agents/scripts/lib/corpus_hygiene.js` and wired `checkCorpusHygiene` into `.agents/scripts/check_corpus_invariants.js` to flag banned legacy patterns across `.agents/skills/`, `.agents/agents/`, `.agents/references/`, and `.agents/templates/` (implemented 2026-12-07).
+- [x] **DF-7** — Created `.agents/scripts/lib/excuse_comment_check.js` and integrated `findExcuseComments` into `.agents/scripts/hooks/stop-check-console-log.js` (preserving the 13-hook registry) to flag unlinked workaround/timer-deferral comments while allowing ADR/issue-linked and invariant comments (implemented 2026-12-07).
+- [x] **DF-8** — Added fixture tests in `tests/test_corpus_gardening.test.js` covering legacy-pattern checks, live corpus scan, excuse-comment vs ADR/invariant handling, and stop-hook invocation (implemented 2026-12-07).
 
 ### WS3 (`DF-9`–`DF-12`, ~7–10h) — Runtime Behavioral Verification (Feature Map + Reusable Driver + Statechart Review)
 
 **Goal:** Make `@developer` and `@qa-engineer` verify the running application and capture user-facing proof before human sign-off [2].
 
-- [ ] **DF-9** — Create `.agents/templates/product/feature-map-template.md` mapping user-facing features to entry points, key states/transitions, expected invariants, and the reusable CLI or browser command (`driver`) used to exercise them [2].
-- [ ] **DF-10** — Update `/develop` (implementation + completion steps) and `/test` to require a **Behavioral Proof** section in `qa-report.md` for runtime/UI changes: command/driver run, exit status, and captured evidence (test trace, CLI output, or screenshot path) exercising the changed feature against its feature map.
-- [ ] **DF-11** — Extend `.agents/scripts/qa_check.js` and `.agents/scripts/develop_completion_check.js` so `qa_check.js` validates the presence and non-placeholder evidence links of the Behavioral Proof section when the project changes runtime/UI code (preserving backwards compatibility for pure doc/plan tasks).
-- [ ] **DF-12** — Add a lightweight user-facing state-transition summary block (inspired by Tan's statechart view [2]) to `/design` and `/develop` review handoffs so humans review *what transitions the user can reach* alongside runtime proof, rather than only raw diffs.
+- [x] **DF-9** — Created `.agents/templates/product/feature-map-template.md` mapping user-facing features to entry points, key states/transitions, expected invariants, and reusable driver commands (implemented 2026-12-07).
+- [x] **DF-10** — Updated `/develop` (`step-06-dev-loop.md`, `step-07-quality-gates.md`) and `/test` (`SKILL.md`, `step-04-completion.md`) to require `## Behavioral Proof` (`Driver`, `Exit`, `Evidence`) for runtime/UI changes (implemented 2026-12-07).
+- [x] **DF-11** — Extended `.agents/scripts/qa_check.js` with `checkBehavioralProof` and `--require-behavioral-proof` (validated automatically when `Runtime-Change: yes` or `## Behavioral Proof` is present, preserving backwards compatibility for doc-only tasks) (implemented 2026-12-07).
+- [x] **DF-12** — Added a **User-Facing State Transitions** summary requirement to `/design` (`step-04c-lock-handoff.md`) and `/develop` (`step-06-dev-loop.md`, `step-07-quality-gates.md`) handoffs (implemented 2026-12-07).
 
 ### WS4 (`DF-13`–`DF-16`, ~6–9h) — Target-Repo Guardrail Scaffolding
 
 **Goal:** Bring Tan's codebase-boundary philosophy to arbitrary user repositories without hardcoding a single stack.
 
-- [ ] **DF-13** — Add a stack-agnostic **Guardrail Scaffolding** checklist and template (`.agents/templates/architecture/repo-guardrails-template.md`) covering three universal boundary classes: (a) module/process import boundaries, (b) banned footgun APIs (`eval`, raw dangerous hooks/effects outside approved wrappers), and (c) fast pre-PR verify command (`lint + typecheck + test`).
-- [ ] **DF-14** — Update `@architect` (`.agents/agents/architect.md`), `@tech-lead` (`.agents/agents/tech-lead.md`), and `/plan` (`SKILL.md`) so new projects or major modules scaffold or verify repo-local linter/boundary rules *before* `@developer` writes feature code.
-- [ ] **DF-15** — Update `@code-reviewer` (`.agents/agents/code-reviewer.md`) so any review finding that repeats twice triggers a required recommendation to either fix the API boundary or add a deterministic lint/test rule, rather than writing another prose reminder.
-- [ ] **DF-16** — Add contract tests in `tests/test_deterministic_foundation.test.js` verifying template presence, skill/agent contract updates, and end-to-end guardrail-scaffolding references.
+- [x] **DF-13** — Created `.agents/templates/architecture/repo-guardrails-template.md` covering module/process import boundaries, banned footgun APIs outside wrappers, and fast pre-PR verify commands (implemented 2026-12-07).
+- [x] **DF-14** — Updated `@architect` (`.agents/agents/architect.md`), `@tech-lead` (`.agents/agents/tech-lead.md`), `/plan` (`SKILL.md`), and `/develop` (`step-02-architecture.md`) to scaffold/verify repo-local boundaries before feature coding (implemented 2026-12-07).
+- [x] **DF-15** — Updated `@code-reviewer` (`.agents/agents/code-reviewer.md`) so findings recurring twice require a recommendation to fix the API boundary or add a deterministic lint/test rule (implemented 2026-12-07).
+- [x] **DF-16** — Added contract tests in `tests/test_deterministic_foundation.test.js` verifying templates, `checkBehavioralProof`, and skill/agent contract updates (implemented 2026-12-07).
 
 ---
 
@@ -90,10 +90,24 @@ Per `08-cross-cutting-utter-satisfaction-dna.md`, no automated lint, runtime dri
 `03f-phase-2-multi-agent-orchestration.md` MUST NOT begin execution until all of the following pass:
 
 1. All 16 tasks (`DF-1`–`DF-16`) are implemented and verified by `npm test`.
-2. `node .agents/scripts/check_corpus_invariants.js` exits `0` with legacy-pattern hygiene checks enabled.
+2. `node .agents/scripts/lib/corpus_hygiene.js` exits `0` **and** `node .agents/scripts/check_corpus_invariants.js` exits `0`. As of 2026-12-10 the second check is red on pre-existing scanner SHA drift (`security-scan.js` changed after the frozen baseline). This is not caused by 03b. The gate stays blocked until an owner-reviewed re-baseline lands; do not swap the check for a weaker one.
 3. `node .agents/scripts/self_learn.js graduate-check` runs cleanly and flags ungraduated `checkable` patterns.
 4. `qa_check.js` enforces Behavioral Proof for runtime/UI changes in `/develop` and `/test`.
 5. Active T8 satisfaction record confirms `SATISFIED` across `@architect`, `@developer`, `@code-reviewer`, and `@qa-engineer`.
+
+---
+
+## 5. Follow-on — Harness-Coupled Skill Adoption (03k)
+
+The pstack audit (2026-12-10) kept 28 skills. The useful ideas that sit inside Cursor, Slack or a shipped executable tree are not installed as skills. They are adopted in `03k-phase-2-harness-skill-adoption.md`:
+
+- Repro evidence and before/after proof extend `DF-10`/`DF-11`.
+- Comment, prose and repo-hardening rules extend `DF-1`, `DF-2`, `DF-7` and `DF-13`–`DF-15`.
+- `verification-harness`, `formal-verification`, `statechart`, `show-me-your-work`, `issue-triage`, `arena` and `in-your-own-words` are native skills.
+- `ketchup`, `recall`, `reflect`, `sharpen`, `how`, `teach`, `architect`, `figure-it-out`, `poteto-help`, `correct`, `no-prose`, `no-comments`, `benchmark-checklist` and `technical-writing` merge into existing owners.
+- `make-bot-ui`, `setup-benny`, `poteto-mode` and `ketchup-video` are not adopted.
+
+`DF-1`–`DF-16` remain closed. `03k` adds new work; it does not reopen this plan.
 
 ---
 

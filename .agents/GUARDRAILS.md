@@ -142,14 +142,15 @@ When an agent discovers an issue with an upstream artifact (spec gap, implementa
 - Drift warnings are soft — the tracker logs them but never blocks. Continue the step regardless.
 - To inspect step compliance: `node .agents/scripts/step_tracker.js audit --skill {skill}` → writes `artifacts/output/step-audit-report.md`.
 
-## Parallel Session Protocol (02q)
+## Parallel Session Protocol
 
 - **One epic per window.** Concurrent sessions must not execute build items over the same working tree. For true parallel work run `npx vespyr worktree <name>` and start the next session inside the printed path — code is isolated (merge via git), memory + locks stay shared. `session_start` auto-offers a worktree when a busy tree is detected; set `VESPYR_AUTO_WORKTREE=0` for advisory-only. Remove idle auto-created worktrees with `node .agents/scripts/worktree.js clean` (dirty ones are skipped, never destroyed).
 - **Shared memory writes are serialized.** `memory_write.js` takes the memory lock — a `LOCK_TIMEOUT` rejection means another session holds it; retry after it finishes. The rejection is loud (exit 1). Never work around it by hand-editing memory files.
 - **Attribution is mandatory.** Every memory write carries a session id (`w-<window hash>` or `VESPYR_SESSION_ID`). After any parallel windows run, `node .agents/scripts/collision_detector.js` MUST be run before sign-off — it names every memory file written by multiple sessions.
 - **`VESPYR_SESSION_ID` harness contract (exact attribution).** The `w-<window hash>` fallback derives from `hostname:ppid`: harnesses that spawn a fresh shell per tool call mint several ids for one real session (over-count), and two sessions sharing a parent process collapse to one id (under-count → a silent collision-detection blind spot). To get exact attribution, the harness MUST export `VESPYR_SESSION_ID` for every tool invocation in a session. Contract: **unique per session** (a UUID is ideal), **stable for the whole session's lifetime**, **shape `^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$`** (off-shape values are rejected and silently fall back to the window id). `session_start.js` prints `Attribution: window-fallback …` when the env var is absent or invalid — treat that line as the signal that parallel-collision detection is running in its weaker mode.
 - **`latest.md` is generated, never written.** It derives from append-only `history.md` (`session_start.js` rebuilds it). No session, persona, or skill may write it directly.
-- **Dev-plan numbers are reserved by committed stub.** Claim an epic number by committing its file first; the Plan Registry in `artifacts/docs/strategy/development-plan/README.md` is the allocation record. `node .agents/scripts/check_plan_reservation.js` must pass before any plan number is referenced.
+- **Plan numbers stay out of shipped agent instructions.** Shipped agent, skill, reference, and template docs never cite internal development-plan or task numbers; express rules directly in plain operational terms.
+- **Plan numbers are reserved by a committed stub.** The Plan Registry is the allocation record, and `check_plan_reservation.js` must pass before any plan number is referenced.
 - **Commit per build item.** An uncommitted tree is unattributable state — what made the 2026-08-14 and 2026-08-28 collisions unrecoverable by git.
 
 ## Anti-Premature Execution, Scope Clarification & Ban on Broad Fallbacks
@@ -180,7 +181,7 @@ When an agent discovers an issue with an upstream artifact (spec gap, implementa
   - **Technical Requirement:** A compact, bulleted contract detailing integration points, parameters, and default fallbacks.
   - **Acceptance Criteria:** Terse, unambiguous Gherkin scenarios (`Given/When/Then`) covering atomic happy, unhappy, and edge cases.
 
-## Freeze Boundary & Rule of Any One (Review 10 / 02n)
+## Freeze Boundary & Rule of Any One
 
 - **Freeze Boundary:** once a prototype is frozen and its baseline hash is recorded, the spec is the sole contractual truth and the prototype is an immutable reference. A post-freeze prototype change is a rollback trigger (formal Spike Rollback: halt engineering → Prototype v2 in isolation → re-validate → re-extract → re-record the baseline hash), never a quiet edit. The Step-0 staleness hook blocks every design mode while the baseline hash is stale, broken, or partial.
 - **Rule of Any One:** if a discovered change triggers ANY single one of — new DB entity, new route/IA navigation shift, new external integration, new user persona/JTBD, or >1 day blast radius — it is strictly rejected as an in-flight delta. Ship the committed baseline and queue the feature for the next cycle, or hard-abort and restart from Discovery. The half-sprint/half-pivot mutant is banned.

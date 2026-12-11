@@ -338,7 +338,7 @@ Follow the template exactly. Key sections:
 8. **Open Questions** — what research must answer
 9. **Recommended Next Step** — one sentence
 
-## Post-Handoff Scope Posture (Review 10 / 02n)
+## Post-Handoff Scope Posture
 
 After the freeze, the prototype is an immutable reference and the spec is the sole contractual truth. When a big feature surfaces mid-flight there are exactly **two valid responses** — no third option:
 

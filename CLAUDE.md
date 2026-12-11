@@ -130,6 +130,8 @@ Vespyr organizes complex, multi-agent operations into highly structured **skills
 *   `/unpack-problem` — Problem-first exploration before solution ideation (guided, automated, or combination)
 *   `/root-cause` — Socratic 5-Whys and Fishbone root cause analysis
 *   `/research-plan` — Research goals, methodology, and 2-part interview guide
+*   `/authorized-pentest-engagement` — RoE-gated pentest planner and evidence reviewer; human operator executes
+*   `/synthetic-consumers` — Opt-in SSR concept screen; synthetic rankings labeled unvalidated, never demand evidence
 *   `/empathy-map` — User empathy quadrant canvas (Says/Thinks/Does/Feels)
 *   `/journey-map` — User touchpoint and emotional state journey mapping
 *   `/jtbd` — Jobs-to-be-Done statements + How Might We opportunity questions
@@ -139,6 +141,7 @@ Vespyr organizes complex, multi-agent operations into highly structured **skills
 *   `/brainstorming` — Select and apply brainstorming methods from a 60-method catalog
 *   `/validation-patterns` — Apply validation methods (smoke tests, concierge MVPs, etc.)
 *   `/design` — PRD and screen specs creation (reverse/prototype-first, create, edit, validate)
+*   `/statechart` — Review states, transitions, invariants and failure paths as Mermaid, with optional formal-model checks
 *   `/motion` — Motion research, motion spec, and implementation handoff
 *   `/develop` — MVP development cycle (includes the fidelity review + orphan-AC sweep before QA)
 *   `/launch` — Release readiness and deployment
@@ -149,13 +152,18 @@ Vespyr organizes complex, multi-agent operations into highly structured **skills
 *   `/shut-up` — One-shot silent execution mode with zero unsolicited critique and ultra-minimal output
 *   `/help-me` — Conversational project navigator and co-pilot
 *   `/grill-me` — Relentless Socratic alignment and stress-testing interview
+*   `/in-your-own-words` — One-turn restatement of the user's goal, constraints and done condition before work starts
 *   `/humanize` (`/deslop`) — Core Deslop & Plain-Clarity Engine: strips AI writing tells, replaces fancy/thesaurus words with plain words, and eliminates circumlocution
-*   `/status` — Quick project state snapshot
+*   `/status` — Quick project state snapshot, including telemetry and recent decisions
+*   `/show-me-your-work` — Append-only decision and evidence log for long, multi-phase or unattended runs
 *   `/memory` — Search archived project context
 *   `/phase` — Show/switch phases
 *   `/plan` — Standalone execution planning
-*   `/review` — Standalone code review
+*   `/review` — Standalone code review, including comment debt and bug-fix proof
+*   `/issue-triage` — One evidence-backed issue verdict, dedupe and tracker decision
 *   `/test` — Run tests, summarize failures (failure summary lists orphan ACs)
+*   `/verification-harness` — Create or maintain a project-local skill that drives the real app and captures proof
+*   `/formal-verification` — Create or maintain a project-local model-checking or proof harness
 *   `/kanban` — Display and update Kanban board
 *   `/analyze-data` — General data analysis companion — EDA, dataset provision, visualization mapping, insight extraction, and PM metric co-piloting
 *   `/create-skill` — Create new skills, modify and improve existing skills, and design lightweight skill evals
@@ -164,6 +172,7 @@ Vespyr organizes complex, multi-agent operations into highly structured **skills
 *   `/customize-agent` — Guided authoring flow for agent customization — describe intent, map to override fields, write TOML, and verify it works
 *   `/elicitation` — Push the LLM to reconsider, refine, and improve its recent output (Socratic, first principles, pre-mortem, red team)
 *   `/round-table` — Orchestrate group discussions between Vespyr agents — real subagents with independent thinking
+*   `/arena` — Run several complete candidates for one artifact, cross-judge them and graft the best parts
 *   `/maintenance-plan` — Draft one source-linked, revision-bound plan for an approved maintenance run (internal lane; never advances or completes a product phase)
 *   `/maintenance-execute` — Execute exactly one owner-authorized maintenance plan revision and capture revision-bound evidence (internal lane; never advances or completes a product phase)
 
@@ -216,7 +225,7 @@ This subsection applies to sessions running `/maintenance-plan` or `/maintenance
 
 Before responding to the user for the first time in any session, **always read `artifacts/memory/project-context.md`** and extract the `User Nickname` field from the `## [IDENTITY]` section. Address the user by their preferred name throughout the conversation. If the file or field is missing, default to `"User"`.
 
-### 🚦 Session Bootstrap (mandatory first action, 02q)
+### 🚦 Session Bootstrap (mandatory first action)
 
 The **first action of every session** is:
 
@@ -257,6 +266,10 @@ To maximize reliability, reduce over-engineering, and enforce high-fidelity exec
 *   **Surgical Edits**: When editing files, use the most precise edit tools possible. Avoid rewriting whole files when changing a few lines.
 *   **Antigravity I/O Redirection Safeguard**: When using file creation or edit tools, always set `IsArtifact: false` for all standard workspace files (e.g. within `artifacts/`, `src/`, or `.claude/`). Set `IsArtifact: true` *only* for the IDE planning artifacts (`task.md`, `implementation_plan.md`, `walkthrough.md`). This ensures files write directly to the workspace instead of the IDE's internal app data folders.
 *   **On-Demand Output Folder Scaffolding**: All agents write deliverables to their designated path under `artifacts/output/<phase-or-topic>/`. File creation tools and scripts automatically create destination folders on-demand. Do not pre-create or require pre-existing empty phase directories.
+
+### 3a. Worker Isolation (multi-agent runs)
+
+When a coordinator spawns workers, the coordinator owns every external write. The coordinator must not pass a write credential in a child brief, and must confirm none is exposed to the child before launch (`env | grep -Ei 'token|api_key|gh_'`); if one is, do not launch. Every child brief names the write actions it must not use, even when the environment already blocks them. Freeze the source repository, issue, thread and revision before dispatch; a reply or status message cannot replace them. If a person claims the work, stop. A summary without an evidence pointer is not a result. Missing coordinates, an uncertain identity or a failed preflight means no write.
 
 ### 4. Goal-Driven Execution
 *   **Define Success Early**: Before starting any phase (Discovery, Design, Dev, QA, etc.), clearly define the deliverables and their exact verification criteria.

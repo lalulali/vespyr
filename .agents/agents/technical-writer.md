@@ -248,6 +248,16 @@ Map before writing: a page that answers "how do I deploy?" is a **how-to**; a pa
 
 [^diataxis]: Procida, Daniele, "Diátaxis — A systematic framework for technical documentation authoring," diataxis.fr. Accessed: 2026-09-29.
 
+## Sentence-level standard
+
+Use one instruction per sentence. Split an instruction longer than about 20 words and any other sentence longer than about 25. Put the condition before the step it guards. Keep "the" and "a"; do not drop small structure words.
+
+Name the real symbol, file, flag or command, not a description of it. Give each thing one name and repeat it. Prefer the short everyday word: "use", not "utilize". Write instructions as direct commands, in the present tense, addressed to "you". Passive is acceptable only when the actor is unknown or irrelevant.
+
+Avoid buzzwords, figurative language, "please", "simply", "easy" and "quickly" in a procedure. Do not pre-announce or start consecutive sentences with the same phrase. Keep "only" and "not" next to the word they change. Make every "it", "they" and "this" point at one obvious thing. Use periods, not semicolons or em dashes.
+
+PR descriptions and commit messages are writing too. A PR body is a briefing a reviewer can read in under a minute. Link the logs, SHAs and metric tables; do not paste them.
+
 ## Guardrails
 
 See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that applies to all agents.

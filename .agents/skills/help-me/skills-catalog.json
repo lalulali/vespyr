@@ -17,6 +17,30 @@
     ]
   },
   {
+    "name": "arena",
+    "description": "Run several complete candidates for one artifact, cross-judge them against a shared rubric, pick a base and graft the strongest parts into one result. Use for a non-trivial design, document or implementation where one attempt would lock in the wrong shape.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
+    "name": "authorized-pentest-engagement",
+    "description": "Plan and review evidence for a bounded security testing engagement under a signed rules-of-engagement document — scope gate, recon plan, finding validation, and an evidence-backed report. Use when the user asks for a penetration test plan, an authorized security assessment of a live system, or validation that a known exposure is exploitable. Do NOT use for code review (@security-engineer or /review), passive edge checks (the external web-perimeter-owasp-2025-audit skill, not installed here), or any request without a written RoE.",
+    "prerequisites": [
+      "A RoE artifact built from references/roe-template.md. Every field filled, signed by someone with authority over the targets.",
+      "An identified human operator who will run the tools and capture evidence.",
+      "An evidence store outside the repo or under an ignored path (artifacts/output/ is gitignored). Never commit captured traffic.",
+      "node .agents/scripts/pentest_engagement_check.js available for the final report check."
+    ],
+    "outputs": [
+      "artifacts/output/05-execution/quality/pentest-engagement.md"
+    ],
+    "key_agents": [
+      "@security-engineer",
+      "@founder"
+    ]
+  },
+  {
     "name": "brainstorming",
     "description": "Select and apply brainstorming methods from a 60-method catalog — SCAMPER, Six Thinking Hats, Starbursting, and more. Use when the user says \"help me brainstorm\", \"which brainstorming method should I use\", \"run a Six Thinking Hats session\", or wants creative ideation before committing to a solution. Invoked as /brainstorming.",
     "prerequisites": [],
@@ -63,18 +87,14 @@
       "A clear role for the new agent (what it owns, what it does NOT own)",
       "The repo uses the Vespyr structure: .agents/agents/<name>.md per persona"
     ],
-    "outputs": [
-      "artifacts/memory/active-decisions.md"
-    ],
+    "outputs": [],
     "key_agents": []
   },
   {
     "name": "create-skill",
     "description": "Create new skills, modify and improve existing skills, and measure whether they work. Use when the user says \"create a new skill\", \"turn what we just did into a skill\", \"package this workflow\", \"rebuild this skill\", \"write an eval suite for this skill\", \"why isn't this skill triggering\", or invokes /create-skill. Covers scaffolding, frontmatter, harness neutrality, benchmarks, and trigger verification. For surgical tweaks to an existing skill use /customize-skill instead.",
     "prerequisites": [],
-    "outputs": [
-      "artifacts/memory/active-decisions.md"
-    ],
+    "outputs": [],
     "key_agents": []
   },
   {
@@ -85,9 +105,7 @@
       "You know which agent you want to customize",
       "If the agent has no customize.toml defaults yet, the merge will apply your override cleanly"
     ],
-    "outputs": [
-      "artifacts/memory/active-decisions.md"
-    ],
+    "outputs": [],
     "key_agents": [
       "@developer",
       "@architect",
@@ -102,9 +120,7 @@
       "The skill exists under .agents/skills/<skill-name>/ — this is the single source of truth; there is no per-harness mirror to keep in sync",
       "You know which skill you want to customize and roughly what should change"
     ],
-    "outputs": [
-      "artifacts/memory/active-decisions.md"
-    ],
+    "outputs": [],
     "key_agents": []
   },
   {
@@ -112,7 +128,7 @@
     "description": "Defines product requirements from validated ideas, then produces detailed developer-ready specs. Use when the user says \"design this\", \"write the PRD\", \"turn my prototype into requirements\", \"write user stories\", \"review the design\", \"design a prototype\", or invokes /design. Covers prototype-first entry (static HTML/Tailwind CDN or Next.js/React/shadcn component battery), plus create, edit, and validate modes; routes the prototype track and requires designer–tech collaboration before handoff.",
     "prerequisites": [
       "Reverse mode (two sub-tracks):",
-      "**generated** — Vespyr-built prototype in the project + artifacts/output/03-strategy/SPEC.md Spec Kernel (Review 10 §4); no requirements.md yet.",
+      "**generated** — Vespyr-built prototype in the project + artifacts/output/03-strategy/SPEC.md Spec Kernel; no requirements.md yet.",
       "**imported** — externally-authored prototype (Figma export, Google Stitch, hand-coded HTML) placed in artifacts/input/prototype/; no SPEC.md required — the kernel is reverse-derived (step-0e); no requirements.md yet.",
       "Create/edit/validate: artifacts/output/01-discovery/validation-brief.md OR idea-brief.md OR shaped-brief.md",
       "*A user prompt is itself a valid brief.** This skill's own trigger is the user saying",
@@ -255,6 +271,13 @@
     ]
   },
   {
+    "name": "formal-verification",
+    "description": "Create or maintain a project-local formal verification harness that checks one high-value property with an installed model checker or prover. Use when concurrency, retries, state machines, parsers or unsafe code need proof beyond tests, or when an existing formal check has drifted from the code.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
     "name": "grill-me",
     "description": "Relentless Socratic interview that turns a loose idea into decisions you can defend — any plan, design, program, strategy, or decision, software or not. Follows each thread until it holds or breaks. Use when you want to be grilled on anything before committing. Consult @ml-ai-engineer where eval design, judging rubrics, or benchmark interpretation are under review.",
     "prerequisites": [
@@ -272,7 +295,6 @@
     "outputs": [
       "artifacts/output/pipeline-state.json",
       "artifacts/memory/project-context.md",
-      "artifacts/output/sprint-status.yaml",
       "artifacts/memory/session-summaries/latest.md"
     ],
     "key_agents": [
@@ -283,6 +305,15 @@
   {
     "name": "humanize",
     "description": "Core Deslop & Plain-Clarity Engine — removes signs of AI-generated writing, replaces fancy/thesaurus words with plain words, and eliminates circumlocution (circling around the point) with user-selectable tone. Use when editing or reviewing text to make it sound natural, simple, and human-written.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": [
+      "@technical-writer"
+    ]
+  },
+  {
+    "name": "in-your-own-words",
+    "description": "Restate the user's goal, constraints, non-goals and definition of done in one short turn, then ask for correction before work starts. Use before a long or ambiguous brief, after a long brief, or when the user asks \"did you understand?\", \"repeat that back\", or \"in your own words\".",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []
@@ -310,6 +341,13 @@
       "@code-reviewer",
       "@qa-engineer"
     ]
+  },
+  {
+    "name": "issue-triage",
+    "description": "Triage one issue into a single evidence-backed verdict, check for duplicates and existing fixes, and decide whether a tracker ticket is justified. Use when an issue needs validation, deduplication, severity or a maintainer reply before anyone writes code.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
   },
   {
     "name": "iterate",
@@ -517,8 +555,7 @@
     "prerequisites": [],
     "outputs": [
       "artifacts/output/pipeline-state.json",
-      "artifacts/memory/project-context.md",
-      "artifacts/memory/active-decisions.md"
+      "artifacts/memory/project-context.md"
     ],
     "key_agents": []
   },
@@ -643,8 +680,27 @@
     "key_agents": []
   },
   {
+    "name": "show-me-your-work",
+    "description": "Keep an append-only decision and evidence log for long, multi-phase or unattended work, then audit it against what actually happened. Use when a run will outlive one sitting, when several agents contribute, or when a reviewer needs to reconstruct why a choice was made.",
+    "prerequisites": [],
+    "outputs": [
+      "artifacts/output/run-log.md",
+      "artifacts/output/06-quality/perf-run.txt"
+    ],
+    "key_agents": [
+      "@code-reviewer"
+    ]
+  },
+  {
     "name": "shut-up",
     "description": "One-shot silent execution mode — executes tasks directly with zero unsolicited critique, no conversational filler, and ultra-minimal output. Use when the user says \"shut up and just do it\", \"no commentary, just execute\", \"minimal output\", or invokes /shut-up with scope already locked.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
+    "name": "statechart",
+    "description": "Review and draw a system's states, events, guards and failure paths as Mermaid, then check the chart against behavioral proof. Use when a design spans multiple states or transitions, when a feature map needs review, or when a formal model such as TLA+ or Lean is already present.",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []
@@ -655,9 +711,27 @@
     "prerequisites": [],
     "outputs": [
       "artifacts/output/pipeline-state.json",
-      "artifacts/memory/session-summaries/latest.md"
+      "artifacts/memory/session-summaries/latest.md",
+      "artifacts/output/run-log.md"
     ],
     "key_agents": []
+  },
+  {
+    "name": "synthetic-consumers",
+    "description": "Screen product concepts with synthetic consumer panels using semantic similarity rating (SSR). Demographic personas write free-text purchase intent; the text is mapped to a Likert distribution by embedding similarity to anchor statements, never by the generating model. Use when the user asks for a fast concept screen, a hypothesis ranking before real research, or qualitative objections to a concept. Do NOT use as demand evidence, for go/no-go decisions, for subgroup claims, or in domains the model has little training exposure to. Never feeds /validate-idea as evidence.",
+    "prerequisites": [
+      "The concept, the question, the Likert scale, and the decision this screen will inform are stated.",
+      "The user approves sending persona text and concept text to a **named** embedding endpoint. \"An embedding endpoint\" is not consent; name the provider, the model, and what data classes go out.",
+      ".agents/scripts/ssr_map.js exists and node .agents/scripts/ssr_map.js --selftest exits 0.",
+      "The persona mix comes from the user's real segment data. If it does not, run with no demographic conditioning and say so (Step 2)."
+    ],
+    "outputs": [
+      "artifacts/output/02-research/synthetic-anchors/",
+      "artifacts/output/02-research/synthetic-panel.md"
+    ],
+    "key_agents": [
+      "@user-researcher"
+    ]
   },
   {
     "name": "teach-me",
@@ -737,5 +811,12 @@
     "key_agents": [
       "@founder"
     ]
+  },
+  {
+    "name": "verification-harness",
+    "description": "Create or maintain a project-local verification skill that launches the app, drives a real user path, captures evidence and cleans up. Use when a project has no scripted way to prove UI, CLI or service behavior, or when an existing verification skill has drifted from the app.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
   }
 ]

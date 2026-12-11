@@ -9,7 +9,7 @@ output_contract:
 
 # Step 6a — Fidelity Review (Implementation Coverage)
 
-The handoff gate between the dev loop and QA (02o). Count the coverage — never feel it: every AC maps to implementation evidence, and the 10 detail classes are implemented or explicitly deferred before quality gates run. Checklist-tier theater is banned — this gate can fail and does.
+The handoff gate between the dev loop and QA. Count the coverage — never feel it: every AC maps to implementation evidence, and the 10 detail classes are implemented or explicitly deferred before quality gates run. Checklist-tier theater is banned — this gate can fail and does.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js begin --skill develop --step 6a`
 
@@ -20,7 +20,7 @@ The handoff gate between the dev loop and QA (02o). Count the coverage — never
    ```
    Evidence refs use the frozen `path#id` anchor syntax; the stories file and coverage report are never targets (self-match is impossible).
 2. Complete the coverage contract at `artifacts/output/05-execution/quality/coverage-report.md` (template: `.agents/skills/develop/templates/coverage-report.md`): one row per AC id — `{ac_id, evidence_ref[], mechanism, check}`; deferral rows carry owner + date.
-3. Complete the 10-class fidelity table: every class implemented with evidence, or deferred with a reason. Classes deferred from the prototype (`[DEFERRED TO SPEC]`) are audited here as implemented-or-deferred-with-reason (Review 10 §4).
+3. Complete the 10-class fidelity table: every class implemented with evidence, or deferred with a reason. Classes deferred from the prototype (`[DEFERRED TO SPEC]`) are audited here as implemented-or-deferred-with-reason.
 4. Run the class gate — a missing class exits 1:
    ```bash
    node .agents/scripts/req_to_impl_check.js --fidelity

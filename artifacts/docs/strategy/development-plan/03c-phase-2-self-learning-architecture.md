@@ -3,7 +3,7 @@
 **Decision:** Establish an enterprise-grade, non-parametric continual self-learning engine for Vespyr. Reject autonomous runtime control-plane prompt mutation (`[KILL]`), while implementing a deterministic 5-stage trajectory distillation pipeline in the data plane (`artifacts/memory/`), hardened by write-time secret scrubbing, 3-signal mathematical deduplication, passive T3 context encapsulation, and zero-loss LSM-tree compaction.
 
 > **Release Target:** v2.1  
-> **Status:** In progress — WS-1 & WS-2 shipped (2026-11-20); WS-3 (3.2–3.4), WS-4 (4.1–4.2), and `03b` graduation handoff remaining  
+> **Status:** Implemented (2026-12-07, uncommitted — pending sign-off; WS-1–WS-4 shipped)  
 > **Position:** Phase 2 Sub-Plan — Theme T5 (Self-Improvement) & T7 (Vespyr Identity)  
 > **Maintainer:** `@ml-ai-engineer` (Kai) & `@architect` (Vera) with `@security-engineer` (Victor)  
 > **Depends on:** `02i-phase-1-memory-consolidation.md` (3-tier memory layout), `02f-phase-1-security-and-integrity-architecture.md` (T0-T3 trust boundaries), `03-phase-2-enablement.md` (lifecycle hooks), `03b-phase-2-deterministic-foundation.md` (WS1 rule-graduation split).
@@ -216,13 +216,13 @@ Entries meeting any of the following criteria are **NEVER** archived:
 
 ### WS-3: Retro Step 5 Compaction & Witness Reconciliation (Phase 2 / v2.1)
 - [x] **Task 3.1**: Update `.agents/skills/retro/steps/step-05-compact.md` with auto-protect matrix and tombstone formatting.
-- [ ] **Task 3.2**: Implement two-phase checksum reconciliation in `memory_check.js check` ($\text{Active}_{\text{Post}} + \text{Archived}_{\text{Post}} == \text{Active}_{\text{Pre}}$).
-- [ ] **Task 3.3**: Implement atomic NDJSON streaming in `archive_manager.js`.
-- [ ] **Task 3.4**: Support `[GRADUATED: <check-path>]` tombstones during `/retro` Step 5 compaction so graduated `checkable` patterns archive cleanly out of active prose (integrates with `03b` `DF-1`–`DF-4`).
+- [x] **Task 3.2**: Implemented `countActiveEntries`, `countArchivedEntries`, `reconcileCompaction`, `snapshot`, and `reconcile` in `.agents/scripts/memory_check.js` ($\text{Active}_{\text{Post}} + \text{Archived}_{\text{Post}} == \text{Active}_{\text{Pre}} + \text{Archived}_{\text{Pre}}$) _(implemented & verified 2026-12-07)_.
+- [x] **Task 3.3**: Implemented atomic batch NDJSON streaming (`streamNdjson` / `stream-ndjson`) in `.agents/scripts/archive_manager.js` _(implemented & verified 2026-12-07)_.
+- [x] **Task 3.4**: Supported `[GRADUATED: <check-path>]` tombstones and `'graduated'` archive status across `memory_check.js`, `archive_manager.js`, and `.agents/skills/retro/steps/step-05-compact.md` _(implemented & verified 2026-12-07)_.
 
 ### WS-4: Evaluation Harness & Benchmark Calibration (Phase 2 / v2.1)
-- [ ] **Task 4.1**: Author eval test suite verifying that poisoned external memory entries cannot hijack agent execution.
-- [ ] **Task 4.2**: Author performance benchmarks verifying deduplication and retrieval execute in $<10\text{ms}$ with zero API calls.
+- [x] **Task 4.1**: Authored poisoned-memory security eval in `tests/test_self_learning_security_and_perf.test.js` verifying secret redaction, injection quarantine, and T3 boundary containment _(implemented & verified 2026-12-07)_.
+- [x] **Task 4.2**: Authored `<10ms` performance benchmarks for `dedupe_validator.js` and `memory_filter.js` on a 50-entry corpus with zero API calls in `tests/test_self_learning_security_and_perf.test.js` _(implemented & verified 2026-12-07)_.
 
 > **Scope Split with `03b`:** `03b-phase-2-deterministic-foundation.md` (`DF-1`–`DF-4`) owns implementing `kind` classification (`judgment` vs `checkable`), `enforced_by` metadata, and `self_learn.js graduate-check`. This plan (`03c`) owns WS-3/WS-4 hardening and compaction handoff without duplicating `03b` task tracking.
 
@@ -252,13 +252,13 @@ Entries meeting any of the following criteria are **NEVER** archived:
 
 ## 10. Status & Remaining Work Summary
 
-§7 is the single canonical checklist for this plan. Current state as of 2026-12-05:
+§7 is the single canonical checklist for this plan. Current state as of 2026-12-07:
 
 | Workstream | Status | Remaining Scope |
 |---|---|---|
 | **WS-1** (Tasks 1.1–1.4) | Complete | None (`memory_write.js`, `dedupe_validator.js`, `memory_filter.js` shipped) |
 | **WS-2** (Tasks 2.1–2.4) | Complete | None (`03-phase-2-enablement.md` F2.11–F2.15c shipped; 14/14 tests passing) |
-| **WS-3** (Tasks 3.1–3.4) | In progress | Tasks 3.2 (`memory_check.js` two-phase reconciliation), 3.3 (`archive_manager.js` streaming), 3.4 (`[GRADUATED:]` tombstones) |
-| **WS-4** (Tasks 4.1–4.2) | Planned | Tasks 4.1 (poisoned-memory injection eval), 4.2 (`<10ms` dedupe/retrieval benchmark) |
-| **Rule Graduation (`03b`)** | Planned in `03b` | `DF-1`–`DF-4` (`kind` classification + `self_learn.js graduate-check`) |
+| **WS-3** (Tasks 3.1–3.4) | Complete | None (`memory_check.js` reconciliation, `archive_manager.js` `streamNdjson`, `[GRADUATED:]` tombstones verified 2026-12-07) |
+| **WS-4** (Tasks 4.1–4.2) | Complete | None (`tests/test_self_learning_security_and_perf.test.js` verified 2026-12-07) |
+| **Rule Graduation (`03b`)** | Complete in `03b` | None (`DF-1`–`DF-4` implemented & verified 2026-12-07) |
 

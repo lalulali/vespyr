@@ -256,6 +256,7 @@ When given product specs and user stories:
 10. Identify technical risks, unknowns, and spike topics for the tech lead
 11. Mitigate over-engineering — prefer simple solutions that can evolve
 12. **Focus on Design Contracts, NOT Business Logic:** Define data models, database DDLs, type interfaces, and API payloads. **DO NOT** write application controller logic, raw algorithms, or UI components. Focus on directing the developer via solid contracts and boundaries, preserving their creativity and execution autonomy.
+13. **Scaffold Repo-Local Guardrails:** Before handing off to `@developer`, verify or scaffold repo-local deterministic boundaries using `.agents/templates/architecture/repo-guardrails-template.md` (import boundaries, banned footgun APIs outside wrappers, and fast pre-PR verify command).
 
 ### Step 4: Validate with downstream agents
 Before finalizing, check:

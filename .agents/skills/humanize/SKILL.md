@@ -4,15 +4,15 @@ description: Core Deslop & Plain-Clarity Engine — removes signs of AI-generate
 license: MIT
 allowed-tools: Read Write Edit Grep Glob AskUserQuestion
 metadata:
-  version: "2.8.0"
-  last_updated: "2026-11-25"
+  version: "2.9.0"
+  last_updated: "2026-12-10"
   source_file: "https://github.com/blader/humanizer/blob/main/SKILL.md"
 ---
 
 > **Source:** [github.com/blader/humanizer](https://github.com/blader/humanizer) — MIT license.
 > Upstream repo: `github.com/blader/humanizer`, file `SKILL.md` at the repo root, branch `main`. Version tracked: 2.7.0 (patterns 30–43 and the lexicon `watch_phrases` list are Vespyr additions, not upstream).
 > **To update:** fetch upstream and diff it against this file *and* `references/patterns.md`. The pattern
-> catalog was split out of this file in 02s to keep the body under 500 lines — replacing only this file
+> catalog was split out of this file to keep the body under 500 lines — replacing only this file
 > from upstream would drop the extracted catalog and silently undo the split. Re-apply any new upstream
 > pattern to `references/patterns.md`, and bump `metadata.version` on both files together.
 
@@ -216,6 +216,10 @@ Provide:
 2. "What makes the below so obviously AI generated?" (brief bullets)
 3. Final rewrite
 4. A brief summary of changes made (optional, if helpful)
+
+## Technical documents
+
+For docs, RFCs, READMEs, PR descriptions and commit messages, this skill owns the AI-tell removal but not the document structure. Apply the sentence-level standard owned by `@technical-writer`: one instruction per sentence, condition before step, one name per thing, active voice, and no "simply" or "easy" in a procedure. Do not restate the Diátaxis mode here; pick the mode in `@technical-writer` and edit the prose with this skill.
 
 ## Reference
 

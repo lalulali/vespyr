@@ -4,15 +4,15 @@ description: Promote recurring lessons into house-style instincts. Use when the 
 license: MIT
 allowed-tools: Read Write Edit Grep Glob Bash
 metadata:
-  version: "1.1"
-  last_updated: "2026-11-19"
+  version: "1.2"
+  last_updated: "2026-12-10"
 ---
 
 # Self-Learning — episodes → patterns → instincts
 
 ## What this skill does
 
-This skill runs the 3-tier promotion pipeline defined in Phase 2 F2.11–F2.15. It does not guess: every promotion rule is a mechanical check in `.agents/scripts/self_learn.js`.
+This skill runs the 3-tier promotion pipeline. It does not guess: every promotion rule is a mechanical check in `.agents/scripts/self_learn.js`.
 
 ## Skill vs. background automation
 
@@ -71,22 +71,33 @@ node .agents/scripts/self_learn.js find-patterns --min-occurrences=3 --min-agent
 
 Review each candidate title. The clustering is lexical, so merge obvious synonyms by hand before promoting.
 
-### 2. Promote a pattern
+### 2. Promote a pattern (classify `judgment` vs `checkable`)
 
 ```bash
+# Judgment rule (stays in prose -> instincts.md)
 node .agents/scripts/self_learn.js promote-pattern \
-  --title="{stable pattern}" --occurrences=3 --agents=@developer,@qa-engineer --last-seen=YYYY-MM-DD
+  --title="{stable pattern}" --kind=judgment --occurrences=3 --agents=@developer,@qa-engineer --last-seen=YYYY-MM-DD
+
+# Checkable rule (graduates to lint/hook/test)
+node .agents/scripts/self_learn.js promote-pattern \
+  --title="{machine-checkable rule}" --kind=checkable --enforced-by=".agents/scripts/..." --occurrences=3 --agents=@developer,@qa-engineer --last-seen=YYYY-MM-DD
 ```
 
-The script updates `occurrences` and `last_seen` when the pattern already exists — it never creates a duplicate. Every promotion is human-reviewed: you chose the candidate from step 1.
+The script updates `occurrences`, `last_seen`, `kind`, and `enforced_by` when the pattern already exists — it never creates a duplicate. Every promotion is human-reviewed: you chose the candidate from step 1.
 
-### 3. Promote an instinct (human-in-the-loop)
+- **Two-exit rule:** Only `judgment` rules belong in `instincts.md` (≤ 200 tokens). Any recurring mistake that code can verify (`checkable`: bad imports, missing fields, broken boundaries, skipped checks) must target a deterministic lint rule, hook, or test (`--enforced-by`) and leave prose once enforced.
+
+### 3. Promote an instinct (human-in-the-loop) or graduate checkable rules
 
 ```bash
+# For judgment patterns only:
 node .agents/scripts/self_learn.js promote-instinct --pattern="{pattern title}" --approve
+
+# Verify checkable patterns have live checks and prune enforced prose rules:
+node .agents/scripts/self_learn.js graduate-check --prune
 ```
 
-The script refuses without `--approve`, and refuses when the pattern is younger than 30 days or has fewer than 2 ADR references. Never bypass those checks.
+`promote-instinct` refuses without `--approve`, and refuses when the pattern is younger than 30 days or has fewer than 2 ADR references. `graduate-check` exits non-zero if any `checkable` pattern lacks a real `enforced_by` check, and `--prune` stamps `[GRADUATED: <path>]` and archives matching prose instincts without touching `judgment` instincts. Never bypass those checks.
 
 ### 4. Auto-load
 
@@ -96,13 +107,28 @@ No action needed. `@memory-controller` loads `instincts.md` first at step 0.1 of
 
 ```bash
 node .agents/scripts/self_learn.js scan-patterns --stale  # last_seen > 90d AND occurrences < 3
+node .agents/scripts/self_learn.js graduate-check          # verify checkable patterns have enforced_by checks
 node .agents/scripts/self_learn.js instinct-cost --since=7d
 node .agents/scripts/self_learn.js demote-instinct --id=INS-001 --reason="..."
 ```
 
 Stale patterns are archive candidates, not automatic deletions. Demotion is explicit and records a reason under `## Demoted Instincts`.
 
-## Outcome metrics (F2.15.a–c)
+## Repo-hardening route
+
+When the same mistake keeps appearing, do not add another prose reminder. Fix it at the highest level that actually prevents it:
+
+1. **Architecture** — one owner per state, one supported way to do the task, internals hidden.
+2. **Types** — make the bad state impossible to write.
+3. **Lint or CI check** — the error names the replacement.
+4. **Test** — assert the behavior that broke.
+5. **Docs or agent rule** — last, only for judgment calls that no check can enforce.
+
+Prove each new check fails on a real past mistake. Pair each rule with what enforces it, and drop the rule once the mistake cannot recur.
+
+For agent-facing prose, inventory the claims, delete anything the code or an existing check already states, encode the mechanically enforceable claims, and keep only the judgment calls. If prose survives, test whether it earns its tokens with a blinded comparison against a smaller instruction set; do not keep it because it sounds wise.
+
+## Outcome metrics
 
 | Metric | Definition | Target |
 |---|---|---|

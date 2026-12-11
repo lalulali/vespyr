@@ -372,7 +372,7 @@ Reverse mode (/design reverse): populate BEFORE synthesis. Every behavioral stat
 carries a `path#id` anchor (frozen A11 grammar: repo-relative path + one `#` + anchor token).
 No anchor, no fact — a statement without resolvable evidence is `[OPEN]`, never invented.
 `[DEFERRED TO SPEC]` marks infrastructure/telemetry/DB bounds that no prototype can prove
-(Fidelity Partition, Review 10 §4). This section is parsed by `.agents/scripts/spec_parity.js`.
+(Fidelity Partition). This section is parsed by `.agents/scripts/spec_parity.js`.
 -->
 
 | ID | Statement | Anchor (`path#id`) | Type | Status |

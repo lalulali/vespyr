@@ -36,6 +36,10 @@ Flag when an episode appears:
 - With the same root cause (not same symptom)
 - Under different contexts (different features, different cycles)
 
+Classify each candidate as either:
+- `judgment` — requires human/agent discretion (candidate for `instincts.md` via `/self-learning`).
+- `checkable` — verifiable by a lint rule, hook, or test (`--kind=checkable --enforced-by=<path>`); graduate to deterministic enforcement instead of leaving it in prose.
+
 ## Output
 A "Patterns" section of `artifacts/output/09-retro/retro-digest.md` (written in step 4) — list of recurring patterns with source references. No separate file: nothing reads one.
 

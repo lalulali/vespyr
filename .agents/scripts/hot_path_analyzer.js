@@ -11,6 +11,7 @@
  *
  * Usage:
  *   node hot_path_analyzer.js
+ *   node hot_path_analyzer.js --days=7
  *   node hot_path_analyzer.js --days 7
  */
 
@@ -41,12 +42,24 @@ function readEvents(days = 7) {
 
 const isSynthetic = (ev) => ev && ev.data && (ev.data.synthetic === true || ev.data.agent === 'qa-probe');
 
+function newestTelemetryFile() {
+  if (!fs.existsSync(TELEMETRY_DIR)) return null;
+  const files = fs.readdirSync(TELEMETRY_DIR)
+    .filter((f) => /^events-\d{4}-\d{2}-\d{2}\.ndjson$/.test(f))
+    .sort();
+  return files.length ? files[files.length - 1].replace(/^events-|\.ndjson$/g, '') : null;
+}
+
 function analyzeHotPaths(days = 7) {
   const events = readEvents(days);
   const agentInvokes = events.filter(e => e.type === 'agent_invoke' && !isSynthetic(e));
 
   if (agentInvokes.length === 0) {
-    console.log('No agent_invoke events found. Run pipeline_simulator.js first.');
+    const newest = newestTelemetryFile();
+    console.log(`No agent_invoke events found in the last ${days} days.`);
+    console.log(newest
+      ? `Newest telemetry file on disk: events-${newest}.ndjson. Widen the window with --days.`
+      : 'No telemetry files found on disk.');
     process.exit(0);
   }
 
@@ -185,8 +198,12 @@ function printReport(analysis) {
 }
 
 function main() {
-  const days = parseInt(process.argv.find(a => a.startsWith('--days='))?.split('=')[1] || '7', 10);
-  const analysis = analyzeHotPaths(days);
+  const args = process.argv.slice(2);
+  const inline = args.find((a) => a.startsWith('--days='));
+  const spacedIndex = args.indexOf('--days');
+  const raw = inline ? inline.split('=')[1] : (spacedIndex >= 0 ? args[spacedIndex + 1] : '7');
+  const days = parseInt(raw || '7', 10);
+  const analysis = analyzeHotPaths(Number.isFinite(days) && days > 0 ? days : 7);
   printReport(analysis);
 }
 

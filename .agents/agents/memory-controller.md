@@ -205,7 +205,7 @@ The orchestrator command delegates to `session_start.js`, which (deterministical
 
 The orchestrator also records `last_session_start` in `pipeline-state.json`, so `complete --check-memory` can verify the session-start ran. **Enforcement backstop:** the `complete` command itself refreshes `project-context.md` (Phase/Blockers + marker), so even if an agent skips session-start, the mandatory `complete` call still updates context.
 
-### Canonical session-start step order (F2.14 — single source of truth)
+### Canonical session-start step order (single source of truth)
 
 Run these steps in order. Step 0.3 is bundled into one `session_bootstrap.js` spawn; separate node spawns do not fit the latency budget.
 
@@ -288,7 +288,7 @@ Auto-create the file with your write tool if it doesn't exist (minimal header on
 
 After writing, check word count. If over threshold, trigger compaction.
 
-### Witness the write (F2.17 — mandatory)
+### Witness the write (mandatory)
 
 Every successful `write` must be fingerprinted immediately after the append:
 
@@ -441,8 +441,9 @@ node .agents/scripts/orchestrator_state.js compact
 3. An entry with **no parseable date is never auto-retired.** Absence of a date is not
    evidence of staleness, and guessing would silently drop a live decision. Those stay and
    are counted in `undatedRetained`.
-4. Archive resolved/stale/aged entries to `artifacts/memory/archive/YYYY-QN-archive.md`,
-   preserving full text, and append one row per entry to `artifacts/memory/archive/index.ndjson`.
+4. Archive resolved/stale/aged/graduated entries (`[GRADUATED: <check-path>]` tombstones from `self_learn.js graduate-check --prune`) to `artifacts/memory/archive/YYYY-QN-archive.md`,
+   preserving full text, and stream entries atomically to `artifacts/memory/archive/index.ndjson` via `node .agents/scripts/archive_manager.js stream-ndjson`.
+   Verify zero-loss compaction with `memory_check.js snapshot` before compacting and `memory_check.js reconcile --pre-active N --pre-archived M` after.
    Retirement is **not** deletion — `/memory` still finds archived entries.
 5. Report: `Compacted {filename}: {N} kept, {N} archived ({N} duplicates skipped).`
 
@@ -459,7 +460,7 @@ separator cuts entries in half.
 
 Required fields from caller: worked on (1-2 sentences), decisions (max 5 bullets), next step (1 sentence), blockers (or "none").
 
-Append the summary to `history.md` through the pipeline. `latest.md` is a **generated view** rebuilt from the last `history.md` entry by `session_start.js` (02o.3) — never write it directly.
+Append the summary to `history.md` through the pipeline. `latest.md` is a **generated view** rebuilt from the last `history.md` entry by `session_start.js` — never write it directly.
 
 Keep the history entry under 600 words. Summarize if caller provides more.
 
@@ -580,7 +581,7 @@ Persona-specific rules:
 - **Always delegate** scoring to `memory_filter.js` — never score manually
 - **Always delegate** archive writes to `archive_manager.js append-ndjson`
 - **Always validate** write requests before persisting
-- **Never write** `session-summaries/latest.md` directly — it is generated from `history.md` (02o.3); append to `history.md` only
+- **Never write** `session-summaries/latest.md` directly — it is generated from `history.md`; append to `history.md` only
 - **Always append** to `session-summaries/history.md` — never overwrite
 - **Report token estimates** with every load operation
 

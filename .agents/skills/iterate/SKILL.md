@@ -110,9 +110,9 @@ Invoke `@product-manager` to:
 - Coordinate with any ongoing development work
 
 Then execute the same dev loop from `develop`:
-- `@developer` implements
+- `@developer` implements (updating `feature-map.md` from `.agents/templates/product/feature-map-template.md` and attaching Behavioral Proof when runtime/UI behavior changes)
 - `@code-reviewer` reviews (max 2 review cycles)
-- `@qa-engineer` validates (max 2 QA cycles)
+- `@qa-engineer` validates (max 2 QA cycles, including `## Behavioral Proof` for runtime/UI changes)
 - `@product-manager` verifies
 
 **Output:** `artifacts/output/07-iteration/iteration-plan.md` (Use template: `.agents/templates/planning/execution-plan-template.md`)

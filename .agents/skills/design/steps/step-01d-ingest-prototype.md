@@ -13,7 +13,7 @@ Inventory the prototype into `prototype-inventory.md` — extraction only, no in
 
 ## Prerequisites
 - Step 0 scope locked with track `reverse`.
-- **SPEC.md Spec Kernel exists** (Review 10 §4 — required input anchor for reverse mode). Missing kernel → halt; reverse mode does not run kernel-less.
+- **SPEC.md Spec Kernel exists** (required input anchor for reverse mode). Missing kernel → halt; reverse mode does not run kernel-less.
 - Prototype source is reachable and walkable (HTML mock, code, Figma export, AI-generated prototype — tool-agnostic).
 - Step 0 locked the prototype track: `static-html` or `nextjs-component`.
 
@@ -30,7 +30,7 @@ node .agents/scripts/shadcn_gate.js verify --track <static-html|nextjs-component
 
 A static prototype must not be silently upgraded to a component implementation. A component prototype must not be downgraded to a visual approximation without an owner decision.
 
-## Completeness gate (Review 10 §4 — runs BEFORE inventorying)
+## Completeness gate (runs BEFORE inventorying)
 Reject the prototype and halt if any criterion fails:
 
 1. **Real content topology** — real data shapes (long names, multi-line text, realistic quantities). `Lorem Ipsum` / "John Doe" placeholders = reject.

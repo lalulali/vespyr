@@ -296,8 +296,7 @@ when it is done, and cut tasks at those seams.
 | **By criterion** | Criteria are independent | One task per criterion; easiest to verify, may under-cut shared setup |
 | **By risk** | Something is genuinely unknown | A ≤2h spike, first, whose output changes later tasks |
 
-**Shared setup is a task.** Migrations, tenancy, auth scaffolding and CI are real work with real
-estimates. If they appear only as assumptions inside other tasks, they are unbudgeted.
+**Shared setup is a task.** Migrations, tenancy, auth scaffolding, **repo-local guardrail scaffolding** (`.agents/templates/architecture/repo-guardrails-template.md` — import boundaries, banned footgun APIs, fast verify command before feature tasks), and CI are real work with real estimates. If they appear only as assumptions inside other tasks, they are unbudgeted.
 
 **Cut until it fits, then cut once more.** A task that resists 1–4h is usually two tasks with
 an unstated seam. Find the seam. If it genuinely cannot be cut, that is the halt condition at

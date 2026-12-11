@@ -20,6 +20,8 @@ Finalize the development cycle: verify all completion criteria, write the state,
 
    ```bash
    node .agents/scripts/develop_completion_check.js check --require-signoff --json
+   # For runtime/UI releases, also confirm Behavioral Proof passes:
+   node .agents/scripts/qa_check.js --require-behavioral-proof --json
    ```
 
    **`--require-signoff` is mandatory.** Without it an absent sign-off is a *skip* and the gate

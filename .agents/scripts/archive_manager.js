@@ -71,7 +71,7 @@ function validateSchema(data) {
         return { valid: false, error: `Entry ${i} missing required field: ${key}` };
       }
     }
-    if (!['resolved', 'superseded', 'stale'].includes(entry.status)) {
+    if (!['resolved', 'superseded', 'stale', 'graduated'].includes(entry.status)) {
       return { valid: false, error: `Entry ${i} invalid status: ${entry.status}` };
     }
     if (!Array.isArray(entry.keywords)) {
@@ -281,27 +281,32 @@ function updateReferences(filePath, entryId, referencedById) {
 
 // NDJSON operations — append-only, zero-read writes
 
-function appendNdjson(filePath, entry) {
-  ensureDir(filePath);
+const VALID_STATUSES = new Set(['resolved', 'superseded', 'stale', 'graduated']);
 
-  // Validate entry
+function normalizeNdjsonEntry(entry) {
   const required = ['id', 'title', 'domain', 'keywords', 'date', 'status', 'summary', 'location'];
   for (const key of required) {
     if (!(key in entry)) {
       throw new Error(`Entry missing required field: ${key}`);
     }
   }
-
-  // Keywords must be an array (same check as validateSchema/appendEntry)
+  if (!VALID_STATUSES.has(entry.status)) {
+    throw new Error(`Entry invalid status: ${entry.status}`);
+  }
   if (!Array.isArray(entry.keywords)) {
     throw new Error('Entry keywords must be an array');
   }
+  const copy = { ...entry };
+  if (!copy.referenced_by) copy.referenced_by = [];
+  if (!copy.references) copy.references = [];
+  if (!copy.archived_by) copy.archived_by = '@memory-controller';
+  if (!copy.archived_on) copy.archived_on = new Date().toISOString().split('T')[0];
+  return copy;
+}
 
-  // Auto-populate optional fields
-  if (!entry.referenced_by) entry.referenced_by = [];
-  if (!entry.references) entry.references = [];
-  if (!entry.archived_by) entry.archived_by = '@memory-controller';
-  if (!entry.archived_on) entry.archived_on = new Date().toISOString().split('T')[0];
+function appendNdjson(filePath, entry) {
+  ensureDir(filePath);
+  const normalized = normalizeNdjsonEntry(entry);
 
   // Write header if file doesn't exist
   if (!fs.existsSync(filePath)) {
@@ -310,9 +315,60 @@ function appendNdjson(filePath, entry) {
   }
 
   // Append entry as single line
-  const line = JSON.stringify(entry) + '\n';
+  const line = JSON.stringify(normalized) + '\n';
   fs.appendFileSync(filePath, line, 'utf8');
   return { success: true, format: 'ndjson' };
+}
+
+/**
+ * Atomic batch NDJSON write (`O(N)` full-file rewrite via temp-file + POSIX rename).
+ * Validates all entries before writing and rejects duplicate IDs so crashes never leave partial lines.
+ */
+function streamNdjson(filePath, entries) {
+  if (!Array.isArray(entries)) {
+    throw new Error('streamNdjson requires an array of entries');
+  }
+  ensureDir(filePath);
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  const existingIds = new Set();
+  const existingLines = [];
+  if (fs.existsSync(filePath)) {
+    const raw = fs.readFileSync(filePath, 'utf8').split('\n').filter((l) => l.trim());
+    for (let i = 0; i < raw.length; i++) {
+      const parsed = JSON.parse(raw[i]);
+      if (i === 0 && !parsed.id) {
+        parsed.last_updated = todayStr;
+        existingLines.push(JSON.stringify(parsed));
+      } else {
+        if (parsed.id) existingIds.add(parsed.id);
+        existingLines.push(JSON.stringify(parsed));
+      }
+    }
+  }
+  if (existingLines.length === 0) {
+    existingLines.push(JSON.stringify({ schema_version: SCHEMA_VERSION, created: todayStr, last_updated: todayStr }));
+  }
+
+  const batchIds = new Set();
+  const newLines = [];
+  for (const rawEntry of entries) {
+    const normalized = normalizeNdjsonEntry(rawEntry);
+    if (existingIds.has(normalized.id) || batchIds.has(normalized.id)) {
+      throw new Error(`Duplicate entry ID: ${normalized.id}`);
+    }
+    batchIds.add(normalized.id);
+    newLines.push(JSON.stringify(normalized));
+  }
+
+  const payload = [...existingLines, ...newLines].join('\n') + '\n';
+  atomicWriteFileSync(filePath, payload);
+  return {
+    success: true,
+    format: 'ndjson',
+    added: newLines.length,
+    total_entries: existingIds.size + newLines.length,
+  };
 }
 
 function searchNdjson(filePath, query, maxResults = 10) {
@@ -388,6 +444,7 @@ function main() {
   node archive_manager.js validate --file <path>
   node archive_manager.js append --file <path> --entry '<json>'
   node archive_manager.js append-ndjson --file <path> --entry '<json>'
+  node archive_manager.js stream-ndjson --file <path> --entries '<json-array>'
   node archive_manager.js search-ndjson --file <path> --query "<query>" [--max N]
   node archive_manager.js migrate --from <json_path> --to <ndjson_path>
   node archive_manager.js merge --ours <path> --theirs <path> --out <path>
@@ -458,6 +515,17 @@ function main() {
       console.log(JSON.stringify(result));
     }
 
+    if (cmd === 'stream-ndjson') {
+      const fileIdx = args.indexOf('--file');
+      const entriesIdx = args.indexOf('--entries');
+      const filePath = fileIdx >= 0 ? args[fileIdx + 1] : null;
+      const entriesStr = entriesIdx >= 0 ? args[entriesIdx + 1] : null;
+      if (!filePath || !entriesStr) { console.error('Missing --file or --entries'); process.exit(1); }
+      const entries = JSON.parse(entriesStr);
+      const result = streamNdjson(filePath, entries);
+      console.log(JSON.stringify(result));
+    }
+
     if (cmd === 'search-ndjson') {
       const fileIdx = args.indexOf('--file');
       const queryIdx = args.indexOf('--query');
@@ -485,4 +553,16 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = {
+  validateSchema,
+  readIndex,
+  appendEntry,
+  appendNdjson,
+  streamNdjson,
+  searchNdjson,
+  migrateJsonToNdjson,
+  mergeIndexes,
+  updateReferences,
+};

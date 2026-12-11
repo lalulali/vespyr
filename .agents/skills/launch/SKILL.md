@@ -45,7 +45,7 @@ conditions are open with owners and dates, and here is who closes them before We
 ## Halt conditions
 Any one is a hard NO-GO on deployment:
 - The UTTERLY SATISFIED team gate has not passed — every active, relevant agent must record `SATISFIED`; an unresolved `CHANGES REQUESTED` or `BLOCKED` blocks the release
-- `qa-signoff.md` is missing or is not `GO`/`CONDITIONAL` — **checked** by `launch_readiness_check.js`
+- `qa-signoff.md` is missing or is not `GO`/`CONDITIONAL` — **checked** by `launch_readiness_check.js` (for runtime/UI releases, Behavioral Proof must also be verified via `qa_check.js --require-behavioral-proof`, and active `.agents/` corpus changes must pass `node .agents/scripts/lib/corpus_hygiene.js`)
 - `NOT ACTIVATED` rows carry a **specific out-of-scope reason** — **checked**. A blanked or generic
 deactivation ("not applicable", "out of scope", "n/a", "reason") fails the gate, as does a reason with
 no information-bearing words in it. A reviewer can be deactivated; a reviewer cannot be deleted, and

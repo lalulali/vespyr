@@ -109,6 +109,116 @@ function conditionsSection(text) {
   return m ? m[0] : '';
 }
 
+function behavioralProofSection(text) {
+  const m = String(text).match(/^##\s*Behavioral Proof\b[\s\S]*?(?=^##\s|(?![\s\S]))/im);
+  return m ? m[0] : '';
+}
+
+/**
+ * 03b DF-11: Validate Behavioral Proof section in qa-report.md when runtime/UI proof
+ * is required (--require-behavioral-proof, Runtime-Change: yes|true, or section present).
+ */
+function checkBehavioralProof(reportText, options = {}) {
+  const text = String(reportText || '');
+  const runtimeFlag = firstLabeled(text, /^\s*(?:\*\*)?runtime[- ]change(?:\*\*)?\s*[::]\s*(.+)$/im);
+  const runtimeRequired = Boolean(options.requireBehavioralProof) ||
+    (runtimeFlag && /^(yes|true|1)$/i.test(runtimeFlag));
+  const section = behavioralProofSection(text);
+  if (!runtimeRequired && !section) {
+    return { active: false, ok: true, failures: [] };
+  }
+  const failures = [];
+  if (!section) {
+    failures.push('qa-report.md requires a "## Behavioral Proof" section for runtime/UI changes (Driver, Exit, Evidence).');
+    return { active: true, ok: false, failures };
+  }
+  const firstRaw = (pattern) => {
+    for (const line of section.split(/\r?\n/)) {
+      const m = line.match(pattern);
+      if (m) return m[1].trim();
+    }
+    return null;
+  };
+  const driver = firstRaw(/^\s*(?:[-*]\s*)?(?:\*\*)?(?:driver|command)(?:\*\*)?\s*[::]\s*(.+)$/im);
+  const exit = firstRaw(/^\s*(?:[-*]\s*)?(?:\*\*)?(?:exit|status)(?:\*\*)?\s*[::]\s*(.+)$/im);
+  const evidence = firstRaw(/^\s*(?:[-*]\s*)?(?:\*\*)?evidence(?:\*\*)?\s*[::]\s*(.+)$/im);
+
+  const isPlaceholder = (raw) => {
+    if (!raw) return true;
+    const clean = stripDecor(raw);
+    return !clean || /\{[^{}\n]+\}|YYYY-MM-DD|\b(?:TBD|TODO|N\/A)\b/i.test(raw);
+  };
+  if (isPlaceholder(driver)) {
+    failures.push('qa-report.md "## Behavioral Proof" must specify a non-placeholder Driver/Command.');
+  }
+  if (isPlaceholder(exit)) {
+    failures.push('qa-report.md "## Behavioral Proof" must specify a non-placeholder Exit/Status.');
+  }
+  if (isPlaceholder(evidence)) {
+    failures.push('qa-report.md "## Behavioral Proof" must specify non-placeholder Evidence (trace, output, or screenshot path).');
+  }
+  if (!isPlaceholder(evidence) && options.root) {
+    const evClean = stripDecor(evidence);
+    const looksLikeFilePath = !/^https?:\/\//i.test(evClean) &&
+      (/[\\/]/.test(evClean) || /\.(?:log|png|jpe?g|webp|json|md|txt|webm|mp4)$/i.test(evClean));
+    if (looksLikeFilePath) {
+      const rootResolved = path.resolve(options.root);
+      const target = path.resolve(rootResolved, evClean);
+      const rel = path.relative(rootResolved, target);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || !fs.existsSync(target)) {
+        failures.push(`qa-report.md "## Behavioral Proof" Evidence file not found on disk: ${evClean}`);
+      }
+    }
+  }
+  return { active: true, ok: failures.length === 0, failures };
+}
+
+function bugfixEvidenceSection(text) {
+  const m = String(text).match(/^##\s*Bug[- ]Fix Evidence\b[\s\S]*?(?=^##\s|(?![\s\S]))/im);
+  return m ? m[0] : '';
+}
+
+/**
+ * Optional PR evidence gate: a fix report must carry baseline-broken proof,
+ * a repro, the fix and the result. Off by default so doc-only QA stays valid.
+ */
+function checkBugfixProof(reportText, options = {}) {
+  if (!options.requireBugfixProof) return { active: false, ok: true, failures: [] };
+  const section = bugfixEvidenceSection(reportText);
+  if (!section) {
+    return {
+      active: true,
+      ok: false,
+      failures: ['qa-report.md requires a "## Bug-Fix Evidence" section when --require-bugfix-proof is set (Baseline broken, Repro, Fix, Result).'],
+    };
+  }
+  const firstRaw = (pattern) => {
+    for (const line of section.split(/\r?\n/)) {
+      const m = line.match(pattern);
+      if (m) return m[1].trim();
+    }
+    return null;
+  };
+  const isPlaceholder = (raw) => {
+    if (!raw) return true;
+    const clean = stripDecor(raw);
+    return !clean || /\{[^{}\n]+\}|YYYY-MM-DD|\b(?:TBD|TODO|N\/A)\b/i.test(raw);
+  };
+  const fields = [
+    ['Baseline broken', /^\s*(?:[-*]\s*)?(?:\*\*)?baseline[- ]broken(?:\*\*)?\s*[::]\s*(.+)$/im],
+    ['Repro', /^\s*(?:[-*]\s*)?(?:\*\*)?(?:repro|reproduction)(?:\*\*)?\s*[::]\s*(.+)$/im],
+    ['Fix', /^\s*(?:[-*]\s*)?(?:\*\*)?fix(?:\*\*)?\s*[::]\s*(.+)$/im],
+    ['Result', /^\s*(?:[-*]\s*)?(?:\*\*)?result(?:\*\*)?\s*[::]\s*(.+)$/im],
+  ];
+  const failures = [];
+  for (const [label, pattern] of fields) {
+    if (isPlaceholder(firstRaw(pattern))) {
+      failures.push(`qa-report.md "## Bug-Fix Evidence" must specify a non-placeholder ${label}.`);
+    }
+  }
+  return { active: true, ok: failures.length === 0, failures };
+}
+
 function checkQA(options = {}) {
   const root = options.root ? path.resolve(options.root) : process.cwd();
   const reportPath = path.resolve(root, options.report || REPORT_REL);
@@ -184,6 +294,14 @@ function checkQA(options = {}) {
     }
   }
 
+  // Validate Behavioral Proof when required (--require-behavioral-proof, Runtime-Change: yes, or section present).
+  const behavioral = checkBehavioralProof(reportText, { ...options, root });
+  for (const f of behavioral.failures) failures.push(f);
+
+  // Optional PR evidence gate: --require-bugfix-proof.
+  const bugfix = checkBugfixProof(reportText, options);
+  for (const f of bugfix.failures) failures.push(f);
+
   // Reuse the shipped, already-tested parsers for everything they own.
   const shared = checkSignoff(signoffText, root);
   for (const f of shared.failures) if (!failures.includes(f)) failures.push(f);
@@ -211,9 +329,11 @@ function main() {
     return;
   }
 
-  const opts = { json: false };
+  const opts = { json: false, requireBehavioralProof: false, requireBugfixProof: false };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--json') opts.json = true;
+    else if (args[i] === '--require-behavioral-proof') opts.requireBehavioralProof = true;
+    else if (args[i] === '--require-bugfix-proof') opts.requireBugfixProof = true;
     else if (args[i] === '--root') opts.root = args[++i];
     else if (args[i] === '--signoff') opts.signoff = args[++i];
     else if (args[i] === '--report') opts.report = args[++i];
@@ -236,6 +356,8 @@ if (require.main === module) main();
 
 module.exports = {
   checkQA,
+  checkBehavioralProof,
+  checkBugfixProof,
   computeSignature,
   parseVerdict,
   parseReportVerdict,

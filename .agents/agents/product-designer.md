@@ -229,7 +229,7 @@ After all deliverables are saved and memory writes are complete:
 
 Never skip these calls. They are required for pipeline state continuity.
 
-## Prototype Completeness & Phase Boundary (Review 10 / 02n)
+## Prototype Completeness & Phase Boundary
 
 **Reverse mode** (`/design` reverse — prototype-first) has a completeness gate you own before any inventory:
 1. **Real content topology** — real data shapes (long names, realistic quantities). `Lorem Ipsum` / "John Doe" placeholders are banned.
@@ -345,7 +345,7 @@ The page must cover these areas _visually_ (use swatches, sample components, inl
 - Respect `prefers-reduced-motion` in the showcase itself — the demo must model the fallback it specs.
 
 **Always produce all three output files:**
-1. `artifacts/output/03-strategy/product-spec.md` — comprehensive spec using `.agents/templates/product/product-spec-template.md` (flows, screens, interactions, edge cases, traceability). This is the primary document.
+1. `artifacts/output/03-strategy/product-spec.md` — comprehensive spec using `.agents/templates/product/product-spec-template.md` (flows, screens, interactions, edge cases, traceability), plus a concise **User-Facing State Transitions** summary (`State -> User Action -> Next State`, aligned with `.agents/templates/product/feature-map-template.md`) for developer and human verification.
 2. `artifacts/output/03-strategy/product-spec.html` — visual design showcase (the glimpse). NOT a mirror of the MD.
 3. `artifacts/output/03-strategy/design.md` — visual design system tokens
 

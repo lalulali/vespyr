@@ -55,7 +55,7 @@ Once users are unblocked, invoke `@architect` or `@tech-lead` to lead RCA:
 - **Timeline reconstruction** — from first signal to mitigation
 - **Contributing factors** — what conditions allowed this to happen
 - **Detection gaps** — why wasn't this caught before reaching users
-- **Prevention mechanisms** — what would stop this class of issue in the future
+- **Prevention mechanisms** — classify each prevention item as `checkable` (deterministic lint, boundary check, hook, or regression test) vs `judgment` (prose/runbook) so repeatable failures graduate into code
 
 **Output:** `artifacts/output/08-incidents/INC-NNN/rca.md` (Use template: `.agents/templates/incident/rca-template.md`)
 
@@ -66,7 +66,7 @@ Invoke appropriate agents for the fix. Code fix and monitoring improvements can 
 #### Step 4a: Code Fix ⟨parallel⟩
 Invoke `@developer` (or `@devops-engineer` for infra issues) to:
 - Fix the root cause
-- Add regression tests that would have caught this
+- Add regression tests and deterministic lint/boundary checks (`checkable` preventions) that would have caught this class of failure before ship
 
 Then (sequential within this path):
 - `@code-reviewer` reviews the fix
@@ -113,7 +113,7 @@ Invoke `@product-manager` to write incident learnings to memory via `@memory-con
 
 @memory-controller write patterns-and-conventions.md
 ### [PROCESS] {title} [date: YYYY-MM-DD] [agent: @product-manager]
-{new guardrail or operational pattern established}
+{new guardrail or operational pattern established; if `checkable`, promote with `--kind=checkable --enforced-by=<path>` and verify via `self_learn.js graduate-check`}
 **Status:** active
 ```
 

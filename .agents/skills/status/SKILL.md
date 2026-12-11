@@ -2,8 +2,8 @@
 name: status
 description: Quick snapshot of current project state — phase, blockers, memory health, sprint progress. Use when the user says "what is the current state", "where did we leave off", "show active blockers", or invokes /status at the start of a session.
 metadata:
-  version: "1.0"
-  last_updated: "2026-09-30"
+  version: "1.1"
+  last_updated: "2026-12-10"
 ---
 
 # Status — Project State Snapshot
@@ -41,7 +41,20 @@ This returns a health snapshot of all memory files — sizes, entry counts, arch
 
 Read `artifacts/memory/session-summaries/latest.md` directly (it's concise, safe to load in full).
 
-### Step 4: Report
+### Step 4: Load telemetry and decision trail
+
+Run the available telemetry readers, never raw NDJSON:
+
+```bash
+node .agents/scripts/hot_path_analyzer.js --days=90
+node .agents/scripts/dispatch_ledger.js summary
+```
+
+When `telemetry_surface.js` is present, use its `summary` command instead. Show total tokens, the top three agents or phases by cost, the top three hot paths and the latest dispatch summary. Keep the output to a few lines. If the newest event is older than the window, state its date instead of reporting "no telemetry".
+
+Then look for `artifacts/output/<phase>/run-log.md` or `artifacts/output/run-log.md`. If one exists, read the last three rows and include their decision, evidence pointer and result. If only the sectioned `decision-log.md` exists, read its last three entries. If neither exists, say so; do not invent a trail.
+
+### Step 5: Report
 
 Return a concise, premium status card:
 
@@ -64,6 +77,12 @@ Return a concise, premium status card:
 - 01-discovery/validation-brief.md: [Exists ✅ (Version: X)] or [Missing ❌]
 - 02-research/market-analysis.md: [Exists ✅ (Version: Y)] or [Missing ❌]
 }
+
+### Telemetry (last 90 days)
+{total tokens, top three agents or phases by cost, top three hot paths, latest dispatch summary; or "No telemetry available"}
+
+### Recent Decisions
+{last three rows from the decision log: decision, evidence pointer, result; or "No decision log"}
 
 ### Memory Health
 {from @memory-controller status}

@@ -31,7 +31,7 @@ Any one halts the mode and escalates:
 
 ## Prerequisites
 - Reverse mode (two sub-tracks):
-  - **`generated`** — Vespyr-built prototype in the project + `artifacts/output/03-strategy/SPEC.md` Spec Kernel (Review 10 §4); no `requirements.md` yet.
+  - **`generated`** — Vespyr-built prototype in the project + `artifacts/output/03-strategy/SPEC.md` Spec Kernel; no `requirements.md` yet.
   - **`imported`** — externally-authored prototype (Figma export, Google Stitch, hand-coded HTML) placed in `artifacts/input/prototype/`; no SPEC.md required — the kernel is reverse-derived (step-0e); no `requirements.md` yet.
 - Create/edit/validate: `artifacts/output/01-discovery/validation-brief.md` OR `idea-brief.md` OR `shaped-brief.md`
 

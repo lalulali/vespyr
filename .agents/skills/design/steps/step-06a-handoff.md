@@ -106,6 +106,6 @@ Blockers: {any open design questions, or "none"}
 ```
 
 ## Handoff
-Include the selected prototype track, runtime, prototype path, and collaboration status in the handoff summary. Load `develop` to proceed.
+Include the selected prototype track, runtime, prototype path, collaboration status, and a concise **User-Facing State Transitions** summary (`State -> User Action -> Next State`, mapped to `.agents/templates/product/feature-map-template.md`) in the handoff summary. Load `develop` to proceed.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill design-create --step 6`

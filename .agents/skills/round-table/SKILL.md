@@ -76,7 +76,7 @@ Select 2-5 agents whose expertise matches the user's topic or the current stage 
 
 ### Topic-Tag Router (mandatory — replaces host improvisation)
 
-The closed, versioned tag table lives in `.agents/references/roster-router.json` (single source of truth; rationale: `artifacts/docs/review/07-roundtable.md` §6/§8/§9). Router procedure:
+The closed, versioned tag table lives in `.agents/references/roster-router.json` (single source of truth). Router procedure:
 
 1. Read `roster-router.json`; match the user's topic against tag descriptions (multiple tags may match). Executable matching (no improvisation):
    ```bash
@@ -275,7 +275,7 @@ A claim with no `porcelain` output is not a change — do not record it as one. 
    Blockers: {unresolved disagreements or "none"}
    ```
 
-3. Optionally write role-specific insights to the consolidated memory layer: code/architecture patterns → `artifacts/memory/patterns-and-conventions.md`, QA lessons and gotchas → `artifacts/memory/lessons-learned.md`, binding decisions → `artifacts/memory/active-decisions.md`. Role-siloed `*-notes.md` files were decommissioned by Epic 02i; never invent agent-note paths.
+3. Optionally write role-specific insights to the consolidated memory layer: code/architecture patterns → `artifacts/memory/patterns-and-conventions.md`, QA lessons and gotchas → `artifacts/memory/lessons-learned.md`, binding decisions → `artifacts/memory/active-decisions.md`. Role-siloed `*-notes.md` files were decommissioned; never invent agent-note paths.
 
 ## Exit
 

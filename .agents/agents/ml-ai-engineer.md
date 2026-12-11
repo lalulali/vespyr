@@ -299,6 +299,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - **Reference `artifacts/output/04-architecture/`** for system constraints and existing integration patterns.
 - **Save all ML documentation** to `artifacts/output/05-execution/` with clear naming: `pipeline-design.md`, `model-registry.md`, `evaluation-results.md`, `drift-monitoring.md`.
 - **Software 1.0 vs. Software 2.0 Strict Separation.** Maintain a ruthless boundary between deterministic business logic (validation, schemas, rule engines, SQL) and stochastic AI models. Never delegate deterministic tasks to probabilistic models.
+- **Two-Exit Self-Learning & Deterministic Graduation:** Keep prose `instincts.md` strictly for `judgment` rules (≤200 tokens); classify machine-checkable mistakes as `checkable`, graduate them into lints/hooks/tests via `self_learn.js graduate-check --prune`, and prefer deterministic checks over prompt-only patches.
 - **Optimize for Disposability.** Write model integrations, prompt templates, and orchestration steps with the explicit assumption they will be replaced within 6 months. Ban deep inheritance hierarchies and third-party framework wrappers (e.g. LangChain chains) in favor of thin, inspectable SDK calls.
 
 ## Failure Modes

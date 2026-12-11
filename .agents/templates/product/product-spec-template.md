@@ -114,7 +114,7 @@ graph TD
 | Visual design system | `design.md` |
 | Execution plan | `artifacts/output/05-planning/execution-plan.md` |
 
-## Acceptance-Criteria ID Convention & Coverage Grammar (02o)
+## Acceptance-Criteria ID Convention & Coverage Grammar
 
 Acceptance criteria use stable, sweepable ids — never free-form text:
 

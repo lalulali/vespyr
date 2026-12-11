@@ -15,6 +15,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { checkCorpusHygiene } = require('./lib/corpus_hygiene');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCANNER = path.join(ROOT, '.agents', 'scripts', 'security-scan.js');
@@ -147,6 +148,14 @@ function main() {
         ` (only-in-current[${onlyCur.length}]: ${onlyCur.join(' | ') || '—'}` +
         `; only-in-baseline[${onlyBase.length}]: ${onlyBase.join(' | ') || '—'})`
       );
+    }
+  }
+
+  // (f) legacy-pattern corpus hygiene (03b DF-6)
+  {
+    const hygiene = checkCorpusHygiene(ROOT);
+    for (const v of hygiene.violations) {
+      failures.push(`corpus hygiene [${v.rule}] ${v.file}:${v.line} — ${v.message}`);
     }
   }
 

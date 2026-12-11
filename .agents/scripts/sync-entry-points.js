@@ -17,9 +17,16 @@ const TARGETS = [
   { file: path.join('.kiro', 'steering', 'vespyr-steering.md'), dotfolder: '.kiro/', optional: true, preserveLink: true },
 ];
 
+const cliArgs = process.argv.slice(2);
+if (cliArgs.includes('--help') || cliArgs.includes('-h')) {
+  console.log('Usage: sync-entry-points.js [--harnesses=a,b] [--dry-run]');
+  process.exit(0);
+}
+const dryRun = cliArgs.includes('--dry-run');
+
 // Which harnesses the CLI actually installed. Absent flag (direct invocation)
 // keeps the historical write-everything behavior.
-const harnessFlag = process.argv.slice(2).find((arg) => arg.startsWith('--harnesses='));
+const harnessFlag = cliArgs.find((arg) => arg.startsWith('--harnesses='));
 const selectedHarnesses = harnessFlag
   ? harnessFlag.slice('--harnesses='.length).split(',').map((h) => h.trim()).filter(Boolean)
   : null;
@@ -96,6 +103,11 @@ function main() {
     const content = generate(canonical, target.dotfolder);
     if (!validate(outPath, content)) {
       allPassed = false;
+      continue;
+    }
+
+    if (dryRun) {
+      console.log(`DRY: would write ${path.relative(ROOT, outPath)} (dotfolder: ${target.dotfolder})`);
       continue;
     }
 

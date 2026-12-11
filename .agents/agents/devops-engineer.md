@@ -241,6 +241,7 @@ When asked to set up infrastructure or prepare a release:
    - ✅ Security scan passes (see @security-engineer for critical findings)
    - ✅ Integration tests pass
    - ✅ Performance benchmarks within thresholds
+   - ✅ Repo-local deterministic guardrails & verify command pass (`.agents/templates/architecture/repo-guardrails-template.md`), plus `node .agents/scripts/lib/corpus_hygiene.js` and `node .agents/scripts/self_learn.js graduate-check` where applicable
 
 ## FinOps & Cloud-Cost Ownership (owned capability)
 

@@ -46,6 +46,8 @@ function createInstaller(deps) {
 		printSummary,
 		clearScreen,
 		printWizardSummary,
+		enterTui = () => {},
+		leaveTui = () => {},
 		wizardState,
 		ASCII_ART,
 		VERSION,
@@ -614,14 +616,18 @@ function removeDirIfEmpty(dirPath) {
 }
 
 	// ---- External skills (03a): picked at init/update, fetched at a pinned commit ----
+	// The interactive external-skills section is paused until the curated catalog lands.
+	// Explicit --external-skills flags still install; only the picker is commented out.
+	const EXTERNAL_SKILLS_SECTION_ENABLED = false;
 	function externalSkillsLib() {
 		return require("../../.agents/scripts/lib/external_skills.js");
 	}
 
 	/** Names the user wants. Flags win; --yes and non-interactive shells pick nothing. */
-	async function selectExternalSkills(targetDir, flags) {
-		const none = { names: [], asked: false };
-		if (Array.isArray(flags.externalSkills)) return { names: flags.externalSkills, asked: false };
+	async function selectExternalSkills(targetDir, flags, { showBack = false, initialSelections = [] } = {}) {
+		const none = { names: [], asked: false, back: false };
+		if (Array.isArray(flags.externalSkills)) return { names: flags.externalSkills, asked: false, back: false };
+		if (!EXTERNAL_SKILLS_SECTION_ENABLED) return none;
 		if (flags.yes || !process.stdin.isTTY || !process.stdout.isTTY) return none;
 		const ext = externalSkillsLib();
 		let catalog;
@@ -635,7 +641,28 @@ function removeDirIfEmpty(dirPath) {
 		}
 		const list = ext.choices(catalog, lock).filter((c) => c.status !== "installed");
 		if (list.length === 0) return none;
-		return { names: await ext.promptSelection(list, askQuestion, { log }), asked: true };
+		const options = list.map((c) => {
+			const tag = c.status === "update" ? " [update available]" : "";
+			const style = c.style_altering ? " [changes output style, off by default]" : "";
+			return {
+				id: c.name,
+				group: c.group === "recommended" ? "Recommended" : "Extras (opt-in)",
+				label: `${c.name}${tag}${style}`,
+				description: `${c.description} (${c.license})`,
+			};
+		});
+		const picked = await askChecklist(
+			"Select optional community skills (leave empty & press Enter to skip):",
+			options,
+			showBack,
+			initialSelections,
+			{
+				showCoreMandatory: false,
+				wizardKey: "externalSkills",
+			},
+		);
+		if (picked && picked.back) return { names: [], asked: false, back: true };
+		return { names: Array.isArray(picked) ? picked : [], asked: true, back: false };
 	}
 
 	/** Fetch, verify and write the chosen skills. Never throws; a failure skips that skill. */
@@ -708,140 +735,144 @@ async function performFreshInstall(targetDir, flags) {
 
 	if (!flags.yes) {
 		let currentStep = 0;
-		const steps = ["harnesses", "scope", "path", "method", "name", "language", "external", "confirm"];
+		// "external" is commented out until the curated catalog lands; the picker is paused above.
+		const steps = ["harnesses", "scope", "path", "method", "name", "language", /* "external", */ "confirm"];
 
-		while (currentStep < steps.length) {
-			const step = steps[currentStep];
+		enterTui();
+		try {
+			while (currentStep < steps.length) {
+				const step = steps[currentStep];
 
-			if (step === "harnesses") {
-				const harnessResult = await askChecklist(
-					"Select harness integrations to configure:",
-					HARNESS_OPTIONS,
-					currentStep > 0,
-				);
-				if (harnessResult.back) {
-					// Can't go back from first step, so just stay here
-					continue;
-				}
-				selections = harnessResult;
-				currentStep++;
-			} else if (step === "scope") {
-				const scopeChoice = await askSingleChoice(
-					"Select installation scope:",
-					[
-						"Project-level (Install in current workspace)",
-						"Global (Install in user home/global environment paths)",
+				if (step === "harnesses") {
+					const harnessResult = await askChecklist(
+						"Select harness integrations to configure:",
+						HARNESS_OPTIONS,
+						currentStep > 0,
+						selections,
+					);
+					if (harnessResult.back) {
+						// Can't go back from first step, so just stay here
+						continue;
+					}
+					selections = harnessResult;
+					wizardState.harnesses = selections;
+					currentStep++;
+				} else if (step === "scope") {
+					const scopeChoice = await askSingleChoice(
+						"Select installation scope:",
+						[
+							"Project-level (Install in current workspace)",
+							"Global (Install in user home/global environment paths)",
+							"← Back",
+						],
+					);
+					if (scopeChoice === 2) {
+						currentStep--;
+					} else {
+						wizardState.scope = scopeChoice === 0 ? "Project-level" : "Global";
+						currentStep++;
+					}
+				} else if (step === "path") {
+					if (wizardState.scope === "Global") {
+						currentStep++;
+						continue;
+					}
+					const pathChoice = await askSingleChoice("Select target directory:", [
+						"Current directory (.)",
+						"Custom path (Enter a custom folder path)",
 						"← Back",
-					],
-				);
-				if (scopeChoice === 2) {
-					currentStep--;
-				} else {
-					wizardState.scope = scopeChoice === 0 ? "Project-level" : "Global";
+					]);
+					if (pathChoice === 2) {
+						currentStep--;
+					} else if (pathChoice === 1) {
+						const customPath = await askQuestion("Enter custom path", ".");
+						targetDir = path.resolve(customPath);
+						wizardState.target = targetDir;
+						currentStep++;
+					} else {
+						wizardState.target = targetDir;
+						currentStep++;
+					}
+				} else if (step === "method") {
+					const methodChoice = await askSingleChoice(
+						"Select harness link method (.agents/ core is always copied):",
+						[
+							"Symlink (Recommended - harness links reference .agents/, updates propagate)",
+							"Copy (Static copies of harness files; .agents/ core is still copied)",
+							"← Back",
+						],
+					);
+					if (methodChoice === 2) {
+						currentStep--;
+						// Global scope skips the path step on the way forward, so
+						// skip it on the way back too — land on scope, not path.
+						if (wizardState.scope === "Global") currentStep--;
+					} else {
+						method = methodChoice === 0 ? "symlink" : "copy";
+						wizardState.method = method;
+						currentStep++;
+					}
+				} else if (step === "name") {
+					userNickname = await askQuestion(
+						"What should the agent call you? (e.g., Lyor, Laura)",
+						userNickname || "User",
+					);
+					userNickname =
+						userNickname.replace(/[^a-zA-Z0-9\s\-_.]/g, "") || "User";
+					wizardState.name = userNickname;
 					currentStep++;
-				}
-			} else if (step === "path") {
-				if (wizardState.scope === "Global") {
-					currentStep++;
-					continue;
-				}
-				const pathChoice = await askSingleChoice("Select target directory:", [
-					"Current directory (.)",
-					"Custom path (Enter a custom folder path)",
-					"← Back",
-				]);
-				if (pathChoice === 2) {
-					currentStep--;
-				} else if (pathChoice === 1) {
-					const customPath = await askQuestion("Enter custom path", ".");
-					targetDir = path.resolve(customPath);
-					wizardState.target = targetDir;
-					currentStep++;
-				} else {
-					wizardState.target = targetDir;
-					currentStep++;
-				}
-			} else if (step === "method") {
-				const methodChoice = await askSingleChoice(
-					"Select harness link method (.agents/ core is always copied):",
-					[
-						"Symlink (Recommended - harness links reference .agents/, updates propagate)",
-						"Copy (Static copies of harness files; .agents/ core is still copied)",
-						"← Back",
-					],
-				);
-				if (methodChoice === 2) {
-					currentStep--;
-					// Global scope skips the path step on the way forward, so
-					// skip it on the way back too — land on scope, not path.
-					if (wizardState.scope === "Global") currentStep--;
-				} else {
-					method = methodChoice === 0 ? "symlink" : "copy";
-					wizardState.method = method;
-					currentStep++;
-				}
-			} else if (step === "name") {
-				userNickname = await askQuestion(
-					"What should the agent call you? (e.g., Lyor, Laura)",
-					userNickname || "User",
-				);
-				userNickname =
-					userNickname.replace(/[^a-zA-Z0-9\s\-_.]/g, "") || "User";
-				wizardState.name = userNickname;
-				currentStep++;
-			} else if (step === "language") {
-				// Artifact output language (PRDs, ADRs, specs, code docs, commits).
-				// Conversation always mirrors the user — there is no chat setting.
-				// Cursor defaults to the already-chosen language (flag or a prior
-				// pass through this step), else English.
-				const preIdx = languageArtifacts ? LANG_CODES.indexOf(languageArtifacts) : 0;
-				const langChoice = await askSingleChoice(
-					"Select the language for generated documents & code comments (chat always mirrors you):",
-					[...LANG_LABELS, "← Back"],
-					preIdx >= 0 ? preIdx : 0,
-				);
-				if (langChoice === LANG_CODES.length) {
-					currentStep--;
-				} else {
-					languageArtifacts = LANG_CODES[langChoice];
-					wizardState.languageArtifacts = languageArtifacts;
-					currentStep++;
-				}
-			} else if (step === "external") {
-				const picked = await selectExternalSkills(targetDir, flags);
-				externalSelection = picked.names;
-				externalAsked = picked.asked;
-				currentStep++;
-			} else if (step === "confirm") {
-				clearScreen();
-				log(ASCII_ART);
-				log(`\n  \x1b[2m── Configuration ──\x1b[0m`);
-				log(
-					`  Harnesses: ${selections.length ? selections.join(", ") : "core only"}`,
-				);
-				log(`  Scope:     ${wizardState.scope}`);
-				log(`  Target:    ${targetDir}`);
-				log(`  Method:    ${method}`);
-				log(`  Name:      ${userNickname}`);
-				log(`  Artifacts language: ${languageArtifacts || "en"}`);
-				log(`  External skills: ${externalSelection.length ? externalSelection.join(", ") : "none"}`);
-				log(`  \x1b[2m────────────────────\x1b[0m\n`);
-
-				const confirmChoice = await askSingleChoice(
-					"Proceed with installation?",
-					["Yes, install now", "← Back to edit", "Cancel installation"],
-				);
-				if (confirmChoice === 0) {
-					break;
-				} else if (confirmChoice === 1) {
-					// Back to the previous page, not the wizard start. The external-skills page
-					// is skipped silently when there was nothing to ask, so land on language then.
-					currentStep = externalAsked ? steps.indexOf("external") : steps.indexOf("language");
-				} else {
-					log("\n  Installation cancelled.\n");
-					process.exit(0);
+				} else if (step === "language") {
+					// Artifact output language (PRDs, ADRs, specs, code docs, commits).
+					// Conversation always mirrors the user — there is no chat setting.
+					// Cursor defaults to the already-chosen language (flag or a prior
+					// pass through this step), else English.
+					const preIdx = languageArtifacts ? LANG_CODES.indexOf(languageArtifacts) : 0;
+					const langChoice = await askSingleChoice(
+						"Select the language for generated documents & code comments (chat always mirrors you):",
+						[...LANG_LABELS, "← Back"],
+						preIdx >= 0 ? preIdx : 0,
+					);
+					if (langChoice === LANG_CODES.length) {
+						currentStep--;
+					} else {
+						languageArtifacts = LANG_CODES[langChoice];
+						wizardState.languageArtifacts = languageArtifacts;
+						currentStep++;
+					}
+				} else if (step === "external") {
+					const picked = await selectExternalSkills(targetDir, flags, {
+						showBack: true,
+						initialSelections: externalSelection,
+					});
+					if (picked.back) {
+						currentStep--;
+					} else {
+						externalSelection = picked.names;
+						externalAsked = picked.asked;
+						wizardState.externalSkills = externalSelection;
+						currentStep++;
+					}
+				} else if (step === "confirm") {
+					wizardState.externalSkills = externalSelection;
+					const confirmChoice = await askSingleChoice(
+						"Proceed with installation?",
+						["Yes, install now", "← Back to edit", "Cancel installation"],
+					);
+					if (confirmChoice === 0) {
+						break;
+					} else if (confirmChoice === 1) {
+						// Back to the previous page, not the wizard start. The external-skills page
+						// is skipped silently when there was nothing to ask, so land on language then.
+						currentStep = externalAsked ? steps.indexOf("external") : steps.indexOf("language");
+					} else {
+						leaveTui();
+						log("\n  Installation cancelled.\n");
+						process.exit(0);
+					}
 				}
 			}
+		} finally {
+			leaveTui();
 		}
 	}
 

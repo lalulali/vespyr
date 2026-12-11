@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "description": "Retired Vespyr conventions, banned symbols, and internal development-plan/task IDs banned from shipped .agents/ skills, agents, references, templates, and GUARDRAILS.md.",
+  "default_scopes": [
+    ".agents/skills",
+    ".agents/agents",
+    ".agents/references",
+    ".agents/templates",
+    ".agents/GUARDRAILS.md",
+    "AGENTS.md",
+    "agent.md",
+    "CLAUDE.md"
+  ],
+  "rules": [
+    {
+      "id": "NO-INTERNAL-PLAN-REFS",
+      "pattern": "(\\b(0[1-9][a-z](?:\\.[0-9]+)?|DF-[0-9]+|Review 10|Epic 0[1-9][a-z]|Task [0-9]+\\.[0-9]+|F[12]\\.[0-9]+|R[0-9]+\\.[0-9]+)\\b|artifacts/docs/)",
+      "strip_before_match": "(step[- ]0[1-9][a-z](?:/0[1-9][a-z])*\\b|steps\\s+0[1-9][a-z](?:[→,/\\s]+(?:and\\s+)?0[1-9][a-z])*|`?02a`?→`?05a`?|\\b(?:02a personas|03a user stories|04a screen states|05a design tokens)\\b|(?:Feature|Full-Cycle)\\s*\\(02[ab]\\)|\\bstep-03d-prd-synthesis\\b)",
+      "message": "Internal development-plan number, task ID, or unshipped artifacts/docs/ path found in shipped file — end users do not receive artifacts/docs/; state the rule directly without internal plan/task IDs or repo-only doc paths."
+    },
+    {
+      "id": "LEGACY-TRIO-DISPATCH",
+      "pattern": "@(reader|writer|executor)\\b",
+      "flags": "i",
+      "message": "Retired trio persona (@reader/@writer/@executor) — use harness-native subagents or direct calls.",
+      "allow_line_regex": "deleted 2026-08-10|never dispatch|MUST NOT be referenced|retired|formerly|banned|blocklist"
+    },
+    {
+      "id": "LEGACY-PHANTOM-ML",
+      "pattern": "@?\\bml-engineer\\b",
+      "flags": "i",
+      "message": "Phantom persona name 'ml-engineer' — canonical name is 'ml-ai-engineer'.",
+      "allow_line_regex": "phantom|retired|formerly|replaced|deleted|never"
+    },
+    {
+      "id": "LEGACY-WITNESS-JS",
+      "pattern": "\\bwitness\\.js\\b",
+      "flags": "i",
+      "message": "Retired script name 'witness.js' — canonical script is 'memory_check.js'.",
+      "allow_line_regex": "retired|renamed|formerly|old name|replaced"
+    },
+    {
+      "id": "LEGACY-DELEGATION-JSON",
+      "pattern": "\\bdelegation-log\\.json\\b",
+      "flags": "i",
+      "message": "Retired 'delegation-log.json' — canonical append-only log is 'delegation-log.ndjson'.",
+      "allow_line_regex": "retired|migrated|formerly|old|replaced|legacy"
+    }
+  ]
+}

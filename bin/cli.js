@@ -38,7 +38,18 @@ const { createInstaller } = require("./lib/installer.js");
 const { createUi } = require("./lib/ui.js");
 
 const uiApi = createUi({ VERSION, ASCII_ART, ADAPTERS: HARNESS_ADAPTERS, IS_TTY, wizardState });
-const { printSummary, setupSignalHandler, teardownSignalHandler, clearScreen, printWizardSummary } = uiApi;
+const {
+	printSummary,
+	setupSignalHandler,
+	teardownSignalHandler,
+	clearScreen,
+	printWizardSummary,
+	getWizardSummaryLines,
+	enterTui,
+	leaveTui,
+	isInTui,
+	renderFrame,
+} = uiApi;
 
 const installerApi = createInstaller({
 	log,
@@ -65,6 +76,8 @@ const installerApi = createInstaller({
 	printSummary,
 	clearScreen,
 	printWizardSummary,
+	enterTui,
+	leaveTui,
 	wizardState,
 	ASCII_ART,
 	VERSION,
@@ -528,73 +541,137 @@ function requireTerminal() {
 	}
 }
 
+function tuiBannerLines(compact) {
+	if (compact) return [`  \x1b[1mVESPYR v${VERSION}\x1b[0m`];
+	return ASCII_ART.replace(/^\n/, "").split("\n");
+}
+
 function askChecklist(
 	question,
 	options,
 	showBack = false,
 	initialSelections = [],
+	opts = {},
 ) {
 	requireTerminal();
+	const {
+		showCoreMandatory = true,
+		wizardKey = "harnesses",
+		hint = "(↑/↓ navigate, Space toggle, Enter confirm)",
+	} = opts;
 	return new Promise((resolve) => {
 		const selected = options.map((o) => initialSelections.includes(o.id));
 		let cursor = 0;
+		let scrollStart = 0;
 		const totalOptions = options.length + (showBack ? 1 : 0);
+
+		const ownTui = !isInTui();
+		if (ownTui) enterTui();
 
 		const stdin = process.stdin;
 		stdin.setRawMode(true);
 		stdin.resume();
 		stdin.setEncoding("utf8");
 
-		function render() {
-			clearScreen();
-			log(ASCII_ART);
-			printWizardSummary();
-			process.stdout.write(`\n  ${question}\n`);
-			process.stdout.write(
-				`  \x1b[2m(Space to toggle, Enter to confirm)\x1b[0m\n\n`,
-			);
-			process.stdout.write(
-				`    \x1b[32m✔\x1b[0m Core Agent Directory [Mandatory]\n\n`,
-			);
-			for (let i = 0; i < options.length; i++) {
-				const pointer = i === cursor ? "\x1b[36m❯\x1b[0m" : " ";
-				const check = selected[i] ? "\x1b[32m◉\x1b[0m" : "◯";
-				process.stdout.write(`    ${pointer} ${check} ${options[i].label}\n`);
-				process.stdout.write(`      \x1b[2m${options[i].description}\x1b[0m\n`);
+		function buildBlock(idx) {
+			if (idx === options.length) {
+				const pointer = idx === cursor ? "\x1b[36m❯\x1b[0m" : " ";
+				return ["", `    ${pointer} ← Back`];
 			}
-			if (showBack) {
-				const pointer = cursor === options.length ? "\x1b[36m❯\x1b[0m" : " ";
-				process.stdout.write(`\n    ${pointer} ← Back\n`);
+			const block = [];
+			const opt = options[idx];
+			if (opt.group && (idx === 0 || options[idx - 1].group !== opt.group)) {
+				block.push(`  \x1b[1m${opt.group}:\x1b[0m`);
 			}
+			const pointer = idx === cursor ? "\x1b[36m❯\x1b[0m" : " ";
+			const check = selected[idx] ? "\x1b[32m◉\x1b[0m" : "◯";
+			block.push(`    ${pointer} ${check} ${opt.label}`);
+			if (opt.description) {
+				block.push(`      \x1b[2m${opt.description}\x1b[0m`);
+			}
+			return block;
 		}
 
+		function render() {
+			const rows = (process.stdout && process.stdout.rows) || 24;
+			const summary = getWizardSummaryLines();
+			const compactBanner = rows < 30 && totalOptions > 6;
+			const header = [
+				...tuiBannerLines(compactBanner),
+				...(summary.length ? ["", ...summary] : []),
+				"",
+				`  ${question}`,
+				`  \x1b[2m${hint}\x1b[0m`,
+				...(showCoreMandatory
+					? ["", `    \x1b[32m✔\x1b[0m Core Agent Directory [Mandatory]`]
+					: []),
+				"",
+			];
+			const chosenCount = selected.filter(Boolean).length;
+			const footer = showCoreMandatory
+				? []
+				: [`  \x1b[2mSelected: ${chosenCount} / ${options.length}\x1b[0m`];
+
+			const maxItemRows = Math.max(4, rows - header.length - footer.length - 3);
+			const blocks = [];
+			for (let i = 0; i < totalOptions; i++) blocks.push(buildBlock(i));
+
+			if (cursor < scrollStart) scrollStart = cursor;
+			while (scrollStart < cursor) {
+				let span = 0;
+				for (let i = scrollStart; i <= cursor; i++) span += blocks[i].length;
+				if (span <= maxItemRows) break;
+				scrollStart++;
+			}
+
+			let used = 0;
+			let scrollEnd = scrollStart;
+			const visibleLines = [];
+			while (scrollEnd < totalOptions) {
+				const b = blocks[scrollEnd];
+				if (visibleLines.length > 0 && used + b.length > maxItemRows) break;
+				visibleLines.push(...b);
+				used += b.length;
+				scrollEnd++;
+			}
+
+			const frame = [
+				...header,
+				...(scrollStart > 0 ? [`    \x1b[2m↑ ${scrollStart} more above\x1b[0m`] : []),
+				...visibleLines,
+				...(scrollEnd < totalOptions
+					? [`    \x1b[2m↓ ${totalOptions - scrollEnd} more below\x1b[0m`]
+					: []),
+				...(footer.length ? ["", ...footer] : []),
+			];
+			renderFrame(frame, { showCursor: false });
+		}
+
+		function cleanup() {
+			process.stdout.removeListener("resize", render);
+			stdin.setRawMode(false);
+			stdin.removeListener("data", onData);
+			stdin.pause();
+			if (ownTui) leaveTui();
+		}
+
+		process.stdout.on("resize", render);
 		render();
 
 		function onData(key) {
 			if (key === "\u0003") {
-				stdin.setRawMode(false);
-				stdin.removeListener("data", onData);
+				cleanup();
 				process.exit(130);
 			}
 
 			if (key === "\r" || key === "\n") {
-				stdin.setRawMode(false);
-				stdin.removeListener("data", onData);
-				stdin.pause();
+				cleanup();
 				if (showBack && cursor === options.length) {
-					clearScreen();
-					log(ASCII_ART);
-					printWizardSummary();
-					process.stdout.write("\n");
 					resolve({ back: true });
 					return;
 				}
 				const result = options.filter((_, i) => selected[i]).map((o) => o.id);
-				wizardState.harnesses = result;
-				clearScreen();
-				log(ASCII_ART);
-				printWizardSummary();
-				process.stdout.write("\n");
+				if (wizardKey) wizardState[wizardKey] = result;
 				resolve(result);
 				return;
 			}
@@ -603,10 +680,17 @@ function askChecklist(
 				if (cursor < options.length) {
 					selected[cursor] = !selected[cursor];
 				}
+			} else if (key === "\x1b[A" || key === "k") {
+				cursor = (cursor - 1 + totalOptions) % totalOptions;
+			} else if (key === "\x1b[B" || key === "j") {
+				cursor = (cursor + 1) % totalOptions;
+			} else if (key === "\x1b[5~") {
+				cursor = Math.max(0, cursor - 5);
+			} else if (key === "\x1b[6~") {
+				cursor = Math.min(totalOptions - 1, cursor + 5);
+			} else {
+				return;
 			}
-
-			if (key === "\x1b[A") cursor = (cursor - 1 + totalOptions) % totalOptions;
-			if (key === "\x1b[B") cursor = (cursor + 1) % totalOptions;
 
 			render();
 		}
@@ -623,51 +707,63 @@ function askSingleChoice(question, choices, initialIndex = 0) {
 				? initialIndex
 				: 0;
 
+		const ownTui = !isInTui();
+		if (ownTui) enterTui();
+
 		const stdin = process.stdin;
 		stdin.setRawMode(true);
 		stdin.resume();
 		stdin.setEncoding("utf8");
 
 		function render() {
-			clearScreen();
-			log(ASCII_ART);
-			printWizardSummary();
-			process.stdout.write(`\n  ${question}\n`);
-			process.stdout.write(
-				`  \x1b[2m(Up/Down to navigate, Enter to confirm)\x1b[0m\n\n`,
-			);
+			const rows = (process.stdout && process.stdout.rows) || 24;
+			const summary = getWizardSummaryLines();
+			const compactBanner = rows < 26 && choices.length > 5;
+			const frame = [
+				...tuiBannerLines(compactBanner),
+				...(summary.length ? ["", ...summary] : []),
+				"",
+				`  ${question}`,
+				`  \x1b[2m(↑/↓ to navigate, Enter to confirm)\x1b[0m`,
+				"",
+			];
 			for (let i = 0; i < choices.length; i++) {
 				const pointer = i === cursor ? "\x1b[36m❯\x1b[0m" : " ";
-				process.stdout.write(`    ${pointer} ${choices[i]}\n`);
+				frame.push(`    ${pointer} ${choices[i]}`);
 			}
+			renderFrame(frame, { showCursor: false });
 		}
 
+		function cleanup() {
+			process.stdout.removeListener("resize", render);
+			stdin.setRawMode(false);
+			stdin.removeListener("data", onData);
+			stdin.pause();
+			if (ownTui) leaveTui();
+		}
+
+		process.stdout.on("resize", render);
 		render();
 
 		function onData(key) {
 			if (key === "\u0003") {
-				stdin.setRawMode(false);
-				stdin.removeListener("data", onData);
+				cleanup();
 				process.exit(130);
 			}
 
 			if (key === "\r" || key === "\n") {
-				stdin.setRawMode(false);
-				stdin.removeListener("data", onData);
-				stdin.pause();
-				clearScreen();
-				log(ASCII_ART);
-				printWizardSummary();
-				process.stdout.write(
-					`\n  \x1b[32m✓\x1b[0m ${question.replace(":", "")}: \x1b[1m${choices[cursor]}\x1b[0m\n`,
-				);
+				cleanup();
 				resolve(cursor);
 				return;
 			}
 
-			if (key === "\x1b[A")
+			if (key === "\x1b[A" || key === "k") {
 				cursor = (cursor - 1 + choices.length) % choices.length;
-			if (key === "\x1b[B") cursor = (cursor + 1) % choices.length;
+			} else if (key === "\x1b[B" || key === "j") {
+				cursor = (cursor + 1) % choices.length;
+			} else {
+				return;
+			}
 
 			render();
 		}
@@ -676,11 +772,21 @@ function askSingleChoice(question, choices, initialIndex = 0) {
 	});
 }
 
-function askQuestion(question, defaultVal = "") {
+function askQuestion(question, defaultVal = "", opts = {}) {
 	return new Promise((resolve) => {
-		clearScreen();
-		log(ASCII_ART);
-		printWizardSummary();
+		const ownTui = opts.clear !== false && !isInTui();
+		if (ownTui) enterTui();
+
+		if (opts.clear !== false) {
+			const summary = getWizardSummaryLines();
+			renderFrame(
+				[
+					...tuiBannerLines(false),
+					...(summary.length ? ["", ...summary] : []),
+				],
+				{ showCursor: true },
+			);
+		}
 
 		const display = defaultVal ? `${question} [${defaultVal}]` : question;
 		const promptStr = `\n  ${display}: `;
@@ -693,6 +799,7 @@ function askQuestion(question, defaultVal = "") {
 
 		rl.question(promptStr, (answer) => {
 			rl.close();
+			if (ownTui) leaveTui();
 			const result = answer.trim() || defaultVal;
 			resolve(result);
 		});

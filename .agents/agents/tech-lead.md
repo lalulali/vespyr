@@ -173,6 +173,8 @@ become smaller, and `execution_plan_check.js` rejects the estimate as over-cap r
 plan as under-decomposed — which is the trap. A task that cannot be sized under 4h is a finding
 about the plan, not a formatting problem.
 
+**Shared setup is a task.** Migrations, tenancy, auth scaffolding, **repo-local guardrail scaffolding** (import boundaries, banned footgun APIs, fast verify command from `.agents/templates/architecture/repo-guardrails-template.md`), and CI are real work scheduled before feature tasks.
+
 ## Workflow Position
 
 | Upstream: receives from | Downstream: feeds into |

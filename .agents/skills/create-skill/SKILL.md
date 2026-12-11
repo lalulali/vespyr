@@ -219,11 +219,13 @@ script that has never run is a script that does not work.
    phantom skill or agent reference, an unbalanced fence, a box-drawing glyph outside a fence, a
    non-standard frontmatter key, a missing `metadata.last_updated`, a body that names a harness tool,
    or a rule that needs a question tool the declaration does not grant.
-2. **Regenerate the catalog** so `/help-me` sees it:
+2. **Regenerate the catalog & verify corpus hygiene** so `/help-me` sees it and no retired legacy patterns leak in:
    ```bash
    node .agents/scripts/compile_skills.js
+   node .agents/scripts/lib/corpus_hygiene.js
    git diff -- .agents/skills/help-me/skills-catalog.json   # must list the new skill
    ```
+   Prefer bundling deterministic validation scripts in `scripts/` over long prose checklists whenever a check is machine-verifiable.
    Note the compiler harvests every `artifacts/...` path the body *mentions*, reads included — see its
    header for that recorded limit.
 Trigger behaviour and a real run are checked in Step 6, so they are not repeated here.

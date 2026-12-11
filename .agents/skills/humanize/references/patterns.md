@@ -1,14 +1,14 @@
 ---
 metadata:
-  version: "2.8.0"
-  last_updated: "2026-11-25"
+  version: "2.9.0"
+  last_updated: "2026-12-10"
   source_file: "https://github.com/blader/humanizer/blob/main/SKILL.md"
-  note: "The 29 upstream patterns + 4 Vespyr/Quirly Plain-Clarity & Anti-Circumlocution patterns (30-33) + 10 Structure, Staging & Honesty patterns (34-43, added 2.8.0); split into this file (02s)."
+  note: "The 29 upstream patterns + 4 Vespyr/Quirly Plain-Clarity & Anti-Circumlocution patterns (30-33) + 10 Structure, Staging & Honesty patterns (34-43, added 2.8.0); split into this file."
 ---
 
 # AI Writing Patterns — the 43-pattern catalog
 
-Patterns 1–29 were extracted verbatim from the upstream humanizer catalog by 02s, and 30–43 are Vespyr additions, so this skill body
+Patterns 1–29 were extracted verbatim from the upstream humanizer catalog, and 30–43 are Vespyr additions, so this skill body
 stays under the 500-line guideline. The operating rules (task, tone selection,
 voice calibration, personality, process, output format) live in `../SKILL.md`.
 
@@ -553,7 +553,7 @@ Patterns 34–43 catch tells that survive a vocabulary pass: rhythm, staged reve
 
 ## Full worked example
 
-Extracted verbatim from the upstream catalog by 02s.
+Extracted verbatim from the upstream catalog.
 
 **Before (AI-sounding):**
 > Great question! Here is an essay on this topic. I hope this helps!

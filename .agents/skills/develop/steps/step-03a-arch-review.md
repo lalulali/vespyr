@@ -18,6 +18,7 @@ Confirm the architecture (or strategy specs if architecture was bypassed) suppor
 `@tech-lead` reviews:
 - If `ArchitectPhase: true`: ADRs in `artifacts/output/04-architecture/`
 - If `ArchitectPhase: false`: strategy specs directly (`product-spec.md`, `requirements.md`)
+- Regardless of `ArchitectPhase`, verify repo-local deterministic guardrails (`.agents/templates/architecture/repo-guardrails-template.md` — import boundaries, banned footgun APIs, fast verify command) are scaffolded or verified before `@developer` writes feature code
 - Does the architecture/spec support all user stories?
 - Are there missing interfaces or structural risks?
 

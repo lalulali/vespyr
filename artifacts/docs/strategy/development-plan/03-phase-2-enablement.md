@@ -6,7 +6,8 @@
 > **Goal:** Vespyr enforces policy at the harness layer (hooks), tracks its own work (self-learning), has delegation audited (not just documented), makes QA a hard gate, and begins runtime enforcement of the UTTERLY SATISFIED release contract.
 > **Depends on:** Phase 0 T7.1 (delegation policy + contract blocks), Phase 1 (step-file skills — F2.24 rewrites `develop/SKILL.md`; `delegation_audit.js` and `memory_check.js` exist on disk from Phase 1 and are EXTENDED here), `03j-phase-2-implementation-specs.md` §8-11/§15-16 (canonical code), `08-cross-cutting-utter-satisfaction-dna.md` (gate semantics).
 > **External Skills & Ingestion:** Specified in `03a-phase-2-external-skills-research-and-ingestion.md` — automated discovery, agency/consulting practice skills, and pre-install safety gate.
-> **Deterministic Foundation (Next up):** Specified in `03b-phase-2-deterministic-foundation.md` — rule graduation, corpus gardening, runtime behavioral proof, and target-repo guardrail scaffolding (`DF-1`–`DF-16`).
+> **Deterministic Foundation (Implemented; one gate blocked on re-baseline):** Specified in `03b-phase-2-deterministic-foundation.md` — rule graduation, corpus gardening, runtime behavioral proof, and target-repo guardrail scaffolding (`DF-1`–`DF-16`).
+> **Harness-Coupled Skill Adoption (follow-on to 03b):** Implemented in `03k-phase-2-harness-skill-adoption.md` — native verification, statechart, decision log and issue-triage skills, plus merge cleanups for pstack ideas that do not justify a separate skill (`HS-1`–`HS-16`).
 > **MCP (external tools):** Specified in `03d-phase-2-mcp-integration-plan.md` — 10 first-party tools (5 wrappers + 5 capability) + 4 third-party servers, all free and local-first.
 
 ## What changed from the original

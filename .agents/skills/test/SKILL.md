@@ -2,8 +2,8 @@
 name: test
 description: Run tests, analyze failures, enrich acceptance criteria, and produce structured QA reports — supports feature and full-cycle testing. Use when the user says "run the tests", "test this feature", "did I break anything", or invokes /test before merging or releasing.
 metadata:
-  version: "2.0"
-  last_updated: "2026-07-20"
+  version: "2.1"
+  last_updated: "2026-12-10"
 ---
 # Test — Multi-Step QA Workflow
 
@@ -20,7 +20,10 @@ For eval-bearing tracks (judge prompts, scoring rubrics, benchmark suites, harne
 - Step 01 (exploratory enrichment) is a hard gate — run it before any test execution.
 - Steps 02a and 02b are parallelizable but both must complete before step 03.
 - Each step file is a contract. Read it fully before executing.
-- **Coverage sweep (02o):** the test report (step 04) runs `node .agents/scripts/req_to_impl_check.js` once and lists orphan ACs. An unreferenced AC is a defect, not a detail — cite the sweep in the test report and qa-signoff (honestly labeled prose; the phase-advance refusal mechanism is a separately filed defect).
+- **Coverage sweep:** the test report (step 04) runs `node .agents/scripts/req_to_impl_check.js` once and lists orphan ACs. An unreferenced AC is a defect, not a detail — cite the sweep in the test report and qa-signoff (honestly labeled prose; the phase-advance refusal mechanism is a separately filed defect).
+- **Behavioral proof for runtime/UI changes:** When runtime or UI behavior changes, exercise the running app via the feature map's reusable driver command (`.agents/templates/product/feature-map-template.md`) and include a `## Behavioral Proof` section (`Driver:`, `Exit:`, `Evidence:`) in the test/QA report.
+- **Bug-fix repro gate:** For a bug fix, require baseline-broken evidence, a root-cause note, the fix, and the same path passing twice. If a cheap local test exists, require the failing regression test first. If the test path is expensive or integration-heavy, allow a scripted or live repro and say why the failing test was skipped. A green suite alone is not proof that the reported bug was fixed.
+- **State-transition coverage:** When a feature has three or more user-facing states, run `/statechart` against the transition summary and feature map. Every transition that changes behavior must have a proof or stay marked `unproven`. A chart with a missing failure path or an unreachable state is a coverage gap, not a pass.
 - **Metric validation (when `artifacts/output/03-strategy/measurement-plan.md` exists):** verify the declared success metrics are actually instrumented before certifying; an uninstrumented success metric is a coverage gap, not a pass. **The plan must conform first** — run `node .agents/scripts/analyze_data_check.js check --kind measurement-plan --file artifacts/output/03-strategy/measurement-plan.md --json`. A plan whose metric rows carry no target number declares nothing to instrument, so the sweep has nothing to check against. If a dashboard is in scope, `--kind dashboard-specs` on `artifacts/output/03-strategy/dashboard-specs.md` tells you which panels claim to display each metric.
 
 ## When to use

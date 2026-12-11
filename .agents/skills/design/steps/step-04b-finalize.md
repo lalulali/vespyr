@@ -71,6 +71,6 @@ Blockers: {any unresolved design questions, or "none"}
 ```
 
 ## Handoff
-Load `develop` to proceed. If revisions changed scope significantly, re-offer the Architect phase gate.
+Include an updated **User-Facing State Transitions** summary (`State -> User Action -> Next State`, aligned with `.agents/templates/product/feature-map-template.md`) if flows changed. Load `develop` to proceed. If revisions changed scope significantly, re-offer the Architect phase gate.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill design-edit --step 4`

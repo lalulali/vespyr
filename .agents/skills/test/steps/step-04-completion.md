@@ -34,6 +34,11 @@ Produce the final test report and close the QA cycle.
 ## Orphan ACs
 {output of `req_to_impl_check.js`, or "none"}
 
+## Behavioral Proof (required for runtime/UI changes)
+- **Driver:** {reusable command/script run against feature map, or "N/A — doc-only"}
+- **Exit:** {exit code / status}
+- **Evidence:** {path to screenshot, trace, or captured CLI output}
+
 ## Enrichment Summary
 - Scenarios discovered: {n}
 - Scenarios backported to AC: {n}

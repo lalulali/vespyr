@@ -26,7 +26,7 @@ It orchestrates existing agents rather than re-implementing their expertise: `@t
 ## When NOT to use
 
 - For actual legal sign-off — this produces drafts and flags, never legal advice. Route final review to a lawyer.
-- For building a persistent compliance advisor persona (that would be an agent, backlogged as `@legal-counsel`; see plan 02t).
+- For building a persistent compliance advisor persona (that would be an agent, backlogged as `@legal-counsel`).
 - For general security review unrelated to legal risk (use `@security-engineer` directly).
 
 ## Prerequisites

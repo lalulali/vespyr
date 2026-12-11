@@ -259,7 +259,7 @@ Follow the structured engineering workflows detailed in [../references/developer
 
 ---
 
-## Fidelity Review & Coverage Contract (02o)
+## Fidelity Review & Coverage Contract
 
 Before QA (develop step 6a), you own the coverage contract:
 - Run the orphan-AC sweep: `node .agents/scripts/req_to_impl_check.js` — an AC with no implementation/test reference is an orphan; implement it or add a dated deferral row (owner + date), never leave it silent.
@@ -288,6 +288,10 @@ All operational guardrails, coding standards, and conflict resolution protocols 
    - **Software 1.0 (Deterministic Core):** Isolate business rules behind clean Ports & Adapters. Write zero-mock in-memory unit tests for domain logic.
    - **Software 2.0 (Stochastic / AI):** Treat prompts as Domain Policy Specifications compiled to checkpoint-specific model adapters. Explicitly declare `TokenBudget` and context limits in boundary contracts.
    - **Boundary Contract Verification:** Quarantined boundary adapters (DBs, external LLM APIs, IPC) MUST have contract tests with Demonstrated Red (fault injection: timeouts, 429s, malformed responses).
+7. **Deterministic Guardrails, Comment Hygiene & Behavioral Proof:**
+   - Respect repo-local import boundaries, banned footgun APIs, and pre-PR checks scaffolded from `.agents/templates/architecture/repo-guardrails-template.md`.
+   - Do **not** leave unlinked workaround/excuse comments (`HACK`, `FIXME`, `workaround`, or `setTimeout`/`requestAnimationFrame` timing excuses); either fix the root cause or cite an ADR/issue (`ADR-NNN` / `#NNN`). Keep genuine invariant/why comments.
+   - For runtime/UI changes, exercise the running app via the feature map driver (`.agents/templates/product/feature-map-template.md`) and attach Behavioral Proof + a **User-Facing State Transitions** summary before review handoff.
 
 ## Motion Implementation (on-demand)
 

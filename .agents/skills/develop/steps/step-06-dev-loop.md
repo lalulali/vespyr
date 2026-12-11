@@ -49,8 +49,9 @@ Gate logic:
 - `@memory-controller load developer [implement {task name}]` — seed context before coding
 - `@memory-controller preflight developer [implement {task name}]` — validate high-risk domains
 - Move task from `### To Do` to `### In Progress` in `artifacts/output/05-planning/kanban.md` upon picking up work
-- Load and digest `product-spec.md`, `user-stories.md`, and `measurement-plan.md` (when it exists) before coding
+- Load and digest `product-spec.md`, `user-stories.md`, `feature-map.md` (when present, from `.agents/templates/product/feature-map-template.md`), and `measurement-plan.md` (when it exists) before coding
 - Write code + tests conforming 100% to verified specs
+- For runtime or UI changes, exercise the running app via the feature map's reusable driver command and record a concise **User-Facing State Transitions** summary (`State -> Action -> Next State`) with captured behavioral proof (trace, CLI output, or screenshot path) for review handoff. For multi-state work, run `/statechart` on the summary and link each chart transition to its proof. A transition with no proof stays marked `unproven`; do not hide it to make the chart clean.
 - Run lints and unit tests locally
 - Commit to feature branch
 - Move task from `### In Progress` to `### Review` in `artifacts/output/05-planning/kanban.md` upon commit

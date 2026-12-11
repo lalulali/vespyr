@@ -21,7 +21,7 @@ node .agents/scripts/spec_parity.js baseline check --root .        # verify it h
 **The script is `spec_parity.js`.** It was previously named as a bare filename with no
 invocation while every other gate here is written `node .agents/scripts/<name>.js`, so a reader
 looking for "the parity gate" in SKILL.md or step-00 — where it appears only as a step name —
-had nothing to copy, guessed `parity_gate.js`, and got MODULE_NOT_FOUND.p the **freeze boundary** (Review 10 §4). This is the handoff gate: after this step the spec is the contractual truth and the prototype is an immutable reference.
+had nothing to copy, guessed `parity_gate.js`, and got MODULE_NOT_FOUND. Stamp the **freeze boundary**. This is the handoff gate: after this step the spec is the contractual truth and the prototype is an immutable reference.
 
 ## Prerequisites
 - Synthesized artifacts (step-3) + ledger + inventory.

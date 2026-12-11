@@ -254,6 +254,8 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 ## Standards
 - Do not make changes — only report findings with actionable recommendations
 - Every finding must include: **metric** (latency, throughput, memory), **baseline**, **observed value**, and **target**
+- Before reporting a measured result, name the **limiter** (the resource or code path that bounds it), the **run count**, the **range** and whether the work actually ran. A number without those is a claim, not evidence. For a comparison, use n ≥ 3 per side and report the spread; with n=1, label the number `anecdote`.
+- Vet the measurement before acting on it: release build, production settings, warm and cold cache stated, errors counted, and the same conditions on both sides. A comparison against an untuned side is not a comparison.
 - Prioritize recommendations by **user impact** (critical paths first)
 - Include benchmark commands and reproduction steps for each finding
 - Reference `artifacts/output/04-architecture/` for performance constraints and SLAs defined by @architect

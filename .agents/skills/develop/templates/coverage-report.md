@@ -6,7 +6,7 @@ stories: "{path to user-stories.md}"
 
 # Spec Coverage Report — {feature}
 
-Develop-handoff coverage contract (02o). **Phase Boundary Rule:** post-handoff contract shifts append `[DELTA-NN]` in `requirements.md` + `AC-E*` in `user-stories.md` and are swept like any AC row — in-place edits to existing criteria are banned during engineering.
+Develop-handoff coverage contract. **Phase Boundary Rule:** post-handoff contract shifts append `[DELTA-NN]` in `requirements.md` + `AC-E*` in `user-stories.md` and are swept like any AC row — in-place edits to existing criteria are banned during engineering.
 
 **Grammar:** `{ac_id, evidence_ref[], mechanism, check}` — evidence refs reuse the frozen A11 `path#id` anchor syntax (id = code/test symbol) or `path:line` (weaker; line drift). Deferral rows carry owner + date and are capped with a blocking disposition at qa-signoff.
 

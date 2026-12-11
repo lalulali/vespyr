@@ -67,6 +67,7 @@ Blockers: {unresolved 🔴 findings, or "none"}
 ```
 
 ## Handoff routing
+Include a concise **User-Facing State Transitions** summary (`State -> User Action -> Next State`, mapped to `.agents/templates/product/feature-map-template.md`) so `@developer` and human reviewers verify the same transition contract. When the feature has three or more states, load `/statechart` and attach its Mermaid chart plus any missing-transition or unproven-invariant findings. The chart is a review aid, not proof; mark every transition that has no behavioral evidence.
 - **`[CONFIRMED]`** → first run `prototype_collab_gate.js verify` when a prototype is in scope; load `develop` only when it passes
 - **`[PARTIAL]`** → loop back to `steps/step-04a-screen-states.md` or `steps/step-03b-revise.md`
 - **`[FALSIFIED]`** → do not hand off. Route to `@product-manager` to re-scope the interaction model

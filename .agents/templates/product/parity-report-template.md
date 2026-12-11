@@ -20,7 +20,7 @@ requirements: "{requirements path}"
 - **Collaboration record:** `{path}`
 - **Collaboration gate:** `{PASS/FAIL}`
 
-Reverse-mode gate (02n step-04d). **Structural tier** (script-computed, test-backed): ghosts / orphans / grounding / 10-class coverage / baseline hash. **Judged tier** (honestly labeled, never claimed structural): anchor semantics (owner sampling, A7) and parity delta vs traditional (A8).
+Reverse-mode gate (step-04d). **Structural tier** (script-computed, test-backed): ghosts / orphans / grounding / 10-class coverage / baseline hash. **Judged tier** (honestly labeled, never claimed structural): anchor semantics (owner sampling, A7) and parity delta vs traditional (A8).
 
 ## Metrics
 

@@ -41,6 +41,18 @@ This means **Vespyr's #1 differentiator (permission-denial I/O split) delivers z
 3. Exposes agent spawning as MCP tools for harnesses with MCP support
 4. Provides solo mode as an explicitly degraded last resort with mandatory guardrails
 
+### Worker isolation contract
+
+Every orchestrated run follows these rules. They are contracts, not suggestions.
+
+- **One external poster.** The coordinator owns every external write: issue comments, PRs, messages, tracker updates. A worker reports evidence; it does not publish.
+- **No inherited write credentials.** The coordinator must not pass a token, session, cookie or credential that can write to an external surface in a child brief, and must confirm none is exposed before launch (`env | grep -Ei 'token|api_key|gh_'`). If one is, do not launch the worker.
+- **Explicit write ban in every brief.** Every child prompt names the write tools it must not use, even when the environment already blocks them.
+- **Immutable source coordinates.** The source repository, issue, thread and revision are frozen before dispatch. A reply, status message or later comment cannot replace them.
+- **Ownership gate.** If a person claims the fix, stop. A bot summary, diagnosis or hypothesis is not ownership.
+- **Evidence before handoff.** A worker returns a pointer to the command, file, diff or capture that proves its claim. A summary without evidence is not a result.
+- **Fail closed.** Missing coordinates, a deleted parent, an uncertain identity or a failed preflight produces no write.
+
 ---
 
 ## 2. Architecture Overview

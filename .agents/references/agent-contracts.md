@@ -54,10 +54,10 @@ Every frontmatter capability has exactly one row below with its own wiring. `tes
 | `@product-manager` | `backlog-management` | `.agents/skills/kanban/SKILL.md`, `.agents/templates/planning/kanban-template.md` |
 | `@product-manager` | `user-story-mapping` | `.agents/templates/product/user-story-template.md`, `.agents/skills/design/steps/step-03a-user-stories.md` |
 | `@product-manager` | `ai-acceptance-criteria` | `.agents/templates/product/user-story-template.md` |
-| `@product-manager` | `ai-eval-specification` | `.agents/templates/product/user-story-template.md`, `artifacts/docs/strategy/development-plan/02d-phase-1-ai-ready-team.md` |
+| `@product-manager` | `ai-eval-specification` | `.agents/templates/product/user-story-template.md` |
 | `@product-manager` | `ai-ux-design` | `.agents/templates/product/product-spec-template.md` |
 | `@product-manager` | `ai-cost-modeling` | `.agents/templates/product/prd-template.md` |
-| `@product-manager` | `ai-safety-governance` | `.agents/templates/product/prd-template.md`, `artifacts/docs/strategy/development-plan/02d-phase-1-ai-ready-team.md` |
+| `@product-manager` | `ai-safety-governance` | `.agents/templates/product/prd-template.md` |
 | `@product-designer` | `ui-design` | `.agents/skills/design/steps/step-04a-screen-states.md`, `.agents/templates/product/design.md` |
 | `@product-designer` | `ux-specification` | `.agents/templates/product/product-spec-template.md`, `.agents/skills/design/SKILL.md` |
 | `@product-designer` | `design-system` | `.agents/templates/product/design.md`, `.agents/skills/design/steps/step-05a-design-tokens.md` |

@@ -15,7 +15,7 @@ Confirm the user prompt states all three:
 - **Boundary constraints** — what is explicitly in and out of scope
 - **Target decision** — the decision this build informs
 
-## 1b. Coverage Freshness (02o P3)
+## 1b. Coverage Freshness
 If a coverage report exists (`artifacts/output/05-execution/quality/coverage-report.md`), check it against the newest code change before proceeding:
 
 ```bash
