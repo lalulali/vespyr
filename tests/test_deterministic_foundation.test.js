@@ -174,3 +174,22 @@ test('DF-10, DF-12, DF-14, DF-15: skills and agent contracts reference behaviora
     assert.match(content, re, `Expected ${rel} to match ${re}`);
   }
 });
+
+test('Frontend UI Polish two-exit contract: deterministic checks in repo-guardrails, optical rules in design & review', () => {
+  const guardrails = fs.readFileSync(path.join(ROOT, '.agents/templates/architecture/repo-guardrails-template.md'), 'utf8');
+  assert.match(guardrails, /## 4\. Frontend UI Guardrails/);
+  assert.match(guardrails, /svh/);
+  assert.match(guardrails, /focus-visible/);
+  assert.match(guardrails, /375px/);
+  assert.match(guardrails, /launch-preflight-routing\.md/);
+
+  const designTpl = fs.readFileSync(path.join(ROOT, '.agents/templates/product/design.md'), 'utf8');
+  assert.match(designTpl, /hue-tinted/i);
+  assert.match(designTpl, /group/i);
+
+  const designer = fs.readFileSync(path.join(ROOT, '.agents/agents/product-designer.md'), 'utf8');
+  assert.match(designer, /Optical craft & polish rules/);
+
+  const review = fs.readFileSync(path.join(ROOT, '.agents/skills/review/SKILL.md'), 'utf8');
+  assert.match(review, /Frontend UI Polish/);
+});

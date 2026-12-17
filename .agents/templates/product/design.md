@@ -119,6 +119,11 @@ If you can't name it, the design isn't done.
 - Motion is transform/opacity only, with a reduced-motion fallback per `motion-spec.md`.
 - Empty, error, and success states get the same care as default (copy lives in `product-spec.md`).
 - If a screen needs an explanation label, simplify the screen first.
+- Color ramps stay coherent per token (use an intentional perceptual ramp such as OKLCH; avoid accidental hue clashes across shades).
+- Gradients use multi-stop eased transitions (no visible linear hard line), and shadows on colored surfaces are hue-tinted rather than flat neutral grey.
+- Minimize shared vertical/horizontal alignment lines across headers, containers, cards, and actions so no stray edge breaks visual rhythm.
+- Fade overlapping elements as a unified group (`isolation: isolate` / parent opacity) rather than individually, and build active/selected row highlights via overlays or reserved space so rows never shift sideways.
+- State urgency and errors in words (or explicit icons/badges) alongside color, never red alone; keep text `< 14px` at weight `≥ 400`, set `font-variant-numeric: slashed-zero` on code samples when font-supported, and hang quote marks with a cross-browser-safe method only when pull quotes appear.
 
 ## Inspiration shelf (show what "good" looks like)
 

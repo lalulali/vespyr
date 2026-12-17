@@ -288,6 +288,7 @@ Then specify:
 1. **Visual direction & typography** — select font pairings from independent foundries (Pangram Pangram, Klim, Grilli Type, Displaay, Collletttivo), fluid typography scaling via `clamp()`, and color palette.
 2. **UI Component Framework** — reference DaisyUI, Shadcn UI, or Radix UI component states and design system tokens.
 3. **Background & Asset Rendering** — specify Haikei SVG wave/blob dividers, mesh gradients, or backdrop filter blurs.
+4. **Optical craft & polish rules** — apply the pre-publish optical craft rules in `.agents/templates/product/design.md` (`## Design rules`: coherent color ramps, multi-stop eased gradients, hue-tinted shadows on colored surfaces, minimal shared alignment lines, group fades + non-shifting active states, non-color urgency labels, legible small text weight `≥ 400`, plus `slashed-zero` code samples and safe hanging pull quotes when present).
 4. **Define component states** and design system tokens.
 5. **Consider responsive behavior** across breakpoints (mobile, tablet, desktop, wide).
 6. **Document design tokens in `design.md`** so @developer can implement without guessing.

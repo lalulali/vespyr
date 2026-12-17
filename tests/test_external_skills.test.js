@@ -397,8 +397,14 @@ test('this repo: opencode.json and its template list exactly the shipped skills'
 
 // ---- packaging -------------------------------------------------------------------
 test('maintainer tooling is not published', () => {
-  const r = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8' });
-  assert.strictEqual(r.status, 0, r.stderr);
+  // shell: win32 — npm is npm.cmd there, and spawnSync cannot execute a .cmd without a shell
+  // (status comes back null, ENOENT). Same convention as tests/cli/packaging.test.js.
+  const r = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    shell: process.platform === 'win32'
+  });
+  assert.strictEqual(r.status, 0, (r.error && r.error.message) || r.stderr);
   const files = JSON.parse(r.stdout)[0].files.map((f) => f.path);
   assert.ok(files.includes('.agents/scripts/lib/external_skills.js'), 'installer code ships');
   assert.ok(files.includes('.agents/registry/external-skills.json'), 'catalog ships');
