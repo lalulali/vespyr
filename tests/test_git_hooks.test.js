@@ -35,6 +35,7 @@ test('setup_git_hooks: installs executable pre-commit hook in the TARGET repo', 
 
     const content = fs.readFileSync(hookPath, 'utf8');
     assert.match(content, /vespyr-managed pre-commit hook/, 'hook must carry the vespyr marker');
+    assert.match(content, /compile_skills\.js --check/, 'pre-commit hook must check skills-catalog.json freshness');
     assert.match(content, /npm test/, 'pre-commit hook must execute npm test');
     assert.match(content, /npm run manifest:sync/, 'hook must point at the one-command manifest fix');
     assert.match(content, /exit \$RESULT/, 'pre-commit hook must propagate exit status');
@@ -100,4 +101,14 @@ test('setup_git_hooks: no-op (exit 0) when the target is not a git repo', () => 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('compile_skills --check passes cleanly when skills-catalog.json is in sync', () => {
+  const res = spawnSync(
+    process.execPath,
+    [path.join(ROOT, '.agents', 'scripts', 'compile_skills.js'), '--check'],
+    { encoding: 'utf8' }
+  );
+  assert.equal(res.status, 0, `expected exit 0, got ${res.status}: ${res.stderr}`);
+  assert.match(res.stdout, /skills-catalog\.json is up to date/);
 });

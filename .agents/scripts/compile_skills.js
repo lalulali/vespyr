@@ -181,7 +181,10 @@ function lintDelegationReferences(skillsDir) {
   return violations;
 }
 
-function compileSkills() {
+function compileSkills(options = {}) {
+  const check = typeof options.check === 'boolean'
+    ? options.check
+    : process.argv.includes('--check');
   if (!fs.existsSync(SKILLS_DIR)) {
     console.error(`Skills directory not found: ${SKILLS_DIR}`);
     process.exit(1);
@@ -218,9 +221,21 @@ function compileSkills() {
     process.exit(1);
   }
 
+  const expected = JSON.stringify(catalog, null, 2);
+  if (check) {
+    const current = fs.existsSync(OUTPUT_FILE) ? fs.readFileSync(OUTPUT_FILE, 'utf8') : '';
+    if (current !== expected) {
+      console.error('✗ skills-catalog.json is out of date — run: node .agents/scripts/compile_skills.js && npm run manifest:sync');
+      process.exit(1);
+    }
+    console.log(`✓ skills-catalog.json is up to date (${catalog.length} skills)`);
+    console.log(`✓ delegation lint: zero removed-persona handles (@reader/@writer/@executor)`);
+    return;
+  }
+
   const outputDir = path.dirname(OUTPUT_FILE);
   if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-  fs.writeFileSync(OUTPUT_FILE, JSON.stringify(catalog, null, 2), 'utf8');
+  fs.writeFileSync(OUTPUT_FILE, expected, 'utf8');
   console.log(`✓ Compiled ${catalog.length} skills → ${OUTPUT_FILE}`);
   console.log(`✓ delegation lint: zero removed-persona handles (@reader/@writer/@executor)`);
 }

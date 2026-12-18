@@ -93,6 +93,18 @@ fi
 # (e.g. scratch repo initializations) do not inherit parent GIT_DIR/GIT_INDEX_FILE.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
+echo "Running pre-commit check: skills catalog freshness..."
+node .agents/scripts/compile_skills.js --check
+RESULT=$?
+
+if [ $RESULT -ne 0 ]; then
+  echo ""
+  echo "❌ Commit blocked: skills-catalog.json is out of date."
+  echo "Fix it with: node .agents/scripts/compile_skills.js && npm run manifest:sync"
+  echo "Use 'git commit --no-verify' only in an emergency."
+  exit $RESULT
+fi
+
 echo "Running pre-commit check: install manifest..."
 node bin/cli.js verify
 RESULT=$?

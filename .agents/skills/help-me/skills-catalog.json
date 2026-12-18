@@ -313,7 +313,7 @@
   },
   {
     "name": "in-your-own-words",
-    "description": "Restate the user's goal, constraints, non-goals and definition of done in one short turn, then ask for correction before work starts. Use before a long or ambiguous brief, after a long brief, or when the user asks \"did you understand?\", \"repeat that back\", or \"in your own words\".",
+    "description": "Restate the user's goal, constraints, non-goals and definition of done in one short turn, then ask for correction before work starts. Use before a long brief, a high-impact change, or when the user asks \"did you understand?\", \"repeat that back\", or \"in your own words\".",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []
