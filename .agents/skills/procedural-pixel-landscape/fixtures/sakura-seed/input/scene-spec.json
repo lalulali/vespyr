@@ -1,0 +1,20 @@
+{
+  "biome": "sakura-shrine",
+  "seed": 424242,
+  "gridSize": 32,
+  "objects": {
+    "torii": 1,
+    "shrine": 1,
+    "cherry_tree": 10,
+    "pine": 6,
+    "river": 16,
+    "path": 16,
+    "lantern": 4,
+    "rock": 8
+  },
+  "overlays": {
+    "time": "noon",
+    "weather": "clear",
+    "season": "spring"
+  }
+}

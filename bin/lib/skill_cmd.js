@@ -74,7 +74,7 @@ function executeSkillCommand(argv, { cwd = process.cwd(), out = (s) => process.s
 	// audit
 	let audit;
 	try {
-		audit = require("../../.agents/scripts/skill_audit.js");
+		audit = require("../../.agents/scripts/skill_ingestion_audit.js");
 	} catch (e) {
 		err(`skill: gate not available (${e.message})`);
 		return 2;

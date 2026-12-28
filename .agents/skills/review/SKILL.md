@@ -1,6 +1,6 @@
 ---
 name: review
-description: Standalone code review on current changes — outside the dev loop. Use when the user says "review my changes", "check this PR", "is this code following our patterns", or invokes /review for a review without the full /develop workflow.
+description: Standalone code review on current changes against the whole codebase — outside the dev loop. Use when the user says "review my changes", "check this PR", "is this code following our patterns", or invokes /review. Do not use for auditing Vespyr's own skills (use skill-audit) or speed audits (use performance-audit).
 metadata:
   version: "1.1"
   last_updated: "2026-12-10"
@@ -40,6 +40,8 @@ Use git to find changed files:
 Run git diff --name-only HEAD~1 (or appropriate range)
 ```
 
+Then read what the change touches across the whole codebase: **callers, shared types, and existing helpers** that may already do what the new code does. Do not review the diff in isolation.
+
 ### Step 3: Orphan-AC sweep (parity)
 
 Run the same coverage sweep the in-loop reviewer runs at `develop` **step 06a (fidelity review)**, so a standalone review is not weaker than the in-loop one:
@@ -53,7 +55,8 @@ Report every acceptance criterion that no implementation and no test references.
 ### Step 4: Review
 
 Check each changed file for:
-- **Correctness:** Logic errors, edge cases, null handling
+- **Correctness:** Logic errors, edge cases, null handling, and broken contracts for callers
+- **Duplicated logic:** New functions duplicating an existing helper elsewhere in the repo (cite both locations)
 - **Security:** Input validation, auth flows, data exposure
 - **Performance:** N+1 queries, unnecessary allocations, hot paths
 - **Patterns:** Adherence to project conventions from `patterns-and-conventions.md`
@@ -72,6 +75,10 @@ Return findings organized by severity:
 - **Nit:** Style/preferences
 
 Include specific file:line references for each finding. Open with one plain sentence stating the overall disposition and the blocking count (DNA 8), then the findings as what's-wrong → why-it-matters → consequence.
+
+Always include:
+- **Unreviewed areas:** generated files, vendored code, or paths not read, and why.
+- **Sign-off:** exactly one of `approve`, `approve with findings`, or `block` (with blocking findings named). Silence is not approval.
 
 ## Halt conditions
 

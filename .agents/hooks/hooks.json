@@ -159,6 +159,41 @@
       "blocking": false,
       "timeout": 10,
       "description": "Emit a telemetry event for a finished subagent."
+    },
+    {
+      "id": "post:edit:prose-lint",
+      "event": "PostToolUse",
+      "matcher": "Edit|Write",
+      "cursorEvent": "afterFileEdit",
+      "copilotEvent": "postToolUse",
+      "opencode": "tool.hook(execute.after)",
+      "script": ".agents/scripts/hooks/post-edit-prose-lint.js",
+      "blocking": false,
+      "timeout": 15,
+      "description": "Run /humanize prose_linter.js on edited prose paths and return findings as additional context (report only, never block)."
+    },
+    {
+      "id": "pre:guard:external-and-boundary",
+      "event": "PreToolUse",
+      "matcher": "Bash|Edit|Write",
+      "cursorEvent": "preToolUse",
+      "copilotEvent": "preToolUse",
+      "opencode": "tool.hook(execute.before)",
+      "script": ".agents/scripts/hooks/pre-guard-external-and-boundary.js",
+      "blocking": true,
+      "timeout": 10,
+      "description": "Deny or require approval for external-skill installs and file writes outside the workspace root."
+    },
+    {
+      "id": "stop:verify-edited-skills",
+      "event": "Stop",
+      "cursorEvent": "stop",
+      "copilotEvent": "agentStop",
+      "opencode": "event.subscribe(session.idle)",
+      "script": ".agents/scripts/hooks/stop-verify-edited-skills.js",
+      "blocking": false,
+      "timeout": 30,
+      "description": "Run S02 verify_skill_fixtures.js once for each skill edited during the session and request follow-up on failure."
     }
   ]
 }

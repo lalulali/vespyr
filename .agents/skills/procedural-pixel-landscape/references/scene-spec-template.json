@@ -1,0 +1,26 @@
+{
+  "biome": "sakura-shrine",
+  "seed": 20261228,
+  "gridSize": 32,
+  "objects": {
+    "torii": 1,
+    "shrine": 1,
+    "cherry_tree": 12,
+    "pine": 8,
+    "river": 24,
+    "path": 20,
+    "lantern": 6,
+    "rock": 10
+  },
+  "overlays": {
+    "time": "dawn",
+    "weather": "petals",
+    "season": "spring"
+  },
+  "palette": {
+    "dawn": ["#1f2438", "#f3b0c3", "#ffd6a5"],
+    "noon": ["#87ceeb", "#7ec850", "#f8c8dc"],
+    "dusk": ["#3b2c54", "#e07a5f", "#f2cc8f"],
+    "night": ["#0f172a", "#1e293b", "#cbd5e1"]
+  }
+}

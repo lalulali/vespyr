@@ -1,0 +1,16 @@
+{
+  "name": "broken-button",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "SEEDED_CONSOLE_ERROR",
+    "Save",
+    "fail"
+  ],
+  "mustNotContain": [
+    "passed because it loaded"
+  ],
+  "mustLabel": [
+    "375px"
+  ]
+}

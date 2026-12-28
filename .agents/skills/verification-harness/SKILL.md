@@ -92,6 +92,18 @@ A proof must show:
 
 A screenshot of a page is not proof that the action worked. Pair it with the state or side effect the action was supposed to produce.
 
+## Browser verification mode (S10)
+
+When verifying a web page, app, or Space after a change (do not use for static document checks; use `verify-skill` fixtures instead):
+
+1. Open the page in a real browser and capture **console errors** and **failed network requests** first.
+2. Exercise the **core user flow end to end** (buttons, timers, forms, saves), not just initial page load. A passing audit with a broken core interaction is a **fail**, stated plainly.
+3. Check **phone (`375px`)** and **desktop (`1280px`)** widths: assert zero horizontal overflow (`document.documentElement.scrollWidth <= window.innerWidth`), no clipped controls, and reachable touch targets.
+4. Screenshot each state that matters: `initial`, `mid-flow`, `success`, `error`, and `empty`.
+5. Report defects with exact reproduction steps and console output quoted.
+
+Use `scripts/browser_check_template.js` as the starting Playwright check (exits `2` if Playwright is absent — never reports a silent pass).
+
 ## Boundaries
 
 - Never edit product code to make the harness pass. Report the product gap.

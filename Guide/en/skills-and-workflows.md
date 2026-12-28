@@ -81,7 +81,16 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 | `/shut-up` | One-shot silent execution mode — executes tasks directly with zero unsolicited critique |
 | `/review` | Standalone read-only code review, comment-debt check and bug-fix evidence gate |
 | `/test` | Run tests, analyze failures (orphan-AC sweep and bug-fix repro gate cited), and generate QA reports |
-| `/verification-harness` | Create or maintain a project-local skill that launches the real app and captures proof |
+| `/verification-harness` | Create or maintain a project-local skill that launches the real app and captures proof (includes S10 browser verification mode) |
+| `/design-polish` | Pre-publish 27-item optical and unslop UI checklist with static checks and phone/desktop screenshot rules |
+| `/performance-audit` | Baseline-first performance audit separating real vs perceived speed with `record_timing.js` |
+| `/extract-and-verify-claims` | Verify claims from posts, reels, and listicles against primary sources with gated parts flagged |
+| `/shared-context` | Fetch read-only tracker context (Redmine/Linear MCP) with dated links, stale flags, and approval-per-write proposals |
+| `/procedural-pixel-landscape` | Generate deterministic browser isometric pixel landscapes from JSON specs with hash/occupancy checks |
+| `/video-production` | Script-storyboard-render video workflow with asset licence checks and deterministic project manifests |
+| `/game-prototype` | Playable browser game prototype pattern with seeded level determinism and S05/S10 anti-slop pass |
+| `/verify-skill` | Verify a skill against sample-input fixtures and report each check separately |
+| `/skill-audit` | Read-only audit of personas and skills for routing overlap, missing boundaries, dead weight, and embedded procedures |
 | `/formal-verification` | Create or maintain a project-local model-checking or proof harness |
 | `/issue-triage` | One evidence-backed issue verdict, dedupe and tracker decision |
 | `/authorized-pentest-engagement` | RoE-gated penetration-test planner and evidence reviewer; a human operator executes |

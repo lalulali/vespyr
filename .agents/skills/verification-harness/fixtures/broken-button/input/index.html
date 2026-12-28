@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Broken Button Fixture</title></head>
+<body>
+  <button id="save">Save</button>
+  <p id="status">Idle</p>
+  <script>
+    console.error('SEEDED_CONSOLE_ERROR: failed to initialize state');
+    document.getElementById('save').addEventListener('click', () => {
+      // Deliberately does nothing — core interaction is broken.
+    });
+  </script>
+</body>
+</html>

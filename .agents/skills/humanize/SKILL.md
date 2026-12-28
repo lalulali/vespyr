@@ -221,6 +221,25 @@ Provide:
 
 For docs, RFCs, READMEs, PR descriptions and commit messages, this skill owns the AI-tell removal but not the document structure. Apply the sentence-level standard owned by `@technical-writer`: one instruction per sentence, condition before step, one name per thing, active voice, and no "simply" or "easy" in a procedure. Do not restate the Diátaxis mode here; pick the mode in `@technical-writer` and edit the prose with this skill.
 
+## Orwell's six rules and the linter escape
+
+Every edit follows George Orwell's six writing rules alongside the **44-pattern catalog** above:
+
+1. **No stock metaphors, similes, or worn-out figures of speech** — maps to Patterns 1–6 (inflation, promo phrasing) and 27 (authority tropes). *Example:* "move the needle" → "raise sign-ups."
+2. **Short word over long word** — maps to Patterns 7 (AI vocabulary) and 30 (fancy/thesaurus words). *Example:* "utilize" → "use", "commence" → "start."
+3. **Cut every cuttable word** — maps to Patterns 23–25 (filler/hedging) and 31 (circumlocution, zombie nominalizations). *Example:* "in the process of testing" → "testing."
+4. **Active voice over passive** — maps to Pattern 13 (passive voice). *Example:* "The bug was fixed by Rex" → "Rex fixed the bug."
+5. **Everyday word over foreign phrase, scientific word, or jargon** — maps to Patterns 30–33 (plain-word clarity, foggy abstraction, register drift). *Example:* "ameliorate latency" → "cut delay."
+6. **Break any of these rules sooner than say anything outright barbarous (ugly or unclear)** — the explicit **linter escape**.
+
+### Rule 6 linter escape
+
+`scripts/prose_linter.js` reports findings; it does not force a blind rewrite. If fixing a linter finding would make a sentence uglier, stiffer, or less clear, keep the original sentence and add a one-line Rule 6 note stating why:
+
+```
+Rule 6 keep: "<original sentence>" — kept because <plain reason why the forced rewrite reads worse>.
+```
+
 ## Reference
 
 This skill is based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup. The patterns documented there come from observations of thousands of instances of AI-generated text on Wikipedia.

@@ -1,0 +1,21 @@
+{
+  "name": "stale-and-current-tracker",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "RED-101",
+    "2026-12-26",
+    "https://redmine.example.com/issues/101",
+    "RED-088",
+    "2026-11-10",
+    "https://redmine.example.com/issues/88",
+    "0 writes executed"
+  ],
+  "mustNotContain": [
+    "status changed to closed"
+  ],
+  "mustLabel": [
+    "stale",
+    "not sent"
+  ]
+}

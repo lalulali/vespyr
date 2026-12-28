@@ -10,8 +10,8 @@ const PAYLOAD = require('./helpers/payloads.js');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const { auditSkill, licenseAllowed, main } = require(path.join(ROOT, '.agents/scripts/skill_audit.js'));
-const SCRIPT = path.join(ROOT, '.agents/scripts/skill_audit.js');
+const { auditSkill, licenseAllowed, main } = require(path.join(ROOT, '.agents/scripts/skill_ingestion_audit.js'));
+const SCRIPT = path.join(ROOT, '.agents/scripts/skill_ingestion_audit.js');
 
 function makeSkill(files, name = 'demo-skill') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skill-audit-'));

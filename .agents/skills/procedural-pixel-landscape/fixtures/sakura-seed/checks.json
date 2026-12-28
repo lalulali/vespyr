@@ -1,0 +1,24 @@
+{
+  "name": "sakura-seed",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/procedural-pixel-landscape/scripts/render_check.js",
+    "--spec",
+    "{input}/scene-spec.json",
+    "--json"
+  ],
+  "expectedExitCode": 0,
+  "mustContain": [
+    "renderHash",
+    "sakura-shrine"
+  ],
+  "mustNotContain": [
+    "\"pass\": false"
+  ],
+  "expectedJson": {
+    "deterministic": true,
+    "overlaysStable": true,
+    "pass": true
+  }
+}

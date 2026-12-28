@@ -1,0 +1,33 @@
+{
+  "name": "seeded-n-plus-one",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/performance-audit/scripts/record_timing.js",
+    "--label",
+    "after",
+    "--runs",
+    "2",
+    "--compare",
+    "{input}/baseline.json",
+    "--cmd",
+    "node",
+    "--arg",
+    "-e",
+    "--arg",
+    "1+1"
+  ],
+  "expectedExitCode": 0,
+  "mustContain": [
+    "baselineMedianMs",
+    "afterMedianMs",
+    "deltaMs",
+    "deltaPct"
+  ],
+  "mustNotContain": [
+    "NaN"
+  ],
+  "mustLabel": [
+    "comparison"
+  ]
+}

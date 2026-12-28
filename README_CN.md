@@ -53,7 +53,7 @@ npx vespyr --yes --target /path/to/my-project --harness opencode,claude
 /validate-idea   →   /explore-idea   →   /design   →   /develop   →   /launch
 ```
 
-涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/verification-harness`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等 53 个端到端工作流（全部 53 个技能都通过 CI 校验符合 [agentskills.io](https://agentskills.io) 智能体技能规范；基准测试为共享覆盖，并非每个技能都有独立套件，两个维护技能没有独立套件）。
+涵盖从 `/validate-idea`、`/design`、`/design-polish`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/performance-audit`、`/extract-and-verify-claims`、`/shared-context`、`/procedural-pixel-landscape`、`/video-production`、`/game-prototype`、`/launch`、`/verification-harness`、`/verify-skill`、`/skill-audit`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等 62 个端到端工作流（全部 62 个技能都通过 CI 校验符合 [agentskills.io](https://agentskills.io) 智能体技能规范；基准测试为共享覆盖，并非每个技能都有独立套件，两个维护技能没有独立套件）。
 - **可核查的运行证据** — `/verification-harness` 启动真实 UI、CLI 或服务并采集证据；`/formal-verification` 记录一项有边界、工具版本与超时限制的模型检查；`/statechart` 审查状态与失败路径；`/show-me-your-work` 维护只追加的运行日志。
 - **原型优先逆向模式** — `/design` 将冻结的原型转化为有证据锚定的 PRD：每条陈述都可追溯到 `path#id` 锚点，哈希见证在范围门处拦截过期规格。
 - **实现覆盖契约** — `/develop` 在 QA 前扫描每条验收标准的实现证据：孤儿 AC 会使构建失败，10 个细节类别要么被审计实现，要么显式延期。
@@ -115,7 +115,7 @@ validate → explore → design → plan → develop → launch → iterate → 
 
 ## 🧩 核心功能
 
-- **53 个精心策划的技能** — 涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/verification-harness`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等。
+- **62 个精心策划的技能** — 涵盖从 `/validate-idea`、`/design`、`/design-polish`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/performance-audit`、`/extract-and-verify-claims`、`/shared-context`、`/procedural-pixel-landscape`、`/video-production`、`/game-prototype`、`/launch`、`/verification-harness`、`/verify-skill`、`/skill-audit`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等。
 - **整合的三级记忆与机器状态栅栏** — `project-context.md` 原子状态自动同步、精简的 5 文件共享记忆与阶段边界自动归档压缩。
 - **确定性护栏与行为证据** — 仓库级护栏模板（`repo-guardrails-template.md`，含静态与 `375px` 前端 UI 护栏）、语料卫生检查（`corpus_hygiene.js`）、借口注释检查（`excuse_comment_check.js`）、双出口自学习晋升（`self_learn.js graduate-check`）及运行时证据校验（`qa_check.js --require-behavioral-proof`）。
 - **可选社区技能与 TUI 安装器** — 交互式备用屏幕 TUI 向导，支持分组复选框（`Recommended` 与 `Extras (opt-in)`）、固定 commit 与哈希校验下载，以及 `vespyr skill list` / `vespyr skill audit`。

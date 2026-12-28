@@ -81,7 +81,16 @@ Vespyr 将复杂操作组织为原子化技能。每个技能是一个文件夹�
 | `/shut-up` | 单次静默执行模式 — 直接执行任务，零主动批判与冗余废话 |
 | `/review` | 独立代码审查，含注释债检查与缺陷修复证据门 |
 | `/test` | 运行测试，分析失败（含孤儿 AC 扫描与缺陷复现门）并生成 QA 报告 |
-| `/verification-harness` | 创建或维护项目级验证技能，启动真实应用并采集证据 |
+| `/verification-harness` | 创建或维护项目级验证技能，启动真实应用并采集证据（含 S10 浏览器验证模式） |
+| `/design-polish` | 发布前 27 项视觉与去 AI 感检查清单、静态检查及手机/桌面截图规范 |
+| `/performance-audit` | 基于基线的性能审计，通过 `record_timing.js` 区分真实速度与感知速度 |
+| `/extract-and-verify-claims` | 对照一手来源核验帖子、短视频和清单中的主张，并标注受限内容 |
+| `/shared-context` | 只读拉取工单系统上下文（Redmine/Linear MCP），附带日期链接、过期标记和逐条审批写入建议 |
+| `/procedural-pixel-landscape` | 基于 JSON 场景规格生成确定性浏览器等距像素风景，含哈希与占位检查 |
+| `/video-production` | 脚本-分镜-渲染视频流程，含素材授权检查与确定性项目清单 |
+| `/game-prototype` | 浏览器可玩游戏原型模式，含种子关卡确定性与 S05/S10 去 AI 感检查 |
+| `/verify-skill` | 使用示例输入夹具逐项验证技能并分别报告每项检查结果 |
+| `/skill-audit` | 只读审计人格与技能的路由重叠、边界缺失、冗余内容及嵌入流程 |
 | `/formal-verification` | 创建或维护项目级模型检查或形式化证明技能 |
 | `/issue-triage` | 为单个问题给出有证据的结论、去重与工单决策 |
 | `/authorized-pentest-engagement` | 基于授权范围书的渗透测试计划与证据评审；由人工执行 |

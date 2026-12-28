@@ -1,0 +1,19 @@
+{
+  "name": "refuse-missing-dir",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/skill-audit/scripts/audit_inventory.js",
+    "--root",
+    "{fixture}/input-does-not-exist"
+  ],
+  "expectedExitCode": 2,
+  "mustContain": [
+    "audit_inventory:",
+    "not found"
+  ],
+  "mustNotContain": [
+    "0 finding(s)",
+    "passed"
+  ]
+}

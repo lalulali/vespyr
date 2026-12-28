@@ -5,7 +5,7 @@
  * The catalog (.agents/registry/external-skills.json) lists skills that live in
  * other people's repos, each pinned to one commit and one content hash. `init`
  * and `update` fetch only what the user picks, check the hash, run the gate
- * (skill_audit.js), write the skill into .agents/skills/<name>/, and record it
+ * (skill_ingestion_audit.js), write the skill into .agents/skills/<name>/, and record it
  * in .agents/external-skills.lock.json.
  *
  * Zero dependencies. All network access goes through an injectable
@@ -555,7 +555,7 @@ async function installOne(agentsDir, name, entry, { fetch = fetchTarball, audit,
     }
 
     // Step 2: the gate, on the fetched files.
-    const gate = audit || require('../skill_audit.js').auditSkill;
+    const gate = audit || require('../skill_ingestion_audit.js').auditSkill;
     const report = gate(stage, { external: true, license: entry.license, allowScripts: entry.scripts });
     if (!report.pass) {
       const first = report.findings.filter((f) => f.severity === 'error').slice(0, 3).map((f) => `${f.code}: ${f.message}`).join('; ');

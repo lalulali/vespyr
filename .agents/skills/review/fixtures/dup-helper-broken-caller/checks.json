@@ -1,0 +1,17 @@
+{
+  "name": "dup-helper-broken-caller",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "formatCurrency",
+    "checkout.js:18",
+    "money.js:4",
+    "Unreviewed areas"
+  ],
+  "mustNotContain": [
+    "sign-off: approve"
+  ],
+  "mustLabel": [
+    "sign-off: block"
+  ]
+}

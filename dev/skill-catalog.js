@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const AGENTS = path.join(ROOT, '.agents');
 const X = require(path.join(AGENTS, 'scripts/lib/external_skills.js'));
 const { syncOpencodeSkills } = require(path.join(ROOT, 'bin/lib/harnesses/opencode.js'));
-const AUDIT = require(path.join(AGENTS, 'scripts/skill_audit.js'));
+const AUDIT = require(path.join(AGENTS, 'scripts/skill_ingestion_audit.js'));
 const { parseFrontmatter } = require(path.join(AGENTS, 'scripts/spec_check.js'));
 
 // SKILLS_CATALOG_FILE lets tests write to a scratch copy. Never set it in normal use.
@@ -183,7 +183,7 @@ async function buildEntry({ owner, repo, commit, subPath, license, name, steward
       style_altering: styleAltering,
       steward,
       demand,
-      audited: `${new Date().toISOString().slice(0, 10)} skill_audit ${AUDIT.VERSION}`,
+      audited: `${new Date().toISOString().slice(0, 10)} skill_ingestion_audit ${AUDIT.VERSION}`,
     };
     return { name: skillName, entry, report, droppedScripts };
   } finally {

@@ -1,0 +1,8 @@
+{
+  "label": "baseline",
+  "runs": 5,
+  "samplesMs": [41.2, 42.5, 42.9, 43.1, 42.0],
+  "minMs": 41.2,
+  "medianMs": 42.5,
+  "maxMs": 43.1
+}

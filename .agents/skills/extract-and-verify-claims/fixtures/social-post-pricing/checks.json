@@ -1,0 +1,20 @@
+{
+  "name": "social-post-pricing",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "| ToolA free forever | true |",
+    "| ToolC free forever | partly true |",
+    "| ToolE free forever | wrong |",
+    "100 runs/mo",
+    "Team $19/seat",
+    "not obtained"
+  ],
+  "mustNotContain": [
+    "all 5 tools are free"
+  ],
+  "mustLabel": [
+    "gated",
+    "rebuilt"
+  ]
+}

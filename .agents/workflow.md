@@ -537,7 +537,7 @@ Optional agents add time to the schedule. Planning guidance:
 
 ## 8. Workflows & Skills
 
-Vespyr organizes complex product building operations into 53 specialized skills. Skills can function as **structured lifecycle workflow steps** that advance the 11-phase pipeline, as **flexible standalone entry points** invoked on demand, or as **internal engine-maintenance steps** that run outside the pipeline entirely (see §8.9).
+Vespyr organizes complex product building operations into 62 specialized skills. Skills can function as **structured lifecycle workflow steps** that advance the 11-phase pipeline, as **flexible standalone entry points** invoked on demand, or as **internal engine-maintenance steps** that run outside the pipeline entirely (see §8.9).
 
 ### 8.1 Lifecycle Workflows & Idea Shaping Bridges
 
@@ -613,6 +613,11 @@ These skills form the backbone of the product development lifecycle. Skills like
 | `review` | Any | @code-reviewer | Standalone code review with deterministic guardrails, excuse-comment hygiene, Frontend UI Polish (for UI/CSS diffs), comment-debt check and bug-fix evidence gate |
 | `test` | Any | @qa-engineer | Run test suite, summarize failures, orphan-AC sweep, bug-fix repro gate, QA report |
 | `verification-harness` | Any | @qa-engineer, @developer | Create/maintain `.agents/skills/verify-<app>/` that launches the real app, drives a user path and captures proof |
+| `verify-skill` | Any | Harness / Any | Verify a skill against sample-input fixtures (`fixtures/<case>/`) and report each check separately |
+| `design-polish` | Any | @product-designer, @developer | Pre-publish 27-item optical/unslop checklist, `design_checks.js`, and phone/desktop screenshots |
+| `performance-audit` | Any | @performance-engineer, @developer | Baseline-first performance audit with `record_timing.js` separating real vs perceived speed |
+| `extract-and-verify-claims` | Any | @researcher, Harness | Extract claims from posts/reels/threads, verify at primary sources, flag gated parts, emit verdict table |
+| `skill-audit` | Any | Harness / Any | Read-only audit of personas and skills for routing overlap, missing boundaries, dead weight, and embedded procedures |
 | `formal-verification` | Any | @architect, @developer, @qa-engineer | Create/maintain `.agents/skills/check-<area>/` with one high-value property, tool version, bounds and timeout |
 | `issue-triage` | Any | @product-manager, @qa-engineer | One evidence-backed verdict per issue, dedupe, ownership gate and tracker decision |
 | `show-me-your-work` | Any | Harness / Any | Append-only `run-log.md` of decisions, evidence pointers and results for long or unattended runs |
@@ -621,6 +626,10 @@ These skills form the backbone of the product development lifecycle. Skills like
 | `legal-safety-audit` | Any | @technical-writer, @security-engineer, @product-designer | Compliance drafts and app legal-risk audit: consent, data, dark patterns, accessibility and deletion |
 | `kanban` | Any | @product-manager | Interactive Kanban board display and status updates |
 | `memory` | Any | @memory-controller | Search archived project context and compacted memory entries |
+| `shared-context` | Any | @product-manager, Harness | Read-only tracker context (Redmine/Linear MCP) with dated links, stale flags, and approval-per-write proposals |
+| `procedural-pixel-landscape` | Any | @product-designer, @developer | Deterministic isometric pixel landscapes from JSON scene specs with `render_check.js` hash/occupancy verification |
+| `video-production` | Any | @product-designer, @technical-writer | Script-storyboard-render video workflow with asset licence checks via `video_check.js` (no external repos adopted) |
+| `game-prototype` | Any | @product-designer, @developer | Playable browser game prototype pattern with `level_seed_check.js` determinism and S05/S10 pass (no external repos adopted) |
 
 ### 8.8 Customization & Incident Management
 

@@ -1,0 +1,19 @@
+{
+  "title": "10s Vespyr Explainer",
+  "durationSec": 10,
+  "scriptApproved": true,
+  "script": "Vespyr keeps AI agents honest with deterministic checks before trust.",
+  "pipeline": "HTML+GSAP to deterministic MP4",
+  "pipelineReason": "Short launch clip needs crisp typography and frame-exact timing.",
+  "render": { "width": 1280, "height": 720, "fps": 30 },
+  "captionsRequired": true,
+  "captions": "captions/explainer.vtt",
+  "storyboard": [
+    { "scene": 1, "startSec": 0, "durationSec": 4, "visual": "Title card with hook line" },
+    { "scene": 2, "startSec": 4, "durationSec": 6, "visual": "Fixture check terminal animation" }
+  ],
+  "assets": [
+    { "name": "Inter font", "source": "https://rsms.me/inter/", "license": "OFL-1.1" },
+    { "name": "Terminal click SFX", "source": "synthesized locally via WebAudio", "license": "CC0-1.0 (original)" }
+  ]
+}

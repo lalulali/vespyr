@@ -56,7 +56,7 @@ test('catalog add writes a valid entry pinned to the latest commit with opencode
   assert.strictEqual(e.scripts, false);
   assert.strictEqual(e.group, 'extra');
   assert.strictEqual(e.path, 'skills/demo');
-  assert.match(e.audited, /skill_audit/);
+  assert.match(e.audited, /skill_ingestion_audit/);
   assert.match(e.demand, /\| 2026-12-07$/);
 });
 

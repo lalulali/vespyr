@@ -1,6 +1,6 @@
 # Workflows & Skills
 
-Vespyr organizes multi-agent execution into **20 specialized personas**, structured **skills** (53 curated workflows located in `.agents/skills/`), and a **shared persistent memory layer** (`artifacts/memory/`).
+Vespyr organizes multi-agent execution into **20 specialized personas**, structured **skills** (62 curated workflows located in `.agents/skills/`), and a **shared persistent memory layer** (`artifacts/memory/`).
 
 The canonical pipeline consists of 11 phases (Phase -1…9, see [phase-table.md](./references/phase-table.md)); the core milestone groupings below provide rapid orientation.
 
@@ -64,7 +64,7 @@ Every agent persona adheres to the core system principle:
 
 ---
 
-## 4. Curated Skills Catalog (53 Skills)
+## 4. Curated Skills Catalog (62 Skills)
 
 Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SKILL.md`.
 
@@ -84,6 +84,7 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 ### 👥 User & Market Research
 - **`/synthetic-consumers`**: Opt-in SSR concept screen — synthetic persona rankings and qualitative themes, always labeled unvalidated; never demand evidence for a Decision Gate.
 - **`/explore-idea`**: Comprehensive market, competitor, and customer research.
+- **`/extract-and-verify-claims`**: Extract claims from posts/reels/threads, verify each at its primary source, flag gated content, and rebuild usable output.
 - **`/research-plan`**: Research goals, hypotheses, and 2-part interview guides (Profile + Behavioral).
 - **`/empathy-map`**: User empathy quadrant canvas (Says / Thinks / Does / Feels).
 - **`/journey-map`**: User touchpoints, emotional state transitions, and friction mapping.
@@ -92,7 +93,11 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 
 ### 🎨 Product Design & Motion
 - **`/design`**: Product requirements scoping (PRD) and detailed developer-ready screen specs. Reverse mode turns a prototype into an evidence-anchored PRD (prototype-first).
+- **`/design-polish`**: Pre-publish UI polish checklist (27 items), static source checks, and phone/desktop screenshot discipline.
 - **`/motion`**: Motion design research, animation specifications, and development handoff.
+- **`/procedural-pixel-landscape`**: Deterministic isometric pixel landscapes from JSON scene specs with overlay time/weather/season controls.
+- **`/video-production`**: Script-storyboard-render video workflow with asset licence checks and deterministic manifests.
+- **`/game-prototype`**: Browser game prototyping pattern (reference decomposition, crew-as-skills, seeded levels, anti-slop pass).
 - **`/statechart`**: State, transition, invariant and failure-path review as Mermaid, with optional formal-model checks.
 
 ### 💻 Engineering, Quality & Architecture
@@ -100,9 +105,13 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 - **`/shut-up`**: One-shot silent execution mode — executes tasks directly with zero unsolicited critique, no conversational filler, and ultra-minimal output.
 - **`/develop`**: Core MVP engineering lifecycle (spec review, architecture, coding, coverage fidelity review, QA).
 - **`/plan`**: Standalone granular execution planning outside the develop loop.
-- **`/review`**: Standalone read-only code review, comment-debt check and bug-fix evidence gate.
+- **`/review`**: Standalone read-only code review against the whole codebase, with comment-debt check, bug-fix evidence gate, unreviewed areas, and explicit sign-off.
+- **`/performance-audit`**: Measure-first performance audit separating real vs perceived speed with baseline-to-after timing records.
 - **`/issue-triage`**: One evidence-backed issue verdict, dedupe and tracker decision.
+- **`/shared-context`**: Read-only tracker context (Redmine/Linear MCP) with dated links, stale flags, and approval-per-write proposals.
 - **`/verification-harness`**: Create or maintain a project-local skill that drives the real app and captures proof.
+- **`/verify-skill`**: Verify a skill against sample-input fixtures and report each check separately.
+- **`/skill-audit`**: Audit Vespyr's personas and skills for routing overlap, missing boundaries, dead weight, and embedded procedures.
 - **`/formal-verification`**: Create or maintain a project-local model-checking or proof harness.
 - **`/show-me-your-work`**: Append-only decision and evidence log for long, multi-phase or unattended runs.
 - **`/arena`**: Run several complete candidates for one artifact, cross-judge them and graft the best parts.

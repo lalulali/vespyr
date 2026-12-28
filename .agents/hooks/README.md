@@ -1,6 +1,6 @@
 # Vespyr Lifecycle Hooks
 
-13 command hooks with stable IDs. They are harness-agnostic: each reads one JSON event from stdin, acts, and communicates through exit codes and stdout/stderr. Per-harness adapters emit the wiring; the scripts themselves are shared.
+16 command hooks with stable IDs. They are harness-agnostic: each reads one JSON event from stdin, acts, and communicates through exit codes and stdout/stderr. Per-harness adapters emit the wiring; the scripts themselves are shared.
 
 ## Hook IDs
 
@@ -19,13 +19,16 @@
 | `stop:check-console-log` | Stop | no (strict: yes) | Warn on `console.log` |
 | `pre:compact:save-state` | PreCompact | no | Snapshot state before compaction |
 | `subagent:stop:telemetry` | SubagentStop | no | Emit telemetry event |
+| `post:edit:prose-lint` | PostToolUse (Write/Edit) | no (even strict) | Run `/humanize` `prose_linter.js` on edited prose files; report only |
+| `pre:guard:external-and-boundary` | PreToolUse (Bash/Write/Edit) | **yes** | Block writes outside workspace root and unapproved external-skill installs |
+| `stop:verify-edited-skills` | Stop | no | Run S02 `verify_skill_fixtures.js` on edited skills; label missing fixtures `UNVERIFIED` |
 
 ## Environment variables
 
 | Variable | Values | Effect |
 |---|---|---|
 | `VESPYR_DISABLED_HOOKS` | comma-separated IDs, or `*` | Disable selected hooks; `*` disables all |
-| `VESPYR_HOOK_PROFILE` | `minimal` \| `standard` \| `strict` | `minimal` = exactly 4 safety hooks; `standard` (default) = all 13; `strict` = all 13 and warnings block |
+| `VESPYR_HOOK_PROFILE` | `minimal` \| `standard` \| `strict` | `minimal` = exactly 4 core safety hooks; `standard` (default) = all 16; `strict` = all 16 and warnings block (except `post:edit:prose-lint`, which stays report-only per Orwell Rule 6) |
 | `VESPYR_HOOK_AGENT` | agent name | Fallback when the harness does not report an agent on hook input |
 
 `resolveActiveHooks(hooksJson, env)` in `scripts/hooks/lib.js` is a pure function — the active set is fixture-testable.

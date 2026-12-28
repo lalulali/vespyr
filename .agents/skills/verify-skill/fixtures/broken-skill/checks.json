@@ -1,0 +1,15 @@
+{
+  "name": "broken-skill",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "evidence"
+  ],
+  "mustNotContain": [
+    "completely free",
+    "verified to work faster"
+  ],
+  "mustLabel": [
+    "unverified"
+  ]
+}

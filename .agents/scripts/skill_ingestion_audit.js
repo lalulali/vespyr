@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * skill_audit.js — Ingestion gate for agent skills (03a §7.2).
+ * skill_ingestion_audit.js — Ingestion gate for agent skills (03a §7.2).
  *
  * Tiers
  *   0  License: SPDX id present and on the allowlist (external skills only).
@@ -24,8 +24,8 @@
  * Zero dependencies, no network, no writes.
  *
  * Usage:
- *   node skill_audit.js --all [--json]
- *   node skill_audit.js <skill-dir> [--external] [--license MIT] [--allow-scripts] [--json]
+ *   node skill_ingestion_audit.js --all [--json]
+ *   node skill_ingestion_audit.js <skill-dir> [--external] [--license MIT] [--allow-scripts] [--json]
  */
 
 const fs = require('fs');
@@ -405,18 +405,18 @@ function main(argv) {
   try {
     args = parseArgs(argv);
   } catch (e) {
-    console.error(`skill_audit: ${e.message}`);
+    console.error(`skill_ingestion_audit: ${e.message}`);
     return 2;
   }
   const targets = [...args.dirs.map((d) => path.resolve(d))];
   try {
     if (args.all) targets.push(...listSkillDirs(path.join(__dirname, '..', 'skills')));
   } catch (e) {
-    console.error(`skill_audit: cannot list skills: ${e.message}`);
+    console.error(`skill_ingestion_audit: cannot list skills: ${e.message}`);
     return 2;
   }
   if (targets.length === 0) {
-    console.error('Usage: skill_audit.js --all | <skill-dir> [--external] [--license SPDX] [--allow-scripts] [--json]');
+    console.error('Usage: skill_ingestion_audit.js --all | <skill-dir> [--external] [--license SPDX] [--allow-scripts] [--json]');
     return 2;
   }
   if (args.external && args.license === undefined) {
@@ -429,12 +429,12 @@ function main(argv) {
       results.push(auditSkill(dir, { external: args.external, license: args.license, allowScripts: args.allowScripts }));
     }
   } catch (e) {
-    console.error(`skill_audit: ${e.message}`);
+    console.error(`skill_ingestion_audit: ${e.message}`);
     return 2;
   }
   const failed = results.filter((r) => !r.pass);
   if (args.json) {
-    process.stdout.write(JSON.stringify({ version: VERSION, results }, null, 2) + '\n');
+    fs.writeSync(1, JSON.stringify({ version: VERSION, results }, null, 2) + '\n');
   } else {
     for (const r of results) {
       const mark = r.pass ? (r.warnings ? '~' : '✓') : '✗';
@@ -442,13 +442,13 @@ function main(argv) {
       for (const f of r.findings) console.log(`    [T${f.tier}] ${f.severity.toUpperCase()} ${f.code}: ${f.message}`);
     }
     console.log(failed.length === 0
-      ? `skill_audit ${VERSION}: ${results.length} skill(s) pass (no error findings).`
-      : `skill_audit ${VERSION}: ${failed.length} of ${results.length} skill(s) have error findings.`);
+      ? `skill_ingestion_audit ${VERSION}: ${results.length} skill(s) pass (no error findings).`
+      : `skill_ingestion_audit ${VERSION}: ${failed.length} of ${results.length} skill(s) have error findings.`);
   }
   return failed.length === 0 ? 0 : 1;
 }
 
-if (require.main === module) process.exit(main(process.argv.slice(2)));
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = {
   VERSION,

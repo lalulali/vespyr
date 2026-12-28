@@ -1,5 +1,5 @@
 ---
-description: "Standalone code review on current changes — outside the dev loop. Use when the user says \"review my changes\", \"check this PR\", \"is this code following our patterns\", or invokes /review for a review…"
+description: "Standalone code review on current changes against the whole codebase — outside the dev loop. Use when the user says \"review my changes\", \"check this PR\", \"is this code following our patterns\", or…"
 # vespyr-generated OpenCode skill command
 ---
 

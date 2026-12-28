@@ -125,16 +125,25 @@ Entry Points:
 
 Lifecycle Workflows:
   /explore-idea        Market, competitor, and user research
+  /extract-and-verify-claims  Verify claims from posts/reels/listicles at primary sources
   /design              PRD, user stories, product specs (reverse: prototype-first)
+  /design-polish       Pre-publish 27-item optical/unslop UI polish + static checks
   /statechart          State/transition review as Mermaid + optional formal check
   /motion              Motion research, motion spec, handoff to /develop
+  /procedural-pixel-landscape  Deterministic isometric pixel scenes from JSON specs
+  /video-production    Script-storyboard-render pipeline + asset licence checks
+  /game-prototype      Seeded browser game prototype pattern (no external repos)
   /plan                Standalone task breakdown & worktree execution planning
   /develop             Core MVP cycle (architecture, implementation, coverage fidelity review, QA)
-  /review              Standalone code review + comment debt + bug-fix evidence gate
+  /review              Standalone whole-codebase review + unreviewed areas + sign-off
+  /performance-audit   Baseline-first speed audit separating real vs perceived speed
   /test                Test execution, failure analysis (orphan-AC sweep, repro gate), QA reporting
   /verification-harness  Create/maintain a skill that drives the real app and captures proof
+  /verify-skill          Verify a skill against sample-input fixtures, check by check
+  /skill-audit           Audit personas and skills for overlap, boundaries, and dead weight
   /formal-verification   Create/maintain a model-checking or proof harness
   /issue-triage        One evidence-backed issue verdict, dedupe and tracker decision
+  /shared-context      Read-only tracker context (links, stale flags, approval-per-write)
   /show-me-your-work   Append-only decision/evidence run log for long or unattended work
   /arena               Run several complete candidates, cross-judge, graft the best parts
   /launch              Release readiness, deployment, monitoring

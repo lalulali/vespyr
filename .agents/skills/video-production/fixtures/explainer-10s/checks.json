@@ -1,0 +1,26 @@
+{
+  "name": "explainer-10s",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/video-production/scripts/video_check.js",
+    "--project",
+    "{input}/project.json",
+    "--json"
+  ],
+  "expectedExitCode": 0,
+  "mustContain": [
+    "projectHash",
+    "\"durationSec\": 10"
+  ],
+  "mustNotContain": [
+    "UNLICENSED_ASSET"
+  ],
+  "expectedJson": {
+    "pass": true,
+    "durationSec": 10,
+    "sceneDurationSumSec": 10,
+    "assetCount": 2,
+    "videoChecked": false
+  }
+}

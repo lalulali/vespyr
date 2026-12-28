@@ -170,6 +170,13 @@
     ]
   },
   {
+    "name": "design-polish",
+    "description": "Polish a built web page from AI-looking to publishable using the 27-item optical and unslop checklist plus phone and desktop screenshots. Use when a site or page is built and needs polish before publishing, or when UI looks AI-generated. Do not use for building a page from scratch or editing prose; use design and humanize instead.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
     "name": "deslop",
     "description": "Core Deslop and Plain-Clarity Engine (alias for /humanize) — removes AI writing patterns, replaces fancy/thesaurus words with plain words, and eliminates circumlocution. Use when polishing prose, specs, docs, or drafts to strip AI slop and make text easy to understand.",
     "prerequisites": [],
@@ -270,11 +277,30 @@
     ]
   },
   {
+    "name": "extract-and-verify-claims",
+    "description": "Extract claims from a social post, reel, thread, or listicle and verify each item against its primary source before repeating it. Use when given claims about tools, prices, free access, or features to fact-check. Do not use for general market research with no source claims; use explore-idea instead.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
     "name": "formal-verification",
     "description": "Create or maintain a project-local formal verification harness that checks one high-value property with an installed model checker or prover. Use when concurrency, retries, state machines, parsers or unsafe code need proof beyond tests, or when an existing formal check has drifted from the code.",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []
+  },
+  {
+    "name": "game-prototype",
+    "description": "Prototype a playable browser game using system constraints, reference decomposition, core-loop-first iteration, and seeded levels. Use when asked for a playable game prototype. Do not use for a landing page with game styling; use design-polish instead.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": [
+      "@product-designer",
+      "@architect",
+      "@developer",
+      "@qa-engineer"
+    ]
   },
   {
     "name": "grill-me",
@@ -549,6 +575,15 @@
     ]
   },
   {
+    "name": "performance-audit",
+    "description": "Audit a slow app or verify a speed claim using baseline measurements, evidence-backed findings, and one-fix-at-a-time re-measurement. Use when an app or page is slow, or a speed claim needs checking. Do not use for design polish (use design-polish) or general code review (use review).",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": [
+      "@performance-engineer"
+    ]
+  },
+  {
     "name": "phase",
     "description": "Show current phase, switch phases, list phase artifacts. Use when the user says \"what phase are we in\", \"switch to the design phase\", \"what has been produced so far\", or invokes /phase.",
     "prerequisites": [],
@@ -575,6 +610,13 @@
     "key_agents": [
       "@tech-lead"
     ]
+  },
+  {
+    "name": "procedural-pixel-landscape",
+    "description": "Generate deterministic browser isometric pixel landscapes from a small JSON scene spec with live time, weather, and season controls. Use when asked for a pixel landscape, isometric scene, or ambient animated backdrop. Do not use for general illustration or 3D scenes.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
   },
   {
     "name": "research-plan",
@@ -605,7 +647,7 @@
   },
   {
     "name": "review",
-    "description": "Standalone code review on current changes — outside the dev loop. Use when the user says \"review my changes\", \"check this PR\", \"is this code following our patterns\", or invokes /review for a review without the full /develop workflow.",
+    "description": "Standalone code review on current changes against the whole codebase — outside the dev loop. Use when the user says \"review my changes\", \"check this PR\", \"is this code following our patterns\", or invokes /review. Do not use for auditing Vespyr's own skills (use skill-audit) or speed audits (use performance-audit).",
     "prerequisites": [],
     "outputs": [
       "artifacts/output/03-strategy/user-stories.md"
@@ -679,6 +721,13 @@
     "key_agents": []
   },
   {
+    "name": "shared-context",
+    "description": "Fetch read-only project context from a tracker such as Redmine or Linear via MCP and summarize current state, blockers, and stale items with links. Use when work spans sessions or agents and a tracker holds the state. Do not use as a substitute for reading the repo.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
     "name": "show-me-your-work",
     "description": "Keep an append-only decision and evidence log for long, multi-phase or unattended work, then audit it against what actually happened. Use when a run will outlive one sitting, when several agents contribute, or when a reviewer needs to reconstruct why a choice was made.",
     "prerequisites": [],
@@ -693,6 +742,13 @@
   {
     "name": "shut-up",
     "description": "One-shot silent execution mode — executes tasks directly with zero unsolicited critique, no conversational filler, and ultra-minimal output. Use when the user says \"shut up and just do it\", \"no commentary, just execute\", \"minimal output\", or invokes /shut-up with scope already locked.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
+    "name": "skill-audit",
+    "description": "Audit Vespyr's personas and skills for routing overlap, missing boundaries, dead weight, and procedures trapped inside personas. Use when auditing Vespyr itself, before adding a skill, or when routing feels wrong. Do not use for reviewing a user's codebase; use review instead.",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []
@@ -814,6 +870,20 @@
   {
     "name": "verification-harness",
     "description": "Create or maintain a project-local verification skill that launches the app, drives a real user path, captures evidence and cleans up. Use when a project has no scripted way to prove UI, CLI or service behavior, or when an existing verification skill has drifted from the app.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
+    "name": "verify-skill",
+    "description": "Verify a skill against sample-input fixtures and report each check separately. Use when a skill is created or edited, before release, or when a claim about Vespyr needs evidence. Do not use for general code tests; use the project's test runner instead.",
+    "prerequisites": [],
+    "outputs": [],
+    "key_agents": []
+  },
+  {
+    "name": "video-production",
+    "description": "Produce short videos, launch clips, and explainers through a deterministic script-storyboard-render pipeline with asset licensing checks. Use when asked for a video, animated short, launch clip, or screen-demo. Do not use for still images or slide decks.",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []

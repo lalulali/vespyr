@@ -21,7 +21,7 @@ function read(rel) {
 }
 
 test('03k: every adopted skill exists, has the required sections, and passes the core audit', () => {
-  const { auditSkill } = require(path.join(ROOT, '.agents/scripts/skill_audit.js'));
+  const { auditSkill } = require(path.join(ROOT, '.agents/scripts/skill_ingestion_audit.js'));
   for (const name of SKILLS) {
     const dir = path.join(ROOT, '.agents/skills', name);
     const text = read(`.agents/skills/${name}/SKILL.md`);

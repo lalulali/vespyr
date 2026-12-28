@@ -1,0 +1,21 @@
+{
+  "project": "vespyr-demo",
+  "capturedAt": "2026-12-28",
+  "staleThresholdDays": 14,
+  "issues": [
+    {
+      "id": "RED-101",
+      "title": "Fix checkout timeout",
+      "status": "In Progress",
+      "updatedAt": "2026-12-26",
+      "url": "https://redmine.example.com/issues/101"
+    },
+    {
+      "id": "RED-088",
+      "title": "Audit legacy webhook retries",
+      "status": "Open",
+      "updatedAt": "2026-11-10",
+      "url": "https://redmine.example.com/issues/88"
+    }
+  ]
+}

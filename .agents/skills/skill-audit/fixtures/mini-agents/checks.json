@@ -1,0 +1,24 @@
+{
+  "name": "mini-agents",
+  "mode": "command",
+  "command": "node .agents/skills/skill-audit/scripts/audit_inventory.js --root {input} --json",
+  "expectedExitCode": 1,
+  "mustContain": [
+    "ROUTING_OVERLAP_CANDIDATE",
+    "PROCEDURE_IN_PERSONA",
+    "MISSING_FIXTURE",
+    "MISSING_BOUNDARY",
+    "alpha-plan",
+    "beta-plan",
+    "sample-persona"
+  ],
+  "mustNotContain": [
+    "deleted file",
+    "modified file"
+  ],
+  "expectedJson": {
+    "summary.personaCount": 1,
+    "summary.skillCount": 2,
+    "summary.overlapCandidateCount": 1
+  }
+}

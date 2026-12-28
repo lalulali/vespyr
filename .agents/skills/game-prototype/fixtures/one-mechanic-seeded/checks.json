@@ -1,0 +1,25 @@
+{
+  "name": "one-mechanic-seeded",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/game-prototype/scripts/level_seed_check.js",
+    "--spec",
+    "{input}/prototype-spec.json",
+    "--json"
+  ],
+  "expectedExitCode": 0,
+  "mustContain": [
+    "levelHash",
+    "one-button dash",
+    "\"measuredFps\": null"
+  ],
+  "mustNotContain": [
+    "UNVERIFIED_DEPENDENCY"
+  ],
+  "expectedJson": {
+    "deterministic": true,
+    "pass": true,
+    "measuredFps": null
+  }
+}

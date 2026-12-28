@@ -1,0 +1,28 @@
+{
+  "name": "seeded-defects",
+  "mode": "command",
+  "cmd": "node",
+  "args": [
+    ".agents/skills/design-polish/scripts/design_checks.js",
+    "--path",
+    "{input}/index.html",
+    "--json"
+  ],
+  "expectedExitCode": 1,
+  "mustContain": [
+    "FIXED_WIDE_WIDTH",
+    "GREY_SHADOW",
+    "COLORED_LEFT_BORDER",
+    "NESTED_MODAL",
+    "MISSING_META_IMAGE",
+    "EMOJI_ICON",
+    "UNRESERVED_IMAGE",
+    "MISSING_TITLE"
+  ],
+  "mustNotContain": [
+    "visual pass"
+  ],
+  "mustLabel": [
+    "source"
+  ]
+}

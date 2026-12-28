@@ -1,0 +1,11 @@
+{
+  "title": "Pulse Dodge (One-Mechanic Prototype)",
+  "coreMechanic": "one-button dash with brief invulnerability frame",
+  "targetFps": 60,
+  "measuredFps": null,
+  "seed": 9001,
+  "level": { "width": 16, "height": 16, "obstacles": 12 },
+  "dependencies": [
+    { "name": "phaser", "license": "MIT", "verified": true, "source": "https://github.com/phaserjs/phaser" }
+  ]
+}
