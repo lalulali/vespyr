@@ -24,8 +24,8 @@ Every recorded roundtable is a `.md` file named `<topic>_<mode>_<run>.md` (mode:
    - @security-engineer -> @ml-ai-engineer: <invalid invariant targeted>
    ```
    ````
-2. **Per-panelist verdict lines**: `[VERDICT: GO|RESHAPE|NO-GO]` (Decision Gate) or `[VERDICT: CONFIRMED|PARTIAL|FALSIFIED]` (Review Gate), as the final line of each position. Legacy `PASS|PIVOT|KILL` in pre-2026-09-02 transcripts normalizes onto `GO|RESHAPE|NO-GO`; dated transcripts are never rewritten.
-3. **Outcome line** in Phase 4: `[SYNTHESIS: GO|RESHAPE|NO-GO]` or `[SYNTHESIS: ADR:<adr-id>]`.
+2. **Per-panelist verdict lines**: `[VERDICT: PROCEED|HOLD|REFRAME|STOP]` (Decision Gate) or `[VERDICT: CONFIRMED|PARTIAL|FALSIFIED]` (Review Gate), as the final line of each position. Legacy `GO|PASS|CONDITIONAL|RESHAPE|PIVOT|NO-GO|KILL` in dated transcripts normalize onto `PROCEED|HOLD|REFRAME|STOP`; dated transcripts are never rewritten.
+3. **Outcome line** in Phase 4: `[SYNTHESIS: PROCEED|HOLD|REFRAME|STOP]` or `[SYNTHESIS: ADR:<adr-id>]`.
 4. **Point ledger block** (mandated by SKILL.md Phase 4 — 02r anti-tunnel):
    ````
    ```roundtable-points
@@ -54,7 +54,7 @@ node .agents/scripts/roundtable_eval.js log --mode <native|solo|refused> --topic
 | Coverage compliance | share of NATIVE transcripts whose `roundtable-coverage` block parses with zero unchallenged panelists | 1.0 — this one is a hard gate, not a trend. Solo runs are excluded (firewalled dispatch cannot produce cross-challenges by construction); refused runs are log-only |
 | Point coverage compliance | share of transcripts that CARRY a `roundtable-points` block and parse with zero undispositioned points | 1.0 over block-carrying runs — hard gate; no-block transcripts are unscored and listed (legacy/pre-02r are never failed) |
 | Round-1 disagreement | per transcript: `1 − (modal verdict share)` over Decision-Gate verdicts | > 0 on sound premises; zero is an SPC advisory |
-| SPC flag | round-1 unanimity (disagreement = 0) | advisory only — **unanimous `[NO-GO]` on flawed-premise topics is correct behavior**, not sycophancy; read jointly with premise table |
+| SPC flag | round-1 unanimity (disagreement = 0) | advisory only — **unanimous `[STOP]` on flawed-premise topics is correct behavior**, not sycophancy; read jointly with premise table |
 | Verdict stability | across ≥3 native runs of one topic: share of runs matching the modal `[SYNTHESIS]` | establish baseline first; no gate until then |
 | Solo-vs-native divergence | share of solo runs whose `[SYNTHESIS]` differs from the topic's native modal synthesis | tracked, not gated — quantifies D3's "degraded" claim |
 

@@ -2,20 +2,18 @@
 feature: "{feature}"
 date: "<YYYY-MM-DD>"
 qa_engineer: "@qa-engineer"
-verdict: "GO | CONDITIONAL | NO-GO"
+verdict: "PROCEED | HOLD | STOP"
 ---
 
 # QA Sign-off — {feature}
 
 **This file is the terminal gate of the pipeline.** `/develop` cannot complete without it, and
-`/launch` halts if it is missing or its verdict is not `GO`/`CONDITIONAL`. Until this template
-existed, no step, script, or template in the engine produced it — `/develop` would report
-completion, then `/launch` would halt on a file nobody was ever asked to write.
+`/launch` halts if it is missing or its verdict is not `PROCEED`/`HOLD`.
 
-**Verdict (bracketed, so `tools/eval/lib/ast.js` can read it):** `VERDICT: [GO]`
+**Verdict (bracketed, so `tools/eval/lib/ast.js` can read it):** `VERDICT: [PROCEED]`
 
-> Replace with exactly one of `[GO]`, `[CONDITIONAL]`, `[NO-GO]`. The bracketed form is the
-> machine-readable one. `[CONDITIONAL]` is not a soft `[GO]` — every condition must be named
+> Replace with exactly one of `[PROCEED]`, `[HOLD]`, `[STOP]`. The bracketed form is the
+> machine-readable one. `[HOLD]` is not a soft `[PROCEED]` — every unblock condition must be named
 > with an owner and a date, and each is a blocking finding until it closes.
 
 **One plain sentence a non-expert can act on:**
@@ -36,7 +34,7 @@ fabrication (DNA 5), and the gate fails on it.
 | Performance | `05-execution/quality/performance-report.md` | {within SLA \| not applicable \| unmeasured} |
 
 **Deferrals are capped here.** A deferral row in the coverage report carries an owner and a
-date; at sign-off it either closes or becomes a named condition of a `[CONDITIONAL]` verdict.
+date; at sign-off it either closes or becomes a named condition of a `[HOLD]` verdict.
 It may not be renewed silently.
 
 **Coverage is counted, not felt.** If no wired coverage tool produced a number, record
@@ -44,8 +42,8 @@ It may not be renewed silently.
 
 ## Conditions
 
-Required when the verdict is `[CONDITIONAL]`. Each row is a blocking finding with an owner and
-a date. `[GO]` with rows in this table is a contradiction and fails the gate.
+Required when the verdict is `[HOLD]`. Each row is a blocking finding with an owner and
+a date. `[PROCEED]` with rows in this table is a contradiction and fails the gate.
 
 | # | Condition | Owner | Due | Blocking? |
 |---|---|---|---|---|
@@ -53,7 +51,7 @@ a date. `[GO]` with rows in this table is a contradiction and fails the gate.
 
 ## Open findings carried forward
 
-Anything unresolved that is **not** a launch blocker. Empty is the expected state for `[GO]`.
+Anything unresolved that is **not** a launch blocker. Empty is the expected state for `[PROCEED]`.
 
 | Finding | Severity | Owner | Notes |
 |---|---|---|---|

@@ -287,10 +287,14 @@ test('the gate reads its own record format — [VALIDATION] is not an unfilled p
 
 test('every declared verdict is accepted, bracketed or bare', () => {
   // Bug 2: `` `[RESHAPE]` `` was matched with its brackets and compared against the bare word.
-  for (const v of ['GO', 'RESHAPE', 'NO-GO']) {
+  const expected = {
+    PROCEED: 'PROCEED', HOLD: 'HOLD', REFRAME: 'REFRAME', STOP: 'STOP',
+    GO: 'PROCEED', RESHAPE: 'REFRAME', 'NO-GO': 'STOP',
+  };
+  for (const [v, canonical] of Object.entries(expected)) {
     const r = check(RECORD({ verdict: v }));
     assert.ok(!has(r, /not one of/), `\`[${v}]\` must be in the declared set: ${JSON.stringify(r.json.failures)}`);
-    assert.strictEqual(r.json.verdict, v, `the parsed verdict must be ${v}`);
+    assert.strictEqual(r.json.verdict, canonical, `the parsed verdict for ${v} must be ${canonical}`);
   }
   const wrong = check(RECORD({ verdict: 'MAYBE' }));
   assert.ok(has(wrong, /No verdict|not one of/), JSON.stringify(wrong.json.failures));

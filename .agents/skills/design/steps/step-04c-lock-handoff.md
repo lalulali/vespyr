@@ -31,11 +31,10 @@ Validate mode judges artifacts that **already exist**. That is a Review Gate cla
 
 **The token is the machine companion, never the message** (`.agents/references/vespyr-dna.md` §Decision Gate). `tools/eval/lib/ast.js` parses a Review Gate token **only when bracketed** — `VERDICT: CONFIRMED` is invisible to it. Write the declaration like this:
 
+Write the plain summary (what holds, finding count, which step/owner fixes the gaps) followed by:
+
 ```
-VERDICT: [PARTIAL] — When: <NOW|GATED|NEXT-CYCLE>
-Survived: <what the review validated — the part that does not need rework>
-Because : <the finding count that decided it, e.g. 3 of 11 heuristics at 🔴 Fail, incl. 2 a11y AA violations>
-Next    : <the step to loop back to, the artifact it edits, and who owns it>
+VERDICT: [PARTIAL]
 ```
 
 **Two surfaces.** The verdict lives in `artifacts/output/02-research/ux-research-report.md` — plain sentence first, then the card above. The **chat reply carries the plain sentence, the consequence, and the next action, and never the token or any card field** (`.agents/references/vespyr-dna.md` §Two surfaces). A reader who has never seen this engine must be able to act on the sentence alone.

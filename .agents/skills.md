@@ -73,7 +73,7 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 - **`/craft-lesson`**: Create multi-format educational materials (syllabus, handbook, cheatsheet, presentation, class, video script).
 
 ### 🔍 Discovery, Ideation & Problem Space
-- **`/validate-idea`**: Socratic concept stress-testing (GO / RESHAPE / NO-GO).
+- **`/validate-idea`**: Socratic concept stress-testing (PROCEED / HOLD / REFRAME / STOP).
 - **`/unpack-problem`**: Problem-first exploration before jumping to solution design.
 - **`/root-cause`**: Socratic 5-Whys and Fishbone root-cause analysis.
 - **`/brainstorming`**: 60-method ideation catalog (SCAMPER, Six Thinking Hats, Starbursting, etc.).
@@ -154,8 +154,8 @@ All agents leverage the persistent memory system located in `artifacts/memory/` 
 4. **`lessons-learned.md`** — Non-obvious bugs, gotchas, and retrospective insights.
 5. **`blockers-and-risks.md`** — Active blockers and risk register.
 - **`session-summaries/latest.md`** — Single authoritative rolling live cursor.
-- **`instincts.md`** — Always-loaded Tier-3 house-style instincts (capped at ≤ 200 tokens, human-approved promotion only).
-- **`archive/`** — Append-only NDJSON index and quarterly archives.
+- **`instincts.md`** — Always-loaded Tier-3 house-style instincts (`judgment` rules only, capped at ≤ 200 tokens, human-approved promotion only; machine-checkable rules graduate to code via `self_learn.js graduate-check --prune`).
+- **`archive/`** — Append-only NDJSON index (`archive_manager.js stream-ndjson`) and quarterly archives, verified via `memory_check.js snapshot` / `reconcile`.
 
 ### 3-Tier Progressive Loading
 
@@ -199,6 +199,9 @@ npx vespyr audit
 
 # Generate or update .agents/manifest.json checksums
 npx vespyr manifest
+
+# Check corpus hygiene, skill specs, frontmatter, and skills-catalog freshness
+npm run lint
 
 # Run complete end-to-end security test suite
 node .agents/scripts/test_security_suite.js

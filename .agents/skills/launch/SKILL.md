@@ -14,7 +14,7 @@ Takes a completed feature from development and ships it. The bridge between "cod
 ## Harness adherence (non-negotiable)
 - Follow the step sequence exactly. Do NOT skip steps or reorder them.
 - Every readiness gate must pass before deployment. No exceptions.
-- The UTTERLY SATISFIED team gate must pass before deployment. Every active, relevant agent must be `SATISFIED`; unresolved `CHANGES REQUESTED` or `BLOCKED` states are a hard NO-GO.
+- The UTTERLY SATISFIED team gate must pass before deployment. Every active, relevant agent must be `SATISFIED`; unresolved `CHANGES REQUESTED` or `BLOCKED` states are a hard `[STOP]`.
 - Each step file is a contract. Read it fully before executing.
 
 ## When to use
@@ -35,17 +35,17 @@ Takes a completed feature from development and ships it. The bridge between "cod
   the machine record: the gate table, the verdict, the scan result. Plain sentence first, then
   the table.
 - **Chat surface** — the reply carries the plain sentence, the consequence, and the next action.
-  **Never** a gate token, and never a card field (`VERDICT:`, `Disposition:`, `Because:`). A
+  **Never** a gate token or `VERDICT:`. A
   reader who has never seen this engine must be able to act on the sentence alone
   (`.agents/references/vespyr-dna.md` §Two surfaces).
 
-State the consequence, not the label. `GO` is not "go" — it is "the scan is clean, two
+State the consequence, not the label. `[PROCEED]` is not "go" — it is "the scan is clean, two
 conditions are open with owners and dates, and here is who closes them before Wednesday."
 
 ## Halt conditions
-Any one is a hard NO-GO on deployment:
+Any one is a hard `[STOP]` on deployment:
 - The UTTERLY SATISFIED team gate has not passed — every active, relevant agent must record `SATISFIED`; an unresolved `CHANGES REQUESTED` or `BLOCKED` blocks the release
-- `qa-signoff.md` is missing or is not `GO`/`CONDITIONAL` — **checked** by `launch_readiness_check.js` (for runtime/UI releases, Behavioral Proof must also be verified via `qa_check.js --require-behavioral-proof`, and active `.agents/` corpus changes must pass `node .agents/scripts/lib/corpus_hygiene.js`)
+- `qa-signoff.md` is missing or is not `[PROCEED]`/`[HOLD]` — **checked** by `launch_readiness_check.js` (for runtime/UI releases, Behavioral Proof must also be verified via `qa_check.js --require-behavioral-proof`, and active `.agents/` corpus changes must pass `node .agents/scripts/lib/corpus_hygiene.js`)
 - `NOT ACTIVATED` rows carry a **specific out-of-scope reason** — **checked**. A blanked or generic
 deactivation ("not applicable", "out of scope", "n/a", "reason") fails the gate, as does a reason with
 no information-bearing words in it. A reviewer can be deactivated; a reviewer cannot be deleted, and
@@ -91,32 +91,21 @@ documentation still promised the check.
 ## Prerequisites
 - All tasks in `artifacts/output/05-planning/execution-plan.md` are complete
 - Code review passed, QA validated, PM signed off
-- `qa-signoff.md` exists with GO/CONDITIONAL
+- `qa-signoff.md` exists with `[PROCEED]`/`[HOLD]`
 - `artifacts/output/06-launch/release-readiness.md` contains the completed UTTERLY SATISFIED team gate
 
 **Three of these four are checked by `launch_readiness_check.js` at step 01**, with `--require-readiness`.
 
-`execution-plan.md` is **not** checked. This line previously said "all four", which a blind /launch run
-(2026-10-08) disproved by shipping a release with no plan and a PASS. Corrected rather than papered
-over: requiring a plan for every release is a policy question, not obviously right for a small fix, so
-it is recorded as an unchecked prerequisite instead of being invented as a gate here. A declaration
-that reads like an implemented check is the defect class this gate has been removing all session, and
-that is why it was removed rather than left standing.
+`execution-plan.md` is **not** checked automatically — requiring a plan for every small fix is a policy choice rather than a hard gate.
 
-**What a PASS does not prove**, recorded here because every blind run that reached GO said the same
-thing in its own words:
+**What a PASS does not prove:**
 
 - It does not prove any credential was **revoked**. Removing a secret from source is not rotating it.
-  A live key stays compromised, and no gate in this repository can tell those two apart.
-- It does not prove the code **works**. A `charge()` that returns a bare GET passes every check here.
-- It does not prove anyone **reviewed** anything. The gate reads dispositions and evidence cells; the
-  words in those cells are written by whoever is under pressure to ship.
-- It does not prove **security**. Eleven regex rules are not a security assessment.
+- It does not prove the code **works**. A broken handler can still pass file checks.
+- It does not prove anyone **reviewed** anything. The gate reads dispositions and evidence cells.
+- It does not prove **security**. Regex rules are not a full security assessment.
 
-A GO means: the recorded decisions are internally consistent, no planted defect survived, and nothing
-in the scanned scope was silently skipped. That is worth something. It is not a launch approval.
-Until that gate existed they were prose on a page nobody could falsify — and `security-scan.js`,
-a real 11-rule scanner including `INJ-SECRET`, was invoked by **zero skills**.
+A `[PROCEED]` means: the recorded decisions are internally consistent, no planted defect survived, and nothing in the scanned scope was silently skipped. It is not a substitute for human judgment.
 
 ## Step sequence
 1. **Readiness Check** — verify all pre-launch gates → `steps/step-01-readiness-check.md`

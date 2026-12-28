@@ -65,8 +65,8 @@ If the user says "just do it" or shows impatience:
 - If they push back again, respect it — stop asking. Every unasked question still needs a
   terminal state per **Point coverage** above: record it as `DEFERRED` with the user as owner and
   the reason "user exited early", plus a revisit trigger. Do not leave blanks, and do not let a
-  skipped question silently satisfy the `[GO]` gate — an unanswered criterion is `PARTIAL`, which
-  makes `[GO]` unavailable and forces `[RESHAPE]` (see `step-06a`).
+  skipped question silently satisfy the `[PROCEED]` gate — an unanswered criterion is `PARTIAL`, which
+  makes `[PROCEED]` unavailable and forces `[HOLD]` (see `step-06a`).
 
 ## Output
 Framed idea (4 components) + question routing decision.

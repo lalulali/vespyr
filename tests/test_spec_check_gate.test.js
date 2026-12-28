@@ -44,7 +44,7 @@ test("the real repo templates referenced by explore-idea exist and are wired", (
   const tpl = path.join(ROOT, ".agents/templates/research/market-analysis-template.md");
   const tplTxt = require("fs").readFileSync(tpl, "utf8");
   assert.match(tplTxt, /MARKET VERDICT:/, "template must emit the line step-03 parses");
-  assert.match(tplTxt, /\[RESHAPE\]/, "template vocabulary must match step-02a");
+  assert.match(tplTxt, /\[REFRAME\]/, "template vocabulary must match step-02a");
   assert.doesNotMatch(tplTxt, /GO WITH CAUTION/, "unparseable vocabulary must be gone");
 
   const step03 = require("fs").readFileSync(

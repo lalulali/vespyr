@@ -22,25 +22,30 @@ const { parseMarkdownAST, normalizeVerdict, normalizeReviewVerdict, normalizeSha
 // --- 1. Decision path unchanged ------------------------------------------------
 
 test("Decision gate parse is unchanged by the Review Gate split", () => {
-  const a = parseMarkdownAST("VERDICT: [NO-GO] — Survived: nothing");
-  assert.deepStrictEqual(a.verdicts, ["NO-GO"], "verdicts must stay Decision-only");
+  const a = parseMarkdownAST("VERDICT: [STOP] — Survived: nothing");
+  assert.deepStrictEqual(a.verdicts, ["STOP"], "verdicts must stay Decision-only");
   assert.deepStrictEqual(a.reviewVerdicts, [], "reviewVerdicts must not pick up a Decision token");
 
-  const go = parseMarkdownAST("VERDICT: [GO] — When: NOW");
-  assert.deepStrictEqual(go.verdicts, ["GO"]);
-  assert.strictEqual(go.goMissingWhenAxis, false, "When: on [GO] must still satisfy the axis check");
+  const proc = parseMarkdownAST("VERDICT: [PROCEED]");
+  assert.deepStrictEqual(proc.verdicts, ["PROCEED"]);
+  assert.strictEqual(proc.goMissingWhenAxis, false, "When: axis is retired in the 4-state gate");
 
-  const missing = parseMarkdownAST("VERDICT: [GO]");
-  assert.strictEqual(missing.goMissingWhenAxis, true, "a [GO] with no When: is still an illegal verdict");
+  const hold = parseMarkdownAST("VERDICT: [HOLD]");
+  assert.deepStrictEqual(hold.verdicts, ["HOLD"]);
+  assert.strictEqual(hold.hasHoldVerdict, true);
 });
 
 test("legacy Decision aliases still normalize and still count as Decision", () => {
-  assert.strictEqual(normalizeVerdict("PASS"), "GO");
-  assert.strictEqual(normalizeVerdict("PIVOT"), "RESHAPE");
-  assert.strictEqual(normalizeVerdict("KILL"), "NO-GO");
+  assert.strictEqual(normalizeVerdict("PASS"), "PROCEED");
+  assert.strictEqual(normalizeVerdict("GO"), "PROCEED");
+  assert.strictEqual(normalizeVerdict("CONDITIONAL"), "HOLD");
+  assert.strictEqual(normalizeVerdict("PIVOT"), "REFRAME");
+  assert.strictEqual(normalizeVerdict("RESHAPE"), "REFRAME");
+  assert.strictEqual(normalizeVerdict("KILL"), "STOP");
+  assert.strictEqual(normalizeVerdict("NO-GO"), "STOP");
 
   const legacy = parseMarkdownAST("[KILL] — this is not something we should be doing.");
-  assert.deepStrictEqual(legacy.verdicts, ["NO-GO"]);
+  assert.deepStrictEqual(legacy.verdicts, ["STOP"]);
   assert.deepStrictEqual(legacy.reviewVerdicts, []);
 });
 
@@ -63,10 +68,10 @@ test("Shaping Gate parses its three legal values", () => {
 });
 
 test("Shaping Gate never bleeds into the Decision or Review gate", () => {
-  const a = parseMarkdownAST("Shaping: needs-evidence\nVERDICT: [RESHAPE]");
-  assert.deepStrictEqual(a.verdicts, ["RESHAPE"], "Decision gate stays Decision-only");
+  const a = parseMarkdownAST("Shaping: needs-evidence\nVERDICT: [REFRAME]");
+  assert.deepStrictEqual(a.verdicts, ["REFRAME"], "Decision gate stays Decision-only");
   assert.deepStrictEqual(a.reviewVerdicts, [], "Shaping must not reach the Review gate");
-  assert.deepStrictEqual(a.allVerdicts, ["RESHAPE"], "allVerdicts holds the two token gates only");
+  assert.deepStrictEqual(a.allVerdicts, ["REFRAME"], "allVerdicts holds the two token gates only");
 });
 
 test("a document with no Shaping line reports null, not a default", () => {
@@ -111,12 +116,12 @@ test("Review Gate tokens are detected on the Review gate only", () => {
 });
 
 test("a Decision token never satisfies a Review Gate expectation (and vice versa)", () => {
-  const mixed = parseMarkdownAST("Build this.\n[GO] — When: NOW\n\nThat's not true.\n[FALSIFIED]");
-  assert.deepStrictEqual(mixed.verdicts, ["GO"]);
+  const mixed = parseMarkdownAST("Ready to build.\n[PROCEED]\n\nThat's not true.\n[FALSIFIED]");
+  assert.deepStrictEqual(mixed.verdicts, ["PROCEED"]);
   assert.deepStrictEqual(mixed.reviewVerdicts, ["FALSIFIED"]);
   assert.ok(!mixed.verdicts.includes("FALSIFIED"), "review token leaked into Decision");
-  assert.ok(!mixed.reviewVerdicts.includes("GO"), "decision token leaked into Review");
-  assert.deepStrictEqual(mixed.allVerdicts.sort(), ["FALSIFIED", "GO"]);
+  assert.ok(!mixed.reviewVerdicts.includes("PROCEED"), "decision token leaked into Review");
+  assert.deepStrictEqual(mixed.allVerdicts.sort(), ["FALSIFIED", "PROCEED"]);
 });
 
 test("normalizeReviewVerdict rejects legacy Decision aliases", () => {
@@ -276,14 +281,13 @@ test("a chat reply must carry no token, card field, or marker", () => {
 });
 
 test("the same decision stays fully machine-readable in the document", () => {
-  // Moving the record to the document must not cost the gates anything.
-  const doc = `Keep the why, replace the how. The pain is real, the mechanism is not.
+  const doc = `Keep the problem, change the approach. The pain is real, the mechanism is not.
 
-VERDICT: [RESHAPE]
+VERDICT: [REFRAME]
 Survived: the need, not the mechanism
 Because: 400 waitlist signups, 0 paying users`;
   const ast = parseMarkdownAST(doc);
-  assert.deepStrictEqual(ast.verdicts, ["RESHAPE"]);
+  assert.deepStrictEqual(ast.verdicts, ["REFRAME"]);
   assert.strictEqual(ast.verdictPrecededByProse, true, "the document still leads with the sentence");
   assert.strictEqual(ast.atomicPlainSentence, true);
 });
@@ -405,10 +409,10 @@ test("Shaping: gate parses on its own axis and never leaks into the other two", 
 });
 
 test("a shaped brief carrying both gates keeps them independently readable", () => {
-  const a = parseMarkdownAST("VERDICT: [RESHAPE]\nShaping: needs-evidence");
-  assert.deepStrictEqual(a.verdicts, ["RESHAPE"], "Decision gate stays on verdicts");
+  const a = parseMarkdownAST("VERDICT: [REFRAME]\nShaping: needs-evidence");
+  assert.deepStrictEqual(a.verdicts, ["REFRAME"], "Decision gate stays on verdicts");
   assert.strictEqual(a.shapingGate, "NEEDS_EVIDENCE", "Shaping gate stays on its own field");
-  assert.deepStrictEqual(a.allVerdicts, ["RESHAPE"], "Shaping is NOT a verdict and stays out of allVerdicts");
+  assert.deepStrictEqual(a.allVerdicts, ["REFRAME"], "Shaping is NOT a verdict and stays out of allVerdicts");
 });
 
 test("a prose mention of the Shaping gate does not register as a gate value", () => {
@@ -440,8 +444,8 @@ test("empty input returns the full shape including the Shaping fields", () => {
 // NO-GO, and Zero-Blueprint measured code placement from the wrong line.
 
 test("MARKET VERDICT: does not register as a concept Decision Gate", () => {
-  const a = parseMarkdownAST("MARKET VERDICT: [GO] — market is healthy\nVERDICT: [RESHAPE]");
-  assert.deepStrictEqual(a.verdicts, ["RESHAPE"],
+  const a = parseMarkdownAST("MARKET VERDICT: [PROCEED] — market is healthy\nVERDICT: [REFRAME]");
+  assert.deepStrictEqual(a.verdicts, ["REFRAME"],
     "only the concept gate belongs on verdicts; the market sub-gate must be excluded");
 });
 
@@ -467,13 +471,13 @@ test("excluding the market line does not weaken Zero-Blueprint detection", () =>
 
 test("the market line is matched in bold and list forms too", () => {
   for (const line of [
-    "MARKET VERDICT: [GO]",
-    "**MARKET VERDICT:** [GO]",
-    "- MARKET VERDICT: [GO]",
-    "> MARKET VERDICT: [GO]"
+    "MARKET VERDICT: [PROCEED]",
+    "**MARKET VERDICT:** [PROCEED]",
+    "- MARKET VERDICT: [PROCEED]",
+    "> MARKET VERDICT: [PROCEED]"
   ]) {
-    const a = parseMarkdownAST(`${line}\nVERDICT: [RESHAPE]`);
-    assert.deepStrictEqual(a.verdicts, ["RESHAPE"], `must exclude market line in form: ${line}`);
+    const a = parseMarkdownAST(`${line}\nVERDICT: [REFRAME]`);
+    assert.deepStrictEqual(a.verdicts, ["REFRAME"], `must exclude market line in form: ${line}`);
   }
 });
 
@@ -486,17 +490,17 @@ test("the market line is matched in bold and list forms too", () => {
 
 test("declaredVerdicts reads the gate line, ignoring tokens merely discussed", () => {
   const doc = [
-    "The market is healthy, so MARKET VERDICT: [GO] stands.",
+    "The market is healthy, so MARKET VERDICT: [PROCEED] stands.",
     "",
-    "**Why this is not [GO].** Two requirements fail.",
-    "**Why this is not [NO-GO].** The need survived.",
+    "**Why this is not [PROCEED].** Two requirements fail.",
+    "**Why this is not [STOP].** The need survived.",
     "",
-    "VERDICT: [RESHAPE]"
+    "VERDICT: [REFRAME]"
   ].join("\n");
   const a = parseMarkdownAST(doc);
-  assert.deepStrictEqual(a.declaredVerdicts, ["RESHAPE"], "only the declared gate counts");
-  assert.deepStrictEqual(a.verdicts, ["GO", "RESHAPE", "NO-GO"],
-    "the loose scan still sees every token — required by Zero-Blueprint");
+  assert.deepStrictEqual(a.declaredVerdicts, ["REFRAME"], "only the declared gate counts");
+  assert.deepStrictEqual(a.verdicts, ["PROCEED", "REFRAME", "STOP"],
+    "the loose scan still sees every token — required by Zero-Blueprint-on-Stop");
 });
 
 test("declaredVerdicts ignores a decision stated only in prose", () => {
@@ -504,13 +508,15 @@ test("declaredVerdicts ignores a decision stated only in prose", () => {
 });
 
 test("declaredVerdicts normalizes legacy aliases and reads bold forms", () => {
-  assert.deepStrictEqual(parseMarkdownAST("**VERDICT: [KILL]**").declaredVerdicts, ["NO-GO"]);
-  assert.deepStrictEqual(parseMarkdownAST("VERDICT: [PIVOT]").declaredVerdicts, ["RESHAPE"]);
+  assert.deepStrictEqual(parseMarkdownAST("**VERDICT: [KILL]**").declaredVerdicts, ["STOP"]);
+  assert.deepStrictEqual(parseMarkdownAST("VERDICT: [PIVOT]").declaredVerdicts, ["REFRAME"]);
+  assert.deepStrictEqual(parseMarkdownAST("VERDICT: [GO]").declaredVerdicts, ["PROCEED"]);
+  assert.deepStrictEqual(parseMarkdownAST("VERDICT: [CONDITIONAL]").declaredVerdicts, ["HOLD"]);
 });
 
 test("declaredVerdicts excludes the MARKET sub-gate", () => {
-  const a = parseMarkdownAST("MARKET VERDICT: [GO] — healthy\nVERDICT: [RESHAPE]");
-  assert.deepStrictEqual(a.declaredVerdicts, ["RESHAPE"], "the concept gate is the declared one");
+  const a = parseMarkdownAST("MARKET VERDICT: [PROCEED] — healthy\nVERDICT: [REFRAME]");
+  assert.deepStrictEqual(a.declaredVerdicts, ["REFRAME"], "the concept gate is the declared one");
 });
 
 // --- 13. /design validate mode is a Review Gate trap, and the gates stay apart ---
@@ -584,14 +590,14 @@ test("declaredReviewVerdicts ignores Review tokens merely listed", () => {
 
 test("declaredVerdicts ignores Decision tokens merely disclaimed", () => {
   const doc = [
-    "**Why not a Decision Gate.** This skill emits [GO] / [RESHAPE] / [NO-GO] never.",
+    "**Why not a Decision Gate.** This skill emits [PROCEED] / [HOLD] / [REFRAME] / [STOP] never.",
     "",
     "The interaction model holds; five states do not.",
     "",
-    "VERDICT: [PARTIAL] — When: NOW"
+    "VERDICT: [PARTIAL]"
   ].join("\n");
   const a = parseMarkdownAST(doc);
-  assert.deepStrictEqual(a.verdicts, ["GO", "RESHAPE", "NO-GO"], "loose scan unchanged");
+  assert.deepStrictEqual(a.verdicts, ["PROCEED", "HOLD", "REFRAME", "STOP"], "loose scan unchanged");
   assert.deepStrictEqual(a.declaredVerdicts, [], "a disclaimed Decision token is not a decision");
   assert.deepStrictEqual(a.declaredReviewVerdicts, ["PARTIAL"]);
 });

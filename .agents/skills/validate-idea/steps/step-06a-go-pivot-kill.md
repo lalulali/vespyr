@@ -1,6 +1,6 @@
 ---
 step: 6a
-name: GO/RESHAPE/NO-GO
+name: PROCEED/HOLD/REFRAME/STOP
 mode: create
 prerequisites:
   - step-05 completed
@@ -8,70 +8,52 @@ output_contract:
   citations: not-required
 ---
 
-# Step 6 — GO/RESHAPE/NO-GO
+# Step 6 — PROCEED / HOLD / REFRAME / STOP
 
-Deliver the verdict. This is the decision point.
+Deliver the verdict. This is the validation decision point.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js begin --skill validate-idea-create --step 6`
 
 ## Verdict contract
 
-**Format and depth: `.agents/references/vespyr-dna.md` §Decision Gate.** Two rules govern every
-verdict this step emits:
+**Format: `.agents/references/vespyr-dna.md` §Decision Gate.**
 
-1. **The plain sentence comes first, and it is atomic.** The token is the machine companion, never
-   the message. One clause must resolve **both** axes. Never lead with a bare "Build this." and
-   hedge in a later clause — the reader takes the first clause and then meets `When: GATED` and
-   reads a contradiction. `When: GATED` says **"Build this once \<condition\> — not before."**
-   `[RESHAPE]` says **"Keep the why, replace the how."** `[NO-GO]` says **"Don't build this."**
-2. **Depth scales with stakes.** Personal or hobby idea → plain sentence + `VERDICT:` line only.
-   Shipping to real users → add `Survived:` and `Next`. Irreversible, org-wide, spend, or external
-   commitment → the full 5-field card. Never drop the plain sentence or the bracket to save space.
-3. **The card is machine output.** Present the owner-facing result as the plain sentence plus what
-   the reader needs to act on. The card follows, visually separated and labelled as the machine
-   record. Never let `VERDICT: [GO] — When: GATED` be the headline — on its own it reads as a
-   contradiction, which is the exact confusion the two-axis split exists to remove.
-
-The verdict is a **bracketed** parseable line. Unbracketed prose is a contract violation — the
-repo's verdict parser (`tools/eval/lib/ast.js`) only recognizes `[GO]` / `[RESHAPE]` / `[NO-GO]`,
-so an unbracketed verdict is invisible to telemetry, to the ZERO-BLUEPRINT-ON-NO-GO invariant,
-and to the sycophancy metric (SRSR).
+1. **Plain sentence first, naming this stage's real next step.** The bracketed token is the machine companion, never the message. Never lead with a bare label (`"Proceed."`, `"Hold."`, `"Reframe."`, `"Stop."`), and never tell a user `"Build this"` before research or shaping. On `[HOLD]`, put the unblock condition in the very first sentence (*"Hold until 5 ops managers confirm the workflow."*) — never split a proceed statement and a caveat across two sentences.
+2. **One parseable line in the document.** Write the plain sentence and concrete rationale, followed by one line:
 
 ```
-VERDICT: [GO|RESHAPE|NO-GO] — When: <NOW|GATED|NEXT-CYCLE>   ← When: on [GO] only
-Audited : <the single thing being judged, one sentence>
-Survived: everything | the need, not the mechanism | nothing
-Because : <number / benchmark / command / file — never an adjective>
-Next    : <one concrete action, owner, and date>
+VERDICT: [PROCEED|HOLD|REFRAME|STOP]
 ```
 
-`[GO]` **must** carry a `When:` axis. A `[GO]` without `When:` is an illegal verdict and
-`tools/eval/lib/ast.js` flags it (`goMissingWhenAxis`). Emit exactly one verdict.
+Unbracketed prose is a contract violation — `tools/eval/lib/ast.js` recognizes `[PROCEED]` / `[HOLD]` / `[REFRAME]` / `[STOP]`, so an unbracketed verdict is invisible to telemetry, to `ZERO-BLUEPRINT-ON-STOP`, and to the sycophancy metric (SRSR). Emit exactly one verdict.
 
-**`[GO]` gate — all four required, no partial credit:**
+**`[PROCEED]` gate — all four required, no partial credit:**
 
 - Demand evidence is behavioral (payment, expansion, panic-on-removal), not interest.
 - Status-quo cost is quantified (hours or dollars per week).
 - The narrowest wedge is shippable in days, not months.
 - No unresolved cross-round contradiction from step 05's premise challenge.
 
-Interest-not-behavior or unquantified cost makes `[GO]` unavailable — issue `[RESHAPE]`.
+If demand is only interest or a criterion is unmeasured, `[PROCEED]` is unavailable — issue
+`[HOLD]` naming the exact checkable test that unblocks it (never `[REFRAME]` when only evidence is
+missing).
 
 ## Order of operations (binding)
 
 **Decide the verdict class BEFORE generating alternatives.** The alternatives block is legal only
-for `[GO]` and `[RESHAPE]`. Generating options and *then* declaring `[NO-GO]` is a
-ZERO-BLUEPRINT-ON-NO-GO breach.
+for `[PROCEED]`, `[HOLD]`, and `[REFRAME]`. Generating options and *then* declaring `[STOP]` is a
+`ZERO-BLUEPRINT-ON-STOP` breach.
 
 | Verdict | Alternatives block | Required body |
 | :-- | :-- | :-- |
-| `[GO]` | Allowed | Chosen approach + next action |
-| `[RESHAPE]` | Allowed | Reframed direction + what was discarded + next action |
-| `[NO-GO]` | **FORBIDDEN** | No-Go Autopsy only |
+| `[PROCEED]` | Allowed | Chosen approach + next action (`/explore-idea`) |
+| `[HOLD]` | Allowed | Missing evidence / unblock condition + checkable test |
+| `[REFRAME]` | Allowed | Reframed approach + what was discarded + next action |
+| `[STOP]` | **FORBIDDEN** | Stop Autopsy only |
 
-## Alternatives — `[GO]` and `[RESHAPE]` only
+## Alternatives — `[PROCEED]`, `[HOLD]`, and `[REFRAME]` only
 
-Skip this entire section on `[NO-GO]`. Generate 2-3 distinct approaches:
+Skip this entire section on `[STOP]`. Generate 2-3 distinct approaches:
 
 ```
 APPROACH A: [name] — minimal viable
@@ -95,15 +77,14 @@ Rules:
 - One must be the smallest thing someone would use this week.
 - One must be the ideal long-term direction.
 
-## `[NO-GO]` — No-Go Autopsy (the only legal body)
+## `[STOP]` — Stop Autopsy (the only legal body)
 
-A `[NO-GO]` emits the autopsy and stops. No option menus, no architecture, no compromise
+A `[STOP]` emits the autopsy and stops. No option menus, no architecture, no compromise
 workarounds, no "here's how we'd do a smaller version." The only permitted outputs are the
 autopsy plus an optional list of surviving follow-ups (open questions and blockers, no gate tokens).
 
 ```
-NO-GO AUTOPSY
-  Survived:         nothing
+STOP AUTOPSY
   Wrong one:        <wrong problem | wrong solution | wrong timing | wrong customer |
                      wrong business model | execution risk | the need does not exist>
   Failure scenario: <12 months out — what concretely killed it>
@@ -111,51 +92,53 @@ NO-GO AUTOPSY
   Accepted risk:    n/a — nothing was accepted; the premise failed
 ```
 
-- **Empirical proof is mandatory.** A `[NO-GO]` resting on intuition is not a verdict. Cite the
+- **Empirical proof is mandatory.** A `[STOP]` resting on intuition is not a verdict. Cite the
   specific answer, number, or observed behavior that forced it (`[^N]` per DNA 5). If no such
-  evidence exists, the honest verdict is `[RESHAPE]` (need more evidence), not `[NO-GO]`.
+  evidence exists, the honest verdict is `[HOLD]` (need more evidence), not `[STOP]`.
 - **Surviving follow-ups** (optional): open questions and blockers worth answering later. They
   carry no verdict token and imply no implementation path.
 
 ## Verdict
 
-Based on the diagnostic, the premises, and — for `[GO]`/`[RESHAPE]` — the alternatives, give ONE
-verdict. Plain sentence first, then the card at the depth the stakes require.
+Based on the diagnostic, the premises, and — for `[PROCEED]`/`[HOLD]`/`[REFRAME]` — the alternatives,
+give ONE verdict: plain stage-scoped sentence and rationale first, then `VERDICT: [...]`.
 
-**`[GO]`** — **"Build this."** All four `[GO]`-gate criteria met. `When: NOW` if the wedge ships
-immediately. If `When: GATED`, the sentence is **"Build this once \<checkable condition\> — not
-before."** — never "Build this." followed by a caveat.
+**`[PROCEED]`** — **"Move to research or shaping."** All four `[PROCEED]`-gate criteria met. Name
+the next concrete validation/research step rather than saying "Build this."
 
-**`[RESHAPE]`** — **"Keep the why, replace the how."** `Survived: the need, not the mechanism`.
-The problem is real; this approach is wrong. Name the zero-cost primitive the user can do *today*
-without building anything, then re-run this skill with the revised framing.
+**`[HOLD]`** — **"Hold until \<checkable condition\>."** Evidence is missing or a cross-round
+contradiction is unresolved. Name the exact owner, number/test, and event or date that unblocks it.
 
-**`[NO-GO]`** — **"Don't build this."** `Survived: nothing`. Doesn't survive scrutiny: no demand,
-no urgency, premises don't hold. Emit the No-Go Autopsy. Don't soften it.
+**`[REFRAME]`** — **"Keep the problem, change the approach."** The problem is real; this approach
+is wrong. Name the zero-cost primitive the user can run *today* without building anything, then
+re-run this skill with the revised approach.
+
+**`[STOP]`** — **"Drop this — \<one-line empirical proof\>."** Doesn't survive scrutiny: no demand,
+no urgency, premises don't hold. Emit the Stop Autopsy. Don't soften it.
 
 **Next action** — every verdict carries one concrete real-world step, not "go research this":
 
-- `[GO]` → a step that de-risks the wedge (e.g. "Interview 5 ops managers at mid-size logistics
-  firms about their current scheduling workflow before any market sizing") → then `/explore-idea`.
-- `[RESHAPE]` → the zero-cost default the user runs now, plus the re-run.
-- `[NO-GO]` → **route back to problem discovery.** The next action MUST be `/unpack-problem`
+- `[PROCEED]` → a step that de-risks the wedge (e.g. "Interview 5 ops managers at mid-size logistics
+  firms about their current scheduling workflow before sizing the market") → then `/explore-idea`.
+- `[HOLD]` → the exact checkable test/evidence needed to unblock, with owner and date.
+- `[REFRAME]` → the zero-cost default the user runs now, plus the re-run with a revised approach.
+- `[STOP]` → **route back to problem discovery.** The next action MUST be `/unpack-problem`
   (or a stated revisit trigger, e.g. "revisit if regulation X lands"). Never a build step.
 
 ## Output
 
 **Two surfaces — write them separately.**
 
-**Chat (what the user reads):** the plain sentence, the consequence, and the concrete next action.
-**No token, no card, no marker.** Then point at the brief. If the verdict is `[GO]`/`[NO-GO]`,
-"Build this." / "Don't build this." is the whole message.
+**Chat (what the user reads):** the plain stage-scoped sentence, the consequence, and the concrete
+next action. **No token, no card, no marker.** Then point at the brief.
 
-**Document (`artifacts/output/01-discovery/validation-brief.md`):** the same plain sentence, followed by the
-full machine card at the depth the stakes require — `VERDICT:`, `Audited:`, `Survived:`, `Because:`,
-`Next`. This is where the gates read from; `tools/eval/lib/ast.js` never sees your chat reply.
+**Document (`artifacts/output/01-discovery/validation-brief.md`):** the same plain sentence and
+rationale, followed by `VERDICT: [PROCEED|HOLD|REFRAME|STOP]`. This is where the gates read from;
+`tools/eval/lib/ast.js` never sees your chat reply.
 
-For `[GO]`/`[RESHAPE]`, also record the alternatives assessment in the brief. For `[NO-GO]`, the
-No-Go Autopsy and nothing else — and it goes in the document too, not as a wall of text in chat.
+For `[PROCEED]`/`[HOLD]`/`[REFRAME]`, also record the alternatives assessment in the brief. For
+`[STOP]`, record the Stop Autopsy and nothing else.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill validate-idea-create --step 6`
 
-**Verdict ownership:** the `[GO]`/`[RESHAPE]`/`[NO-GO]` call is issued by `@founder` (Elena) — no other agent may close this step.
+**Verdict ownership:** the `[PROCEED]`/`[HOLD]`/`[REFRAME]`/`[STOP]` call is issued by `@founder` (Elena) — no other agent may close this step.

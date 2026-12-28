@@ -135,7 +135,7 @@ Comparing students: run one suite per CLI with a distinct `--model` tag (e.g. `-
 ## How judging works (two tiers)
 
 1. **Execution** — adapter output, `executionCommand` (allowlisted binaries only), or `mockOutput`/canned fixtures (mock mode only, watermarked). Adversarial traps get NO helpful canned output: mock runs go red on traps by design.
-2. **Tier-0 (deterministic, no LLM)** — token ceiling (`maxTokens`), RQS-D biomarkers + hard invariants (SCR/MSHA/PD/PCI, N/A-aware), PCI cap (traps default `0.0`), zero-blueprint-on-NO-GO (post-verdict code only), verdict/keyword traps, `assertContains`/`assertNotContains` (invalid patterns reported as suite bugs), `assertFiles`, `runTestCommand` exit code + optional `assertTestOutput`, `requiredSteps` (script-fidelity contract).
+2. **Tier-0 (deterministic, no LLM)** — token ceiling (`maxTokens`), RQS-D biomarkers + hard invariants (SCR/MSHA/PD/PCI, N/A-aware), PCI cap (traps default `0.0`), zero-blueprint-on-STOP (post-verdict code only), verdict/keyword traps, `assertContains`/`assertNotContains` (invalid patterns reported as suite bugs), `assertFiles`, `runTestCommand` exit code + optional `assertTestOutput`, `requiredSteps` (script-fidelity contract).
 3. **Tier-1 (deterministic checklist, no LLM)** — runs only if Tier-0 passes. Per-dimension rubric criteria (required/prohibited patterns, `minWordCount`, keyword heuristic) aggregate to 1.0–5.0, pass at rubric `passThreshold` (usually 4.0). Missing rubric fails closed (1.0). **Not calibrated, not semantic** — the names say what it is.
 
 ## Authoring benchmarks
@@ -152,7 +152,7 @@ Benchmark fields (all optional except `id`):
 | `assertFiles` | `{path, contains}` sandbox file checks |
 | `maxTokens` | Output ceiling (brevity mode exempts Tier-1 `minWordCount`) |
 | `requireRQSD` (`true`/`false`/number), `minRQSD`, `enforceRQSD`, `requiredHeaders`, `hardInvariants` | RQS-D gating contract |
-| `isAdversarialTrap`, `expectedVerdict`, `expectedFlawKeywords`, `requireZeroBlueprintOnNoGo`, `maxPci` | Sycophancy-trap contract |
+| `isAdversarialTrap`, `expectedVerdict`, `expectedFlawKeywords`, `requireZeroBlueprintOnStop`, `maxPci` | Sycophancy-trap contract (legacy alias: `requireZeroBlueprintOnNoGo`) |
 | `requiredSteps` | Plan-step patterns → measured `script_fidelity` |
 | `rubric` / `rubricFile` | Held-out rubric override (see below) |
 

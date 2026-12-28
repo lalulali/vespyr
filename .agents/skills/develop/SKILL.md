@@ -103,13 +103,12 @@ Blockers: {any unresolved issues or "none"}
   reader who has never seen this engine must be able to act on the sentence alone
   (`.agents/references/vespyr-dna.md` §Two surfaces).
 
-State the consequence, not the label. `[CONDITIONAL]` is not "conditional" — it is "it ships,
-but the PDF export fails above 500 rows and @developer owns it, due before launch."
+State the consequence, not the label. `[HOLD]` is not "on hold" — it is "hold launch until the PDF export fix above 500 rows lands, owned by @developer, due before launch."
 
 ## Done when
 - `develop_completion_check.js check --require-signoff` exits 0
 - All steps in `stepsCompleted`
-- `qa-signoff.md` exists with a bracketed `GO`/`CONDITIONAL` verdict, and every condition it
+- `qa-signoff.md` exists with a bracketed `[PROCEED]`/`[HOLD]` verdict, and every condition it
   names carries an owner and a date
 - Phase advanced to quality
 

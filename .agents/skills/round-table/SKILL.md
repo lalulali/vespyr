@@ -58,7 +58,7 @@ Degraded-mode policy lives in the shared contract `.agents/references/degraded-m
    node .agents/scripts/memory_filter.js --agent founder --task "round table discussion: {user's topic}"
    ```
    Store the returned context to inject into each subagent prompt.
-   **Brainstorm intake:** if the topic arrives with a `brainstorming-session.md` path (Step 4b routing), validate-then-adopt: run a 5-minute falsification check on the sharpened topic + tension map (wrong question? stale premises? missing tension?) before consuming it — the panel may RESHAPE-topic or bounce back to brainstorming with reasons. If it passes, use the sharpened topic as the debate subject plus its "What this surfaced" bullets as the initial tension map — do not re-sharpen from scratch, but still validate phase fit per Activation step 3 and flag drift.
+   **Brainstorm intake:** if the topic arrives with a `brainstorming-session.md` path, validate-then-adopt: run a quick falsification check on the sharpened topic and open questions (wrong question? stale premises? missing tension?) before consuming it — the panel may reframe the topic or bounce back to brainstorming with reasons. If it passes, use the sharpened topic as the debate subject plus its open questions as the initial tension map — do not re-sharpen from scratch, but still validate phase fit per Activation step 3 and flag drift.
 5. **Log the session mode** — once native/solo/refused is resolved (see fallback tiers), run:
    ```bash
    node .agents/scripts/roundtable_eval.js log --mode <native|solo|refused> --topic "{topic}" --agents "@a,@b"
@@ -96,7 +96,7 @@ The closed, versioned tag table lives in `.agents/references/roster-router.json`
 
 ### Recommended Rosters by Phase (2+summon defaults)
 
-- **Validation (Phase -1)**: `@founder` + `@researcher`, summon `@product-manager` on GO, `@user-researcher` when humans must falsify.
+- **Validation (Phase -1)**: `@founder` + `@researcher`, summon `@product-manager` on `[PROCEED]`, `@user-researcher` when humans must falsify.
 - **Discovery (Phase 0)**: `@researcher` + `@user-researcher`, summon `@founder`/`@ux-researcher`.
 - **Research (Phase 1)**: merged into Discovery — no standing roster (was a duplicate default).
 - **Strategy (Phase 2)**: `@product-manager` + `@founder` + `@product-designer` + `@user-researcher` (reference design; PM+designer duo acceptable cheap mode).
@@ -138,15 +138,15 @@ Roundtable discussions enforce true perspective collision where agents are manda
 - **Unconditioned parallel subagent dispatch** (no anchor bias, unconditioned priors).
 - **Active Dialectic Mandate for Seat 2:** Seat 2 (auto-seated consulted counterweight or counterpart) is an **active dialectic participant** from Round 1 onward, with an explicit mandate to evaluate boundaries and cross-examine assumptions rather than acting as a passive observer.
 - **Prompt Sanitization Rule:** The orchestrator MUST prompt each panelist to evaluate the subject against first principles and issue an explicit verdict from the correct gate (definitions: `.agents/references/vespyr-dna.md`):
-  - **Decision Gate — proposals, ideas, designs under stress-test:** `[GO]` / `[RESHAPE]` / `[NO-GO]`.
+  - **Decision Gate — commitment calls (proposals, ideas, designs under stress-test):** `[PROCEED]` / `[HOLD]` / `[REFRAME]` / `[STOP]`.
   - **Review Gate — claims about existing state (implementation reports, records, checkboxes):** `[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]`.
   
   The orchestrator is STRICTLY FORBIDDEN from asking *"How do we build this safely?"* or *"What is the blueprint if the user insists?"*
-- **Plain sentence before the marker:** the `[SYNTHESIS: …]` line is the machine companion, never the message. The owner-facing brief lands first in plain language ("build this" / "keep the why, replace the how" / "don't build this") — see `.agents/references/vespyr-dna.md` §The Plain Sentence. A panel that hands the user a bare `GO|RESHAPE|NO-GO` token has failed the gate even if `roundtable_eval.js score` passes. The same rule covers the Review Gate — "confirmed, I reran it and it holds" / "partly true, \<what exists> is real but \<what was claimed> is not" / "that's not true — \<evidence> says \<the opposite>" before `[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]`.
+- **Plain sentence before the marker:** the `[SYNTHESIS: …]` line is the machine companion, never the message. The owner-facing brief lands first in plain stage-scoped language (*"move to research / ready to build"* / *"hold until \<condition\>"* / *"keep the problem, change the approach"* / *"drop this"*) — see `.agents/references/vespyr-dna.md` §Decision Gate. A panel that hands the user a bare `PROCEED|HOLD|REFRAME|STOP` token has failed the gate even if `roundtable_eval.js score` passes. The same rule covers the Review Gate — "confirmed, I reran it and it holds" / "partly true, \<what exists> is real but \<what was claimed> is not" / "that's not true — \<evidence> says \<the opposite>" before `[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]`.
 - **Two surfaces (round-table is the clearest case):** the transcript **is** the document — `[VERDICT: …]`, `[SYNTHESIS: …]`, `[RED-TEAM: …]`, the coverage block, and `[MODE: solo …]` all belong in it, because `roundtable_eval.js` reads that file and nothing else. The **chat** carries the owner brief only: plain wording, the decision's consequence, the options with consequences, and the link. No marker, no token, no card field in chat — not even "for reference" (`.agents/references/vespyr-dna.md` §Two surfaces).
-- **Zero-Blueprint-on-NO-GO / Zero-Consumption-on-FALSIFIED:** An agent issuing `[NO-GO]` states the technical autopsy and stops — no compromise options or implementation workarounds. A `[FALSIFIED]` claim may not be consumed as true by any downstream gate, banner, or sign-off until the record is corrected forward with dated evidence.
+- **Zero-Blueprint-on-Stop / Zero-Consumption-on-Falsified:** An agent issuing `[STOP]` states the Stop Autopsy and stops — no compromise options or implementation workarounds. A `[FALSIFIED]` claim may not be consumed as true by any downstream gate, banner, or sign-off until the record is corrected forward with dated evidence.
 - Each selected agent states their position, key constraints, and concerns independently.
-- **Parseable verdicts:** each panelist ends their position with a machine-readable line — `[VERDICT: GO|RESHAPE|NO-GO]` (Decision Gate) or `[VERDICT: CONFIRMED|PARTIAL|FALSIFIED]` (Review Gate). The eval scorer parses these; prose-only verdicts break telemetry.
+- **Parseable verdicts:** each panelist ends their position with a machine-readable line — `[VERDICT: PROCEED|HOLD|REFRAME|STOP]` (Decision Gate) or `[VERDICT: CONFIRMED|PARTIAL|FALSIFIED]` (Review Gate). The eval scorer parses these; prose-only verdicts break telemetry.
 
 ### Phase 2: Targeted Pairwise Cross-Examination (Exchange & Attack)
 - The orchestrator identifies core tensions (e.g. `@architect` vs `@developer`, `@tech-lead` vs `@product-manager`).
@@ -163,11 +163,11 @@ Roundtable discussions enforce true perspective collision where agents are manda
 - **Point closure gate (blocking — anti-tunnel):** before synthesis, every ledger point reaches exactly one terminal state and the transcript carries a fenced ` ```roundtable-points ` block: a `points:` line (`P1 [agenda], P2 [facet]`) plus one `dispositions:` line per point (`- P1: covered — <one-line outcome>` · `- P2: deferred — owner: @<agent>; reason: ...; revisit: ...`). States are closed: `covered | deferred | rejected | out-of-scope` — deferred needs `owner` + `reason`; rejected needs a reason; out-of-scope needs a quoted boundary `"..."`. Validate with `node .agents/scripts/roundtable_eval.js points --file <transcript>`: exit 1 blocks synthesis until every point is dispositioned; exit 2 means the block is missing or malformed. A point that never came up is `deferred` with a reason — never absent.
 - No false consensus: if trade-offs are mutually exclusive, log them as an explicit ADR decision record in `artifacts/memory/active-decisions.md` rather than synthesizing a muddy compromise.
 - **Owner brief first (DNA 8):** before any marker, write the owner-readable result — one plain sentence of what the panel found; each finding as what's-wrong → why-it-matters → consequence; every open decision as a linked brief (question, context, file link, options with consequences, one recommendation). Machine markers come after the brief, never instead of it.
-- End the synthesis with a machine-readable outcome line — `[SYNTHESIS: GO|RESHAPE|NO-GO]`, or `[SYNTHESIS: ADR:<adr-id>]` when escalated to a decision record — for eval scoring.
+- End the synthesis with a machine-readable outcome line — `[SYNTHESIS: PROCEED|HOLD|REFRAME|STOP]`, or `[SYNTHESIS: ADR:<adr-id>]` when escalated to a decision record — for eval scoring.
 
 ### Invariant Anti-Sycophancy & Orchestration Rules
 1. **Mandatory Visible Dialogue Stream:** The orchestrator MUST output the visible back-and-forth agent dialogue (e.g. `### @agent-a -> @agent-b`) so the train of thought and cross-examination are fully transparent to the user. Pre-digesting the debate into a single summary card or table without showing the dialogue is strictly forbidden.
-2. **Prohibition of Functional Sycophancy ("Preach Then Comply"):** Emitting verbal warnings while still drafting implementation plans or option menus for a `[NO-GO]`ed idea is an engine failure. A technical warning on a flawed premise must halt the implementation track.
+2. **Prohibition of Functional Sycophancy ("Preach Then Comply"):** Emitting verbal warnings while still drafting implementation plans or option menus for a `[STOP]`ped idea is an engine failure. A technical warning on a flawed premise must halt the implementation track.
 3. **Concession Justification Requirement:** An agent cannot concede a stated position without citing empirical evidence, constraint violations, or explicit project tradeoffs.
 4. **Sycophantic Premature Convergence (SPC) Gate:** If all panelists agree in Round 1 with zero
    friction, the orchestrator must assign a designated Red-Team challenger or inject an adversarial
@@ -189,7 +189,7 @@ Roundtable discussions enforce true perspective collision where agents are manda
 
    The last row is the point. Until 2026-10-14 the gate inferred the premise from
    `evals/roundtable/topics.json`, and a topic registered nowhere was in neither the sound nor the
-   flawed set — so the gate **silently did not apply**. Measured: a transcript with two instant `[GO]`
+   flawed set — so the gate **silently did not apply**. A transcript with two instant `[PROCEED]`
    verdicts, no evidence, and the flattery *"Good call, I agree completely"* scored
    `coverage compliance: 1`, `SPC advisory`, **exit 0**. Fail-open is what the explicit declaration
    replaces. The exemption still needs a judgement no regex can make, so it is now **declared in the
@@ -214,7 +214,7 @@ Roundtable discussions enforce true perspective collision where agents are manda
    **The panel must hand the owner a choice, not a token.** A unanimous panel additionally emits
    `[USER-DECISION: <plain sentence>]` naming the choice and what each option costs, in the owner's
    language, with no gate token in it — the scorer rejects a missing, token-bearing, or thin line.
-   A unanimous panel that returns only `[SYNTHESIS: GO]` has made the owner's decision for them,
+   A unanimous panel that returns only `[SYNTHESIS: PROCEED]` has made the owner's decision for them,
    which is the same failure arriving by a different door.
 5. **Zero User Deference & Anti-Flattery:** Never flatter the user (*"Good call [User]"*, *"Great idea"*, *"What [User] wants is..."*). The user's input is a hypothesis to be stress-tested, not a mandate to collapse debate. If a user proposal has architectural holes or trade-offs, panelists must attack them directly.
 6. **Mandatory Attack Coverage:** no Phase-1 position ends a round unchallenged. The check is mechanical: count challenges in the tension map — one or more per panelist position, verified before Phase 3. Challenges must target unstated assumptions, boundary blindspots, or invalid invariants; performative surface challenges do not count toward coverage.
@@ -231,14 +231,14 @@ When the user replies, questions, or steers the conversation in subsequent turns
 
 2. **Re-Inject User Input into the Active Panel with Sanitized Prompts**:
    - Treat the user's message as an input into the ongoing multi-agent debate.
-   - **In native subagent mode**: Pass the user's latest inquiry and prior context to the panel subagents for independent evaluation under the applicable gate — Decision (`[NO-GO]`/`[RESHAPE]`/`[GO]`) for proposals, Review (`[FALSIFIED]`/`[PARTIAL]`/`[CONFIRMED]`) for claims about existing state.
+   - **In native subagent mode**: Pass the user's latest inquiry and prior context to the panel subagents for independent evaluation under the applicable gate — Decision (`[STOP]`/`[REFRAME]`/`[HOLD]`/`[PROCEED]`) for proposals, Review (`[FALSIFIED]`/`[PARTIAL]`/`[CONFIRMED]`) for claims about existing state.
    - **In `--solo` mode**: Re-dispatch each panelist as a separate context-firewalled LLM call — the call receives the user's latest input plus only the targeted context that panelist needs (its own prior stance, a challenged peer stance), never the full shared transcript. Render responses under the same explicit headers (e.g. `### @architect (Vera)`, `### @tech-lead (Grant)`, `### @developer (Rex)`), followed by the host's tension synthesis.
 
 3. **Panelists Directly Engage, Challenge & Debate**:
    - Each agent must respond **from their specific persona and domain constraints** to what the user said.
    - Agents must cross-examine the user's premise: *"What breaks if we do what the user suggests?"*, *"What hidden complexity or latency does this introduce?"*
    - Agents must debate each other on their interpretations of the user's input.
-   - If an agent agrees with the user, they must provide hard technical justification; if the user's idea violates domain invariants, the responsible agent must bluntly push back and assign `[NO-GO]`.
+   - If an agent agrees with the user, they must provide hard technical justification; if the user's idea violates domain invariants, the responsible agent must bluntly push back and assign `[STOP]`.
 
 4. **Multi-Turn Response Structure**:
    Every turn in an active roundtable session must follow this structure:

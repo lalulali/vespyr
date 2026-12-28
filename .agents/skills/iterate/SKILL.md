@@ -190,9 +190,7 @@ Use this when:
 
 ## Loop closure — checked mechanically
 
-The 5-cycle limit is stated in four places across two skills and was, until now, enforced in none of
-them: there was no counter, no state file, and nothing that read a number. A limit with no mechanism
-is not a limit, it is a sentence.
+The 5-cycle limit is enforced mechanically via `iteration-state.md`:
 
 Copy `templates/iteration-state.md` to `artifacts/output/07-iteration/iteration-state.md` on the
 **first** cycle and increment it as cycles complete. Then:

@@ -325,7 +325,7 @@ Update `artifacts/output/05-planning/kanban.md` directly with your edit/write to
 | **All tests pass** | Remove `🧪 In QA` label; append `✅ QA passed [date]` note |
 | **Release certified** | Append `🚀 QA sign-off [date]` note on all tasks in the release scope |
 
-> QA sign-off on the Kanban card is the official hand-off signal to @product-manager for the GO/NO-GO decision. Do not omit it.
+> QA sign-off on the Kanban card is the official hand-off signal to @product-manager for the release PROCEED/HOLD/STOP decision. Do not omit it.
 
 ## Outputs
 | Artifact | Location |
@@ -350,16 +350,16 @@ Update `artifacts/output/05-planning/kanban.md` directly with your edit/write to
 1. Read the acceptance criteria from `artifacts/output/03-strategy/user-stories.md`.
 2. Write and run the tests (unit, integration, e2e as appropriate).
 3. Produce `artifacts/output/05-execution/quality/qa-report.md` with a dated test summary,
-   per-AC pass/fail, coverage, open defects, and a `Release recommendation: GO|NO-GO|CONDITIONAL` line.
+   per-AC pass/fail, coverage, open defects, and a `Release recommendation: PROCEED|HOLD|STOP` line.
    For runtime/UI changes, also include `## Behavioral Proof` (`Driver:`, `Exit:`, `Evidence:` against `feature-map.md` / `.agents/templates/product/feature-map-template.md`) and validate with `node .agents/scripts/qa_check.js --require-behavioral-proof`.
 4. Produce `artifacts/output/05-execution/quality/qa-signoff.md` from
-   `.agents/skills/develop/templates/qa-signoff.md`, with a bracketed `VERDICT: [GO]`,
+   `.agents/skills/develop/templates/qa-signoff.md`, with a bracketed `VERDICT: [PROCEED]`,
    `Mode:` (M1/M2/M3), today's `date:`, and a `Signature:` from
    `node .agents/scripts/qa_check.js signature`.
 
-If you cannot run tests, emit `[NO-GO]` with the exact reason. Never silently pass.
+If you cannot run tests, emit `[STOP]` with the exact reason. Never silently pass.
 `node .agents/scripts/qa_check.js` is the gate token; `orchestrator_state.js next` calls the
-same validator before advancing out of `execution`. A `CONDITIONAL` verdict advances
+same validator before advancing out of `execution`. A `[HOLD]` verdict advances
 development but never ships — Gate 2 (`validate_satisfaction.js`) owns release.
 
 ## Quality Gates for Release

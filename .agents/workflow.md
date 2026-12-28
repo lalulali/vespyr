@@ -1,7 +1,7 @@
 ---
 description: Defines agent execution order, handoff contracts, and conflict resolution
 version: "3.1"
-last_updated: 2026-12-11
+last_updated: 2026-12-28
 ---
 
 # Workflow Orchestration
@@ -20,9 +20,9 @@ PHASE -1: VALIDATION
   │     └── @founder — Socratic diagnostic: stress-test idea before investing research/dev cycles
   │           │         Adapts by context: startup | company | personal
   │           │         Adapts by maturity: greenfield | brownfield
-  │           │         Produces: artifacts/output/01-discovery/validation-brief.md (GO/RESHAPE/NO-GO)
+  │           │         Produces: artifacts/output/01-discovery/validation-brief.md (PROCEED/HOLD/REFRAME/STOP)
   │           │
-  │           ├── GO ───► Choose Entry Route:
+  │           ├── PROCEED ───► Choose Entry Route:
   │           │           │
   │           │           ├── 1. Problem Exploration Route (unpack-problem skill)
   │           │           │      └── @product-manager, @user-researcher — 5 Whys, root cause, empathy & journey mapping, JTBD, HMW questions
@@ -45,9 +45,11 @@ PHASE -1: VALIDATION
   │           │                            ▼
   │           │                        PHASE 5: DEVELOPMENT (develop skill)
   │           │
-  │           ├── RESHAPE ──▶ Re-run Phase -1 with revised framing
+  │           ├── HOLD ──▶ Unblock the named evidence/condition before advancing
   │           │
-  │           └── NO-GO ──▶ Stop. Brief documents why. Save research cycles.
+  │           ├── REFRAME ──▶ Re-run Phase -1 with a revised approach
+  │           │
+  │           └── STOP ──▶ Drop the path. Brief records empirical proof. Save research cycles.
   │
 ```
 
@@ -75,7 +77,7 @@ Set the operation mode in `artifacts/memory/project-context.md`. Default is **se
 
 | Phase | Primary Skill | Autonomous | Semi-autonomous | Manual |
 |-------|---------------|------------|----------------|--------|
-| **-1: Validation** | `validate-idea` | Auto-generate validation brief from context. Auto-decide GO/RESHAPE/NO-GO based on available evidence. | Run diagnostic questions interactively. **Pause for GO/RESHAPE/NO-GO verdict.** | Full Socratic session. Every question interactive. Human confirms each answer before next. |
+| **-1: Validation** | `validate-idea` | Auto-generate validation brief from context. Auto-decide PROCEED/HOLD/REFRAME/STOP based on available evidence. | Run diagnostic questions interactively. **Pause for PROCEED/HOLD/REFRAME/STOP verdict.** | Full Socratic session. Every question interactive. Human confirms each answer before next. |
 | **-0.5: Problem Exploration** | `unpack-problem` | Auto-unpack symptoms into root cause, empathy map, JTBD canvas, and HMW questions. | Run intake & 5 Whys analysis. **Pause for problem brief confirmation before ideation.** | Human co-explores problem space, empathy quadrants, and 5 Whys step-by-step. |
 | **-0.2: Idea Shaping** | `shape-up` | Auto-structure raw concepts through 6-step intake, gap analysis, and stress testing. | Run intake & gap analysis. **Pause for decision alignment & shaped brief approval.** | Human collaborates interactively on every shaping step and gap resolution. |
 | **0: Ideation & Brainstorming** | `brainstorming` | Auto-select top 3 methods from 60-method catalog and generate solution concepts. | Propose ideation methods. **Pause for human selection & concept review.** | Facilitate selected brainstorming method step-by-step with user. |
@@ -86,7 +88,7 @@ Set the operation mode in `artifacts/memory/project-context.md`. Default is **se
 | **5: Execution** | `develop` | Write code, auto-commit per task; step 6a runs the orphan-AC sweep + 10-class fidelity review before QA. | Write code autonomously. **Pause before destructive operations** (delete, migrate, refactor >100 lines). | Human reviews each task output before next task. |
 | **Design Validation** | `design` | Auto-run usability review. | Auto-run. **Pause if critical usability issues found.** | Human participates in usability review. |
 | **Quality Gates** | `review` / `test` | Auto-run all checks. Auto-fix low/medium issues. | Auto-run checks. **Pause on critical/high severity findings.** | Human reviews each quality report. |
-| **6: Launch** | `launch` | **NEVER auto-deploy.** Always pauses for GO/NO-GO. | **Pause for human GO/NO-GO on deployment.** | Human drives launch sequence. |
+| **6: Launch** | `launch` | **NEVER auto-deploy.** Always pauses for PROCEED/HOLD/STOP. | **Pause for human PROCEED/HOLD/STOP on deployment.** | Human drives launch sequence. |
 | **7: Iteration** | `iterate` | Auto-prioritize and implement improvements. | Auto-implement. **Pause for prioritization review.** | Human reviews each iteration proposal. |
 | **8: Documentation** | (cross-cutting) | Auto-update docs from code changes. | Auto-generate. **Pause for human review of user-facing docs.** | Human reviews documentation with agent support. |
 | **9: Retrospective** | `retro` | Auto-generate retrospective report. | Auto-generate. **Pause for human review of action items.** | Human leads retrospective with agent support. |
@@ -96,7 +98,7 @@ Set the operation mode in `artifacts/memory/project-context.md`. Default is **se
 
 These actions **always require human approval**, even in autonomous mode:
 
-1. **Deployment to production** — Phase 6 GO/NO-GO is never autonomous
+1. **Deployment to production** — Phase 6 PROCEED/HOLD/STOP is never autonomous
 2. **Data deletion or migration** — any operation that destroys or moves user data
 3. **Security-critical changes** — auth flows, encryption, API key handling
 4. **External API integrations** — connecting to third-party services
@@ -310,7 +312,7 @@ escalated to the binding decision authority. `CHANGES REQUESTED` and `BLOCKED`
 states stop the handoff (lowercase "blocking issue" in tables below is descriptive;
 only the recorded `BLOCKED` state stops movement). Progress words (`complete`, `approved`,
 `verified`) never substitute for a verdict. The launch deploy gate and the idea-validation
-gate share the `[GO]`/`[NO-GO]` family but are separate gates — each needs its own Verdict Card.
+gate share the `[PROCEED]`/`[HOLD]`/`[STOP]` family but are separate gates — each needs its own `VERDICT:` line.
 After a material change, affected sign-offs must be
 revalidated. Questions and status lists take no gate token (see glossary "When NOT to emit a verdict"). Wording rule: never "blocking SATISFIED" / "blocking satisfied" (any capitalization) — write per-agent `BLOCKED: <reason>` or cross-agent `Open before SATISFIED: <list>`. Rule-definition lines quoting the banned form are exempt.
 
@@ -318,9 +320,9 @@ revalidated. Questions and status lists take no gate token (see glossary "When N
 
 | From | To | Required Artifacts | Contract |
 |------|-----|-------------------|----------|
-| @founder (validate-idea) | @product-manager / @user-researcher (unpack-problem) | `artifacts/output/01-discovery/validation-brief.md` | Must contain GO verdict, problem framing, target user, and key open questions for problem unpacking |
-| @founder (validate-idea) | @founder / @product-manager (shape-up) | `artifacts/output/01-discovery/validation-brief.md` | Must contain GO verdict, core concept, target user, and primary constraints |
-| @founder (validate-idea) | @researcher / @user-researcher (explore-idea) | `artifacts/output/01-discovery/validation-brief.md` | Must contain GO verdict, value proposition, target user, narrowest wedge, agreed premises, and open questions for exploration |
+| @founder (validate-idea) | @product-manager / @user-researcher (unpack-problem) | `artifacts/output/01-discovery/validation-brief.md` | Must contain PROCEED verdict, problem framing, target user, and key open questions for problem unpacking |
+| @founder (validate-idea) | @founder / @product-manager (shape-up) | `artifacts/output/01-discovery/validation-brief.md` | Must contain PROCEED verdict, core concept, target user, and primary constraints |
+| @founder (validate-idea) | @researcher / @user-researcher (explore-idea) | `artifacts/output/01-discovery/validation-brief.md` | Must contain PROCEED verdict, value proposition, target user, narrowest wedge, agreed premises, and open questions for exploration |
 
 ### Problem Unpacking & Shaping → Brainstorming & Research
 
@@ -343,7 +345,7 @@ revalidated. Questions and status lists take no gate token (see glossary "When N
 
 | From | To | Required Artifacts | Contract |
 |------|-----|-------------------|----------|
-| @researcher | @product-manager | `artifacts/output/02-research/market-analysis.md`, `competitive-analysis.md` | Must contain market sizing, competitive matrix, and GO/NO-GO verdict |
+| @researcher | @product-manager | `artifacts/output/02-research/market-analysis.md`, `competitive-analysis.md` | Must contain market sizing, competitive matrix, and PROCEED/HOLD/REFRAME/STOP verdict |
 | @user-researcher | @product-manager | `artifacts/output/02-research/user-personas.md` | Must contain primary persona and prioritized needs |
 | @user-researcher | @ux-researcher | `artifacts/output/02-research/user-personas.md` | Must contain persona details for usability test participant selection |
 
@@ -543,7 +545,7 @@ These skills form the backbone of the product development lifecycle. Skills like
 
 | Skill | Phase | Primary Agents | Key Output / Description |
 |-------|-------|----------------|--------------------------|
-| `validate-idea` | -1 | @founder | Validation brief with GO/RESHAPE/NO-GO verdict |
+| `validate-idea` | -1 | @founder | Validation brief with PROCEED/HOLD/REFRAME/STOP verdict |
 | `unpack-problem` | 0-1 | @product-manager, @user-researcher | Problem-first exploration before solution ideation (guided, automated, or combo) |
 | `explore-idea` | 0-1 | @founder, @researcher, @user-researcher | Validated idea brief, market analysis, personas |
 | `shape-up` | 1-2 | @founder, @product-manager | Structures semi-cooked ideas into design-ready briefs. Dual: standalone or Phase 1→2 bridge |
@@ -608,13 +610,13 @@ These skills form the backbone of the product development lifecycle. Skills like
 | `help-me` | Any | Harness (Direct) | Dynamic project navigator, phase readiness check, and command recommendations |
 | `status` | Any | @product-manager | Project snapshot with telemetry (90-day window) and the last three run-log decisions |
 | `phase` | Any | @product-manager | Display current phase, switch active phase, list phase artifacts |
-| `review` | Any | @code-reviewer | Standalone code review with comment-debt check and bug-fix evidence gate |
+| `review` | Any | @code-reviewer | Standalone code review with deterministic guardrails, excuse-comment hygiene, Frontend UI Polish (for UI/CSS diffs), comment-debt check and bug-fix evidence gate |
 | `test` | Any | @qa-engineer | Run test suite, summarize failures, orphan-AC sweep, bug-fix repro gate, QA report |
 | `verification-harness` | Any | @qa-engineer, @developer | Create/maintain `.agents/skills/verify-<app>/` that launches the real app, drives a user path and captures proof |
 | `formal-verification` | Any | @architect, @developer, @qa-engineer | Create/maintain `.agents/skills/check-<area>/` with one high-value property, tool version, bounds and timeout |
 | `issue-triage` | Any | @product-manager, @qa-engineer | One evidence-backed verdict per issue, dedupe, ownership gate and tracker decision |
 | `show-me-your-work` | Any | Harness / Any | Append-only `run-log.md` of decisions, evidence pointers and results for long or unattended runs |
-| `self-learning` | Any | Harness / Any | Promote recurring lessons into house-style instincts; human approval required |
+| `self-learning` | Any | Harness / Any | Two-exit learning pipeline (`judgment` instincts vs `checkable` rules via `graduate-check --prune`); human approval required |
 | `authorized-pentest-engagement` | Any | @security-engineer | RoE-gated pentest plan and evidence review; a human operator executes |
 | `legal-safety-audit` | Any | @technical-writer, @security-engineer, @product-designer | Compliance drafts and app legal-risk audit: consent, data, dark patterns, accessibility and deletion |
 | `kanban` | Any | @product-manager | Interactive Kanban board display and status updates |

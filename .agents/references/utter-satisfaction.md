@@ -51,7 +51,7 @@ readiness record:
 `SATISFIED` does not mean flawless or unanimous. It means the agent has
 reviewed the available evidence, its `BLOCKED` concerns are resolved, and any
 remaining non-blocking risk is explicitly recorded and accepted by the
-authorized decision-maker. A `CONDITIONAL GO` (= `[GO] When:GATED`, see glossary) is not shippable until its
+authorized decision-maker. A `[HOLD]` verdict is not shippable until its
 conditions are resolved and the affected agents re-confirm `SATISFIED`. Progress words (`complete`, `done`, `approved`, `verified`) never substitute for these states.
 
 **Wording rule:** never write "blocking SATISFIED" / "blocking satisfied" (any capitalization).
@@ -85,7 +85,7 @@ SATISFIED team gate** in `release-readiness.md` and `go-nogo-decision.md`:
 - Residual risks, owners, mitigations, and authorized acceptance are recorded.
 - A material post-sign-off change triggers re-review by affected agents.
 
-The release is `NO-GO` when this gate is incomplete. The launch workflow must
+The release is `STOP` when this gate is incomplete. The launch workflow must
 not deploy merely because the code is complete or because time is short.
 
 ## Handoff record
@@ -95,7 +95,7 @@ Use this compact record in handoff artifacts and review reports:
 ```markdown
 ### UTTERLY SATISFIED CHECK
 - Agent: @agent-name
-- State: SATISFIED | CHANGES REQUESTED | BLOCKED | NOT ACTIVATED (never [GO]/[NO-GO] here — those are idea gates, not handoff states)
+- State: SATISFIED | CHANGES REQUESTED | BLOCKED | NOT ACTIVATED (never [PROCEED]/[HOLD]/[REFRAME]/[STOP] here — those are Decision Gate tokens, not handoff states)
 - Evidence: artifact, test, benchmark, research result, or walkthrough
 - Feedback resolved: what changed or why the concern is closed
 - Residual risks: none, or risk with owner, mitigation, and acceptance

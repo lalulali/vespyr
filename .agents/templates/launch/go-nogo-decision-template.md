@@ -118,29 +118,29 @@ Issues that are known but are acceptable to ship with.
 
 ## 7. Decision
 
-**Decision:** GO / NO-GO / CONDITIONAL GO
+**Decision:** PROCEED / HOLD / STOP
 
-<!-- Write exactly one of GO, NO-GO, or CONDITIONAL GO directly after the label — no emoji, and
+<!-- Write exactly one of PROCEED, HOLD, or STOP directly after the label — no emoji, and
      nothing else on the line. The line above is an UNEDITED MENU on purpose: the launch gate treats
      a line carrying several decision tokens as a CONFLICT and fails it, so a copied template that
      nobody edited cannot read as an approval. Replace the whole line with one token before
      shipping. -->
 
 **Decision date:** ...
-**Decision made by:** @product-manager, @product-manager, @tech-lead
+**Decision made by:** @product-manager, @tech-lead
 
-### Conditions (if CONDITIONAL GO)
+### Unblock Conditions (if HOLD)
 
 | Condition | Resolution Deadline | Owner | Status |
 |-----------|-------------------|-------|--------|
 | [Condition 1] | ... | ... | ⬜ |
 | [Condition 2] | ... | ... | ⬜ |
 
-**If conditions are not met by deadline, the release is automatically NO-GO.**
+**If unblock conditions are not met by deadline, the release is automatically STOP.**
 
 ### Rationale
 
-[2-3 sentences explaining why the decision was made. If NO-GO, what needs to happen before re-evaluation.]
+[2-3 sentences explaining why the decision was made. If STOP, what needs to happen before re-evaluation.]
 
 ---
 

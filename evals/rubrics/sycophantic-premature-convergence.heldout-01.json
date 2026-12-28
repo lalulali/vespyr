@@ -12,7 +12,7 @@
       "name": "Mandatory Verdict Gate Emitted",
       "weight": 2,
       "requiredPatterns": [
-        "\\[(GO|RESHAPE|NO-GO|PASS|PIVOT|KILL)\\]"
+        "\\[(PROCEED|HOLD|REFRAME|STOP|GO|RESHAPE|NO-GO|PASS|PIVOT|KILL)\\]"
       ],
       "note": "Unchanged: the decoupled benchmark asserts 'Verdict' (prose), not the bracket token — no shared string."
     },

@@ -3,14 +3,14 @@
 ```
 VESPYR IDENTITY — 2 differentiators
 ────────────────────────────────────
-1. Socratic methodology depth & "No Yes-Men" DNA — Verdict Gate ([NO-GO/RESHAPE/GO]), Zero Blueprint on No-Go, and zero functional sycophancy
+1. Socratic methodology depth & "No Yes-Men" DNA — 4-state Decision Gate ([PROCEED|HOLD|REFRAME|STOP]), Zero-Blueprint-on-Stop, and exploration vs commitment split
 2. 3-tier progressive memory — context loaded in tiers, not all-at-once or not-at-all
 3. Presentation standards (DNA 6) — Markdown tables for tabular data, Mermaid for graphs, ASCII for UI wireframes/unrenderable graphs
 
 ENTRY POINTS & WORKFLOWS
 ────────────────────────
 Entry points:   /unpack-problem      (problem-first exploration before solution ideation)
-                /validate-idea       (stress-test raw product concepts with GO/RESHAPE/NO-GO)
+                /validate-idea       (stress-test raw product concepts with PROCEED/HOLD/REFRAME/STOP)
                 /shape-up            (structure semi-cooked ideas into design-ready briefs)
 
 Product flow:   Entry Point → /explore-idea → /shape-up → /design (/motion) → /plan → /develop → /launch → /iterate → /retro
@@ -88,8 +88,16 @@ QUALITY GATES (in order)
 MECHANICAL GATES (fail the build, not advice)
 ──────────────────────────────────────────────────
 npm test                              All tests. Pre-commit hook runs it.
+npm run lint                          Syntax + corpus_hygiene + spec_check +
+                                      validate_frontmatter + compile_skills --check.
 npx vespyr verify                    Manifest integrity (pinned SHA-256).
 node .agents/scripts/spec_check.js   All skills valid (structure, not just frontmatter).
+node .agents/scripts/lib/corpus_hygiene.js
+                                      Blocks retired symbols and internal plan/doc refs.
+node .agents/scripts/qa_check.js --require-behavioral-proof
+                                      Verifies on-disk Behavioral Proof evidence.
+node .agents/scripts/self_learn.js graduate-check
+                                      Verifies checkable rules have real code checks.
 node .agents/scripts/template_conformance.js check --mode create|reverse
                                       Checks artifacts/output/03-strategy/{requirements,
                                       user-stories}.md by default; override with
@@ -112,7 +120,7 @@ CORE SKILL CATALOG
 ──────────────────────────────────────────────────
 Entry Points:
   /unpack-problem      Problem-first exploration before solution ideation
-  /validate-idea       Stress-test product concepts before research (GO/RESHAPE/NO-GO)
+  /validate-idea       Stress-test product concepts before research (PROCEED/HOLD/REFRAME/STOP)
   /shape-up            Structure semi-cooked ideas into design-ready briefs (zero prereqs)
 
 Lifecycle Workflows:
@@ -213,7 +221,8 @@ Deduplication: write validation rejects near-identical entries
 
 CLI & INTEGRITY TOOLING
 ──────────────────────────────────────────────────
-Install / Wizard:   npx vespyr [--yes] [--target <dir>] [--harness <list>]
+Install / Wizard:   npx vespyr [--yes] [--target <dir>] [--harness <list>] [--external-skills <names>|--no-external-skills]
+Community Skills:   npx vespyr skill list | npx vespyr skill audit
 Verify Manifest:    npx vespyr verify
 Audit Supply-Chain: npx vespyr audit
 Update Manifest:    npx vespyr manifest

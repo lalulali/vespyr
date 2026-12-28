@@ -130,7 +130,7 @@ function isTargetValue(cell) {
  * `[specific action]` and `[2-3 sentences]` — real template slots from this repo's own templates —
  * passed a rule that claims to catch unfilled placeholders. `...` as a whole cell is also a stub.
  * The bracket form now matches any bracketed slot that is not a markdown link (no `](` follows) and
- * is not a short ALL-CAPS tag like `[N]` or `[GO]`.
+ * is not a short ALL-CAPS tag like `[N]` or `[PROCEED]`.
  */
 const PLACEHOLDER_RE = new RegExp(
   [

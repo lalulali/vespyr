@@ -49,24 +49,21 @@ So the brief records:
 
 ```
 ## Decision Gate — shaping readiness
-{plain sentence: "ready to spec" / "needs research first" / "not viable — validate before shaping further"}
+{plain sentence + rationale: "ready to spec" / "hold until <condition>" / "keep the problem, change the approach" / "drop this"}
 
-VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>   ← When: on [GO] only
+VERDICT: [PROCEED|HOLD|REFRAME|STOP]
 Shaping: <ready | needs-evidence | not-viable>
-Because : <the assumption status that decided it — e.g. 4 of 7 assumptions still unverified>
-Next    : <the target skill, the artifact it consumes, and the date>
 ```
 
-Format and depth: `.agents/references/vespyr-dna.md` §Decision Gate. A brief with unverified assumptions
-**cannot** be `[GO]` on shaping readiness — it is `[RESHAPE]` (needs evidence) whatever the concept's merits.
+Format: `.agents/references/vespyr-dna.md` §Decision Gate. A brief with unverified assumptions
+**cannot** be `[PROCEED]` on shaping readiness — it is `[HOLD]` (needs evidence) whatever the concept's merits.
 
 ## Two surfaces
 
-`shaped-brief.md` is the **document** surface: the gate above lives there in full — plain sentence, then
-the card.
+`shaped-brief.md` is the **document** surface: the gate above lives there in full.
 
 The chat reply is the **human** surface: one plain sentence on whether the brief is ready to spec and what
-happens next, plus a link. Never put `VERDICT:`, `[GO]`/`[RESHAPE]`/`[NO-GO]`, or any card field in the
+happens next, plus a link. Never put `VERDICT:` or `[PROCEED]`/`[HOLD]`/`[REFRAME]`/`[STOP]` in the
 chat (`.agents/references/vespyr-dna.md` §Two surfaces). The gates read the file.
 
 ## State machine & Memory closeout

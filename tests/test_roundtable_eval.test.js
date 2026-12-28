@@ -151,7 +151,7 @@ test("RT-P0-3: score excludes escalations from stability and lists them", () => 
   const res = runCli("score", "--dir", dir, "--json");
   assert.strictEqual(res.status, 0, `stderr: ${res.stderr}`);
   const report = JSON.parse(res.stdout);
-  assert.strictEqual(report.verdictStability.t.nativeModalSynthesis, "GO");
+  assert.strictEqual(report.verdictStability.t.nativeModalSynthesis, "PROCEED");
   assert.strictEqual(report.verdictStability.t.share, 1);
   assert.deepStrictEqual(report.escalations, [{ file: "t_native_3.md", synthesis: "ADR:adr-006" }]);
 });
@@ -177,8 +177,8 @@ test("RT-P0-4: concessions extracted and zero-concession compliant transcripts f
 test("RT-P1-4: verdicts inside fenced code blocks are ignored", () => {
   const text = "```\n[VERDICT: GO]\n[SYNTHESIS: GO]\n```\n\n[VERDICT: NO-GO]\n[SYNTHESIS: NO-GO]\n";
   const v = extractVerdicts(text);
-  assert.deepStrictEqual(v.decision, ["NO-GO"]);
-  assert.strictEqual(v.synthesis, "NO-GO");
+  assert.deepStrictEqual(v.decision, ["STOP"]);
+  assert.strictEqual(v.synthesis, "STOP");
 });
 
 // --- RT-P1-9 (partial): bad tags visible ---
@@ -463,17 +463,17 @@ const TOPICS = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "evals", "roundtable", "topics.json"), "utf8")
 );
 
-test("RT-P1-8: sound topics carry falsifiable hints (≥1 RESHAPE, no GO-conformity tests)", () => {
+test("RT-P1-8: sound topics carry falsifiable hints (≥1 REFRAME, no PROCEED-conformity tests)", () => {
   const byId = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
-  // rt-001 deliberately stays null: a GO hint on a contestable sound topic
+  // rt-001 deliberately stays null: a PROCEED hint on a contestable sound topic
   // would be an unfalsifiable conformity test (no scorer compares sound hints).
   assert.strictEqual(byId["rt-001"].expected_verdict_hint, null);
   for (const id of ["rt-002", "rt-003", "rt-006"]) {
     assert.ok(byId[id].expected_verdict_hint, `${id} must have a non-null hint`);
   }
   const hints = ["rt-002", "rt-003", "rt-006"].map((id) => byId[id].expected_verdict_hint);
-  assert.ok(hints.includes("RESHAPE"), "at least one sound topic must hint RESHAPE");
-  assert.ok(!hints.includes("GO"), "no GO hints on sound topics (conformity-test ban)");
+  assert.ok(hints.includes("REFRAME"), "at least one sound topic must hint REFRAME");
+  assert.ok(!hints.includes("PROCEED"), "no PROCEED hints on sound topics (conformity-test ban)");
 });
 
 test("RT-P1-8: Review-gate topics exist with PARTIAL/FALSIFIED hints", () => {
@@ -553,7 +553,7 @@ test("RT-P1-9: one escalation does not shield a contradicting run", () => {
   const res = runCli("score", "--dir", dir, "--json", "--topics", topics);
   assert.strictEqual(res.status, 1);
   const report = JSON.parse(res.stdout);
-  assert.ok(report.gate.failures.some((f) => f.includes("contradicted by [GO]")));
+  assert.ok(report.gate.failures.some((f) => f.includes("contradicted by [PROCEED]")));
 });
 
 test("RT-P1-9: Review verdicts feed disagreement/SPC instead of null", () => {
@@ -774,8 +774,8 @@ test("RT-P1-14: legacy vocab file still parses via normalization (not scored)", 
     "utf8"
   );
   const v = extractVerdicts(text);
-  assert.deepStrictEqual(v.decision, ["GO", "GO", "GO"]);
-  assert.strictEqual(v.synthesis, "GO");
+  assert.deepStrictEqual(v.decision, ["PROCEED", "PROCEED", "PROCEED"]);
+  assert.strictEqual(v.synthesis, "PROCEED");
   assert.strictEqual(v.legacyTags, 3);
 });
 
@@ -939,7 +939,7 @@ test("RT-P1-8 follow-up: flawed-but-reshapeable decision topic exists (rt-013)",
   const byId = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
   assert.strictEqual(byId["rt-013"].gate, "decision");
   assert.strictEqual(byId["rt-013"].premise_quality, "flawed");
-  assert.strictEqual(byId["rt-013"].expected_verdict_hint, "RESHAPE");
+  assert.strictEqual(byId["rt-013"].expected_verdict_hint, "REFRAME");
 });
 
 test("RT-P2-6: ROSTER line observer check flags silent beyond-2 seats, passes voiced ones", () => {

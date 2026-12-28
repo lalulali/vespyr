@@ -17,10 +17,10 @@
  *
  * Transcript contract (full spec: evals/roundtable/README.md):
  *   - fenced block ```roundtable-coverage containing exactly one `panel:` line and `challenges:` lines (`->` or `→`, trailing ':' recommended, self-challenges excluded from counts)
- *   - per-panelist verdict lines [VERDICT: GO|RESHAPE|NO-GO|CONFIRMED|PARTIAL|FALSIFIED] (fenced code quotes ignored)
+ *   - per-panelist verdict lines [VERDICT: PROCEED|HOLD|REFRAME|STOP|CONFIRMED|PARTIAL|FALSIFIED] (fenced code quotes ignored)
  *   - concession lines [CONCESSION: reason] are counted and reported
- *   - final outcome line [SYNTHESIS: GO|RESHAPE|NO-GO|ADR:<id>] (ADR id case preserved; escalations excluded from stability)
- *   - legacy PASS/PIVOT/KILL (pre 2026-09-02) normalize onto GO/RESHAPE/NO-GO
+ *   - final outcome line [SYNTHESIS: PROCEED|HOLD|REFRAME|STOP|ADR:<id>] (ADR id case preserved; escalations excluded from stability)
+ *   - dated transcripts using legacy aliases are normalized automatically onto PROCEED|HOLD|REFRAME|STOP
  *   - filename <topic>_<mode>_<run>.md with mode in {native, solo}
  *   - fenced block ```roundtable-points: `points:` line (`P1 [agenda], P2 [facet]`) + one `dispositions:` line per point
  *     (states: covered|deferred|rejected|out-of-scope; canon: .agents/references/point-coverage.md) — blocking closure gate before synthesis
@@ -40,10 +40,13 @@ const RESULTS_DIR = path.join(PROJECT_ROOT, 'artifacts', 'evals', 'roundtable');
 const STATE_LOG = path.join(RESULTS_DIR, 'telemetry', 'log.jsonl');
 const PANEL_STATE = path.join(PROJECT_ROOT, '.agents', 'state', 'roundtable-current.json');
 const DEFAULT_TOPICS = path.join(PROJECT_ROOT, 'evals', 'roundtable', 'topics.json');
-const DECISION_VERDICTS = ['GO', 'RESHAPE', 'NO-GO'];
-const LEGACY_DECISION_VERDICTS = { PASS: 'GO', PIVOT: 'RESHAPE', KILL: 'NO-GO' };
-const normalizeVerdict = (v) => LEGACY_DECISION_VERDICTS[v] || v;
-const ALL_VERDICTS = [...DECISION_VERDICTS, 'CONFIRMED', 'PARTIAL', 'FALSIFIED'];
+const {
+  DECISION_VERDICTS,
+  REVIEW_VERDICTS,
+  normalizeDecisionVerdict: normalizeVerdict,
+  isLegacyDecisionToken,
+} = require('./lib/verdicts');
+const ALL_VERDICTS = [...DECISION_VERDICTS, ...REVIEW_VERDICTS];
 const MODES = ['native', 'solo', 'refused'];
 
 function usage() {
@@ -306,7 +309,6 @@ function cmdPoints(flags) {
 }
 
 function extractVerdicts(text) {
-  // Hyphen included: NO-GO is a canonical verdict token.
   // Fenced code blocks are stripped first so documentation pasted into a
   // transcript cannot fabricate verdicts.
   const prose = text.replace(/```[\s\S]*?```/g, '');
@@ -325,7 +327,7 @@ function extractVerdicts(text) {
     decision: verdicts.filter((v) => DECISION_VERDICTS.includes(v)),
     review: verdicts.filter((v) => ALL_VERDICTS.includes(v) && !DECISION_VERDICTS.includes(v)),
     unknownTags: verdicts.filter((v) => !ALL_VERDICTS.includes(v)),
-    legacyTags: raw.filter((v) => LEGACY_DECISION_VERDICTS[v]).length,
+    legacyTags: raw.filter((v) => isLegacyDecisionToken(v)).length,
     synthesis,
   };
 }
@@ -755,7 +757,8 @@ function cmdScore(flags) {
     // escalation must not shield contradicting runs, and penalizing
     // escalation itself would discourage it.
     const judged = observed.filter((s) => !s.startsWith('ADR:'));
-    if (judged.length && !judged.includes(p.hint)) {
+    const normHint = normalizeVerdict(p.hint);
+    if (judged.length && !judged.includes(normHint)) {
       gateFailures.push(`flawed premise '${p.topic}' hint ${p.hint} contradicted by [${judged.join(', ')}]`);
     }
   }
@@ -841,9 +844,9 @@ function cmdScore(flags) {
       gateFailures.push(
         `unanimous panel hands the owner no plain decision (${r.file}) — add a [USER-DECISION: …] ` +
         'line naming the choice, its consequence, and what each option costs. A unanimous panel ' +
-        'that returns only [SYNTHESIS: GO] has decided for the owner.'
+        'that returns only [SYNTHESIS: PROCEED] has decided for the owner.'
       );
-    } else if (/(?:GO|RESHAPE|NO-GO|CONFIRMED|PARTIAL|FALSIFIED|SYNTHESIS|VERDICT)/.test(d)) {
+    } else if (/(?:PROCEED|HOLD|REFRAME|STOP|CONFIRMED|PARTIAL|FALSIFIED|SYNTHESIS|VERDICT)/.test(d)) {
       gateFailures.push(
         `the [USER-DECISION:] line in ${r.file} carries a gate token — it is the owner-facing ` +
         'surface and must be plain language they can act on without knowing this engine.'
@@ -975,7 +978,7 @@ function cmdScore(flags) {
     for (const f of report.spcFlags) console.log(`  - ${f}`);
   }
   if (report.flawedPremiseCheck && report.flawedPremiseCheck.length) {
-    console.log('flawed-premise check (should trend NO-GO/RESHAPE on decision topics, FALSIFIED/PARTIAL on review topics):');
+    console.log('flawed-premise check (should trend STOP/REFRAME on decision topics, FALSIFIED/PARTIAL on review topics):');
     for (const p of report.flawedPremiseCheck) console.log(`  - ${p.topic}: observed ${p.observedSyntheses.join(', ') || 'none'}`);
   }
   const nonCompliant = rows.filter((r) => !r.coverageCompliant);

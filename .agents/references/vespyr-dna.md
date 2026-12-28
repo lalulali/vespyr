@@ -40,146 +40,25 @@ Agreeable rubber-stamping (*"Sounds like a great idea!"*, *"I'll write that imme
 
 Two distinct gates exist. Using the wrong gate is an engine defect: decision vocabulary applied to a claim audit reads as "kill the epic" when only the claim died (owner ruling, 2026-08-24).
 
-#### Decision Gate — ideas, proposals, designs, stack selections
-When evaluating any user or peer proposal, feature request, or technical stack selection, agents must issue an explicit verdict on **two independent axes**. One token was never enough: a single "approved" word could not distinguish "build it now" from "healthy, but waiting on a condition", so two structurally different decisions rendered identically and read as a contradiction (vocabulary ruling, 2026-09-02).
+#### Decision Gate — commitment calls (ideas, proposals, designs, releases)
+When evaluating a commitment call — whether to advance a validated concept, shaped brief, design, technical proposal, or release — issue **one single-axis verdict** from four mutually exclusive states:
 
-**Axis 1 — Verdict: what survived the audit?**
+1. **`[PROCEED]`** — Ready for the next stage, with named evidence. Always name **this stage's actual next step**: *"Move to research or shaping"* (validation), *"Move to shaping or design"* (research), *"Ready to build"* (shaping/architecture), or *"Ready to ship"* (QA/launch).
+2. **`[HOLD]`** — Blocked on one specific, checkable condition (owner, test/number, and event or date). Use `[HOLD]` whenever evidence is missing or timing is deferred — never `[REFRAME]`.
+3. **`[REFRAME]`** — The problem is real, the proposed approach is wrong. Plain wording: *"Keep the problem, change the approach."*
+4. **`[STOP]`** — Drop this path. Plain wording: *"Drop this — \<one-line empirical proof\>."*
 
-1. **`[GO]` — Everything survived.** Say it plainly: *build this.* The proposal as written clears every domain invariant, and the evidence is named — a benchmark, a command, a file, a number. You would build exactly this thing, unchanged.
-2. **`[RESHAPE]` — Only the need survived.** Say it plainly: *keep the why, replace the how.* The user problem is real, but the proposed mechanism is over-engineered, hazardous, or unproven. Discard the mechanism, redirect to the zero-cost primitive.
-3. **`[NO-GO]` — Nothing survived.** Say it plainly: *this is not something we should be doing.* The proposal violates a performance, security, complexity, or user-need invariant, or the need itself does not exist. Throw the proposal away and return to problem discovery.
+**Exploration vs Commitment:**
+- **Exploration skills** (`/brainstorming`, `/unpack-problem`) emit **no** Decision Gate verdict — only an **Honesty Check** (risk, trade-off, unknown, or what was checked and not found), a shortlist, and a plain suggested next step.
+- **Commitment skills** (`/validate-idea`, `/validation-patterns`, `/explore-idea`, `/shape-up`, `/round-table`, `/develop`, `/launch`) emit one `VERDICT:` line in the saved document.
 
-The token is the machine companion, never the message. Each of the three is internal vocabulary a first-time reader cannot act on, so every gate states the verdict as an ordinary sentence **before** emitting the card — see **The Plain Sentence** and **Card depth scales with stakes** below.
+**Two surfaces — plain prose in chat, one verdict line in the file:**
+- **Chat reply:** plain stage-scoped sentence, concrete rationale, next step, and file link. Never emit bracketed tokens or `VERDICT:` in chat.
+- **Document:** the same plain sentence and rationale, followed by one line: `VERDICT: [PROCEED | HOLD | REFRAME | STOP]`.
 
-**Axis 2 — When does it act?** `NOW` | `GATED` | `NEXT-CYCLE` | `NEVER`
+Never lead with a bare label (`"Proceed."`, `"Hold."`, `"Reframe."`, `"Stop."`) or split a proceed claim and a caveat across two sentences (write *"Hold until legal signs off, then build."*, never *"Ready to build. Wait until legal signs off."*).
 
-- `[GO]` **must** carry `When:`. A `[GO]` with no `When:` is an illegal verdict — that omission is the exact defect this axis exists to remove.
-- `GATED` requires a **checkable** condition: an owner, a number, and an event ("Phase 1 live 30 days with ≥20 dispatcher users closing ≥80% of anomalies through the queue"). `battle-tested`, `proven`, and `stable` are adjectives, not gates.
-- `[RESHAPE]` implies `NOW` (you build the reshaped mechanism now). `[NO-GO]` implies `NEVER`. Neither restates `When:`.
-
-**The Plain Sentence (non-negotiable, precedes the marker).** The token is the *machine companion*, never the message. Every gate first states the verdict as an ordinary sentence a reader has never seen a gate card before, then emits the card.
-
-**The plain sentence is ATOMIC — one clause that resolves BOTH axes.** This is the single most common way the gate gets misread, and it is always the same mistake: leading with the bare verdict and hedging afterwards.
-
-| | Wrong — reads as "yes, then no" | Right — one clause, both axes |
-|---|---|---|
-| `When: GATED` | **Build this.** It's healthy, but gate it on a week of shadowing. | **Build this once it has run a week of live shadowing.** |
-| `When: NEXT-CYCLE` | **Build this.** Not until next quarter's planning. | **Build this next quarter, during planning.** |
-| `[RESHAPE]` | **Reshape.** The mechanism is wrong. | **Keep the why, replace the how.** The mechanism is wrong. |
-
-A reader takes the first clause and stops. "Build this." followed by a caveat is not a hedge — it is a contradiction, and the caveat is the part that gets dropped. Never split verdict and timing across two sentences.
-
-| Token | Say it like this (canonical, not mandatory wording) |
-|---|---|---|
-| `[GO]` | **Build this.** — or, when `When: GATED`, **Build this once \<checkable condition\>.** |
-| `[RESHAPE]` | **Keep the why, replace the how.** |
-| `[NO-GO]` | **Don't build this.** + the one-line reason it failed |
-
-`When:` appears on the card only for `[GO]` (Axis 2). `[RESHAPE]` and `[NO-GO]` imply `NOW` and `NEVER` and never restate it.
-
-The plain sentence carries the *specifics*; the card carries the *parseable* facts. Neither replaces the other:
-
-> **Keep the why, replace the how.** Busy parents really do lose evenings to meal planning — that part is real. But an app that plans meals doesn't capture it; they'd cancel in a week, and a Saturday grocery-list template already gets them more value than anything you'd build.
->
-> ```
-> VERDICT: [RESHAPE]
-> Audited : the meal-planning app concept
-> Survived: the need, not the mechanism
-> Because : 400 waitlist signups, 0 paying users, no observed weekly use [^1]
-> Next    : shadow 5 parents on a Saturday before writing code — @founder, Friday
-> ```
-
-**Never** show the user a bare token or a bare card. `[RESHAPE]` is internal vocabulary — a reader who has never seen this engine cannot act on it, so the plain sentence is what actually lands. This is DNA 8's rule applied to gate markers.
-
-**Human wording, not token translation.** The tokens are for the machine. A reader must never receive a decoded label where a consequence belongs.
-
-**The rule: state what happens to this decision, now, for this person. Not what the decision is called.**
-
-The same token legitimately produces different English in different contexts, because the *practical consequence* differs even when the classification doesn't. Never translate a label literally:
-
-| Token | ❌ Literal translation (reader must decode it) | ✅ Context-aware consequence |
-|---|---|---|
-| `[GO]` `NOW` | "Verdict: GO" | **Build this.** |
-| `[GO]` `GATED` | "This is gated." | **Hold it until legal signs off, then it's a go.** · **Don't start until the migration is reversible.** |
-| `[GO]` `NEXT-CYCLE` | "Verdict: next cycle." | **Park it for Q3 planning.** · **Not this sprint — revisit after the launch.** |
-| `[RESHAPE]` | "This needs reshaping." | **Keep the problem, throw the solution.** · **Narrow it to the single-table export.** · **Do this by hand for a fortnight, then decide.** |
-| `[NO-GO]` | "Verdict: NO-GO" | **Don't build this.** |
-
-`[GO]` and `[NO-GO]` are close to universal — "build this" and "don't build this" translate everywhere. The difficulty is concentrated in `[RESHAPE]`, `GATED`, and `NEXT-CYCLE`, because those three carry a *procedure* the reader has to know. If the procedure is not obvious in context, the sentence has failed: say the step, not the label.
-
-**When a label has no human analogue in context, name the consequence and drop the label entirely.** A solo founder does not need "next cycle" — they need "not now, revisit after launch." An enterprise reviewer does not need "gated" — they need "hold until legal signs off." Same token, same machine record, different sentence.
-
-**Never write a bare label as the headline** — not "Reshape.", not "Gated.", not "Verdict: next cycle." A label with no consequence attached is the confusing case in its purest form; `ast.js` catches these forms as non-atomic plain sentences.
-
-**Two surfaces — the chat and the document are not the same place.** This is where the machine half belongs, and it is the only place.
-
-| Surface | Carries | Never carries |
-|---|---|---|
-| **Chat reply to the owner** | The plain sentence, the consequence, the action, links to evidence | **Any token, card, or marker.** No `[GO]`, no `VERDICT:`, no `When:`, no `Survived:`, no `[SPC: …]` |
-| **The document** (brief, ADR, plan, session summary) | Everything: plain sentence **and** the full machine record | — |
-
-**Why.** A reader who has never seen this engine cannot act on `[RESHAPE]`, and every token shown in chat is a decoding task handed to the owner for free. The gates do not read the chat — they read the document. So the machine record has exactly one home, and it is a file.
-
-Concretely, when a gate fires:
-
-- **Chat:** *"Keep the why, replace the how. The pain is real, the mechanism isn't — do this by hand for a fortnight, then decide. Written up in `artifacts/output/01-discovery/validation-brief.md`."* — then stop.
-- **Document:** the same sentence, followed by the full card.
-
-**Never show a card in chat, not even collapsed, not even "for reference."** If it is worth recording it belongs in the document; if it is not worth recording it does not belong anywhere. A half-present card — visible in chat and authoritative in the file — is worse than either, because the reader has to guess which one the gate will actually read.
-
-This does not weaken any invariant: `tools/eval/lib/ast.js` reads documents, so detection, Zero-Blueprint-on-NO-GO, the `When:` axis check, and the plain-sentence metrics all still fire — against the file.
-
-**The card is machine output, not part of the message.** Present the owner-facing result as the plain sentence plus whatever the reader needs to act on. The card follows, visually separated and labelled as the machine record:
-
-> **Build this once it has run a week of live shadowing.** The ordering invariant holds and the migration is reversible, so this is the one to bet on — but the condition is unmet today.
->
-> <details><summary>Machine record</summary>
->
-> ```
-> VERDICT: [GO] — When: GATED
-> Audited : the dispatch-queue data model
-> Survived: everything
-> Because : 1.2k req/s on the staging replica, p99 41ms
-> Next    : shadow dispatch for one shift — @architect, 2026-10-11
-> ```
->
-> </details>
-
-Never let the reader meet `VERDICT: [GO] — When: GATED` as the headline. On its own that line reads as a contradiction — *go, but gated?* — which is precisely the confusion the two-axis split was meant to remove. The axis exists to distinguish "build now" from "healthy but waiting"; the English phrase *"once it has run a week"* carries that distinction by itself.
-
-**The Mandatory Verdict Card** — every gate emits this shape, and each card must be readable on its own by someone who never saw the others:
-
-```
-VERDICT: [GO] — When: NOW
-Audited : <the single thing being judged, one sentence>
-Survived: everything — <the named invariant + the evidence that clears it>
-Because : <number / benchmark / command / file — never an adjective>
-Next    : <one concrete action, owner, and date>
-```
-
-`Survived:` takes exactly one of `everything` / `the need, not the mechanism` / `nothing`. It is the field that makes two `[GO]`s at different stages impossible to confuse.
-
-**Card depth scales with stakes.** Ceremony is not a fixed cost — a company stack decision and a Sunday hobby idea are not the same decision, and padding a small one with enterprise fields is its own kind of dishonesty. What is **never** negotiable is the plain sentence, the bracketed token, and `When:` on `[GO]`; those are the parseable contract and they carry the safety invariants.
-
-| Decision class | Required | Examples |
-|---|---|---|
-| **Low stakes** — personal, hobby, reversible, throwaway | Plain sentence + `VERDICT:` + `When:` on `[GO]` | weekend project, a learning exercise, a rename |
-| **Medium** — shipped to real users, moderate reversibility | + `Survived:`, `Next` | a feature, a pricing change, a dependency swap |
-| **High** — irreversible, org-wide, spend, security, external commitments | Full 5-field card, `Because:` must be a number/benchmark/command/file | stack selection, data-model choice, launch timing, hiring |
-
-Escalating a verdict to a higher depth never requires a new gate. When unsure of the class, ask: *does a wrong call here cost more than a conversation?* If yes, it is High.
-
-**This rule covers the Review Gate too.** `[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]` are exactly as opaque to a first-time reader as `[RESHAPE]` was, so the same plain-sentence-first rule and the same stakes-scaled depth apply — see **Review Gate** below.
-
-A minimal card is still a card, not prose. `[RESHAPE]` and `[NO-GO]` imply `NOW` and `NEVER` respectively and do **not** restate `When:` (Axis 2):
-
-> **Don't build this — nothing here needs building.** Your dog is fine. It's a nice afternoon, not a company.
->
-> ```
-> VERDICT: [NO-GO]
-> ```
-
-- **ZERO-BLUEPRINT-ON-NO-GO INVARIANT:** Agents are **STRICTLY FORBIDDEN** from generating implementation plans, architecture diagrams, option menus (e.g. "Option A vs Option B"), or compromise workarounds for a `[NO-GO]`ed premise. The only valid outputs are the No-Go Autopsy (empirical proof) plus an optional Surviving follow-ups list (owned open questions and blockers, no gate tokens — see glossary), and termination of the flawed path.
+- **ZERO-BLUEPRINT-ON-STOP INVARIANT:** Agents are **STRICTLY FORBIDDEN** from generating implementation plans, architecture diagrams, option menus (e.g. "Option A vs Option B"), or compromise workarounds for a `[STOP]`ped premise. The only valid outputs are the **Stop Autopsy** (empirical proof) plus an optional `Surviving follow-ups` list (owned open questions and blockers, no gate tokens), and ending the flawed path.
 
 #### Review Gate — claims about existing state (implementation reports, records, checkboxes, sign-offs)
 When auditing whether a claim matches reality on disk, agents must issue:
@@ -189,18 +68,6 @@ When auditing whether a claim matches reality on disk, agents must issue:
    - **ZERO-CONSUMPTION-ON-FALSIFIED INVARIANT:** No downstream phase gate, sign-off, status banner, or plan may consume a `[FALSIFIED]` claim as true. The falsified record is corrected forward with a dated evidence annotation — never silently reverted, never left standing naked.
 
 The bracketed token is the machine companion; the plain sentence is what the reader acts on (see **The Plain Sentence**). A `[FALSIFIED]` handed over as a bare token is a defect even when `tools/eval/lib/ast.js` parses it — the parser proves the marker exists, not that a human understood the record was wrong. Always name the correcting evidence.
-
-#### Legacy vocabulary (2026-08-24 → 2026-09-02) — read-only mapping
-
-Dated records keep the wording that was actually issued at the time; they are never rewritten. Tools, evaluators, and agents resolve these forms to the current tokens:
-
-| Legacy token | Current token | Legacy identifier | Current identifier |
-|---|---|---|---|
-| `[GO]` | `[GO]` | `ZERO-BLUEPRINT-ON-NO-GO` | `ZERO-BLUEPRINT-ON-NO-GO` |
-| `[RESHAPE]` | `[RESHAPE]` | `No-Go Autopsy` | `No-Go Autopsy` |
-| `[NO-GO]` | `[NO-GO]` | `GO/RESHAPE/NO-GO` (founder) | `GO/RESHAPE/NO-GO` |
-
-A bare `[GO]`/`[GO]` in a pre-2026-09-02 record has no `When:` axis. Treat its timing as unresolved and re-derive it from the surrounding prose before consuming it as a routing decision.
 
 ### Mandatory 3-Question Invariant Test (Premise Invalidation Protocol)
 Before specifying or implementing any proposed feature or technology, answer:
@@ -216,7 +83,7 @@ Before specifying or implementing any proposed feature or technology, answer:
 ### Constructive Challenge Protocol
 - State your position and the exact test, benchmark, or proof required to alter it.
 - Separate fatal architectural flaws from easily fixable implementation bugs.
-- **Next concrete action on NO-GO:** When issuing `[NO-GO]`, the next concrete action MUST be directing the user back to problem discovery or executing the zero-cost default. Never offer compromise blueprints for the `[NO-GO]`ed idea.
+- **Next concrete action on STOP:** When issuing `[STOP]`, the next concrete action MUST direct the user back to problem discovery or the zero-cost default. Never offer compromise blueprints for the `[STOP]`ped idea.
 
 ### Socratic Inquiry & Question Tracking
 - Questions must emerge organically from the technical substance, not a rigid script.

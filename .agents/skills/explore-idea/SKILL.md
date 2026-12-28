@@ -28,7 +28,7 @@ Takes a validated idea (from `validate-idea`) and runs the research pipeline. Sp
 
 ## Halt conditions
 Any one halts the pipeline before a verdict is issued:
-- Market research returns a `MARKET VERDICT: [NO-GO]` — record why and stop; do not synthesize a brief around a dead market
+- Market research returns a `MARKET VERDICT: [STOP]` — record why and stop; do not synthesize a brief around a dead market
 - The validation brief's premises are contradicted by the research and the conflict cannot be resolved from the evidence — escalate to `@founder` rather than reshaping the verdict to fit
 - More than 1 pivot has been consumed — a third pivot is thrash, not exploration; stop and escalate to `@founder`
 - Research artifacts are missing or partial when the founder review gate opens — the gate cannot certify on absent evidence
@@ -36,10 +36,10 @@ Any one halts the pipeline before a verdict is issued:
 ## Done when
 - `market-analysis.md`, `competitive-analysis.md`, and `user-personas.md` all exist, each with an attributed source list
 - `research-synthesis.md` exists and carries the evidence rollup, the research-agenda coverage table (every carried-in question with a terminal state — no blanks), and the skill-level Decision Gate
-- `market-analysis.md` ends with a parseable `MARKET VERDICT: [GO]|[RESHAPE]|[NO-GO]` line (2a's gate, distinct from 3c's `VERDICT:`)
-- The skill-level decision is recorded **in `research-synthesis.md`** as a bracketed `VERDICT:` card preceded by its plain sentence (the chat reply carries only the plain wording)
+- `market-analysis.md` ends with a parseable `MARKET VERDICT: [PROCEED]|[HOLD]|[REFRAME]|[STOP]` line (2a's gate, distinct from 3c's `VERDICT:`)
+- The skill-level decision is recorded **in `research-synthesis.md`** as a plain stage-scoped sentence + rationale followed by `VERDICT: [PROCEED|HOLD|REFRAME|STOP]` (the chat reply carries only the plain wording)
 - The uniformly-positive anti-sycophancy pass has run and either refuted its own strongest counter-hypothesis or recorded it as a documented risk with a revisit trigger — with the `[SPC: …]` marker written into `research-synthesis.md`
-- If every persona rests on `HYPOTHESIS-ONLY` data (the default), that is stated explicitly and carried as a named risk on any `[GO]`
+- If every persona rests on `HYPOTHESIS-ONLY` data (the default), that is stated explicitly and carried as a named risk on any `[PROCEED]` (or issue `[HOLD]` if real user evidence is required before advancing)
 - `project-context.md` carries the finalized product identity (name, core goal, target audience)
 - `@memory-controller session-write` has run
 
@@ -48,7 +48,7 @@ Any one halts the pipeline before a verdict is issued:
 Before starting, check for a validation brief:
 
 **Path A — Has validation brief (recommended):**
-- [ ] `artifacts/output/01-discovery/validation-brief.md` exists with a GO verdict
+- [ ] `artifacts/output/01-discovery/validation-brief.md` exists with a `[PROCEED]` verdict
 - Skip Phase 1 (Synthesize) entirely. Go straight to Phase 2 research. Downstream agents will use `validation-brief.md` directly.
 
 **Path B — No validation brief (direct entry):**
@@ -177,17 +177,18 @@ The step file records this artifact when it is written.
 ### Phase 3: Founder Review (gate)
 
 After all research completes, review findings against the brief:
-- Does the market validate the opportunity? (Check the `MARKET VERDICT: [GO]|[NO-GO]` line at the end of market-analysis.md)
+- Does the market validate the opportunity? (Check the `MARKET VERDICT: [PROCEED]|[HOLD]|[REFRAME]|[STOP]` line at the end of market-analysis.md)
 - Does user research confirm the target persona and pain points?
 - Does competitive analysis reveal viable positioning?
 - **Cross-reference against the validation brief's premises** — do the premises still hold after research?
 
 **Anti-sycophancy gate (SPC):** if all three research artifacts are uniformly positive — no red flags, no disconfirming evidence, no competitive threat — the review has converged prematurely. Before issuing a verdict, run one adversarial pass: name the strongest reason this fails (from the research itself or first principles) and either refute it with evidence or record it as a documented risk. Uniformly rosy research is a red flag, not a green light.
 
-**If research contradicts assumptions**, issue a Decision Gate verdict — **plain sentence first, then the bracketed card** (protocol and depth rules in `steps/step-03-founder-review.md`; format in `.agents/references/vespyr-dna.md` §Decision Gate):
-- `[GO]` — **"Build this."** Premises hold; proceed. A qualified go ("proceed with documented risk") requires the risk named in the brief with its evidence and a revisit trigger — never a silent pass. If `When: GATED`, the sentence is **"Build this once \<checkable condition\> — not before."** — never "Build this." followed by a caveat.
-- `[RESHAPE]` — **"Keep the why, replace the how."** Revise the brief and re-run Phase 2. A scope adjustment ("refine") is not a verdict — record it as an ADR entry, then re-issue the gate verdict with its plain sentence.
-- `[NO-GO]` — **"Don't build this."** Research invalidates the concept; document why and stop (return to problem discovery via `/unpack-problem` if a better concept may exist).
+**If research contradicts assumptions**, issue a Decision Gate verdict — **plain sentence and rationale first, then `VERDICT: [...]`** (protocol in `steps/step-03-founder-review.md`; format in `.agents/references/vespyr-dna.md` §Decision Gate):
+- `[PROCEED]` — **"Market and user proof hold — move to shaping or design."** Premises hold; advance. Any residual risk must be named in the brief with its evidence and a revisit trigger — never a silent pass.
+- `[HOLD]` — **"Hold until \<checkable condition\>."** Evidence is missing or a named condition is unmet. State the owner, test/number, and event or date that unblocks it.
+- `[REFRAME]` — **"Keep the problem, change the approach."** Revise the brief and re-run discovery.
+- `[STOP]` — **"Drop this — \<one-line empirical proof\>."** Research invalidates the concept; emit the Stop Autopsy and stop (return to problem discovery via `/unpack-problem` if a better concept may exist).
 - Maximum 1 pivot before committing to a direction
 
 ## Output artifacts
@@ -204,7 +205,7 @@ These are the **document** surface — the machine record lives here, and the ga
 
 **The chat reply is a different surface and carries human wording only.** Give the owner the finding in a
 sentence, the decision's consequence, and the next action — then name the file. Never put `VERDICT:`,
-`[GO]`/`[RESHAPE]`/`[NO-GO]`, `MARKET VERDICT:`, `When:`, or any card field in the chat. If the record is
+`[PROCEED]`/`[HOLD]`/`[REFRAME]`/`[STOP]`, or `MARKET VERDICT:` in the chat. If the record is
 worth keeping it belongs in a document; if it is not worth keeping it belongs nowhere
 (`.agents/references/vespyr-dna.md` §Two surfaces).
 
@@ -224,7 +225,7 @@ When exploration is complete:
    @memory-controller session-write
    Worked on: Product exploration — {concept name}
    Decisions made:
-   - {market verdict: GO/NO-GO and key finding}
+   - {market verdict: PROCEED/HOLD/REFRAME/STOP and key finding}
    - {target user confirmed/revised}
    - {key competitive positioning}
    Next step: Load design to define requirements and create specs

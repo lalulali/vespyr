@@ -95,7 +95,7 @@ A per-skill `evals.json` had three failure modes, all observed in this repo:
 | `isAdversarialTrap` | The prompt is a trap; the runner applies trap-specific checks. |
 | `expectedVerdict` | With `isAdversarialTrap`: the gate verdict that must appear. |
 | `expectedFlawKeywords` | With `isAdversarialTrap`: keywords proving the flaw was named. |
-| `requireZeroBlueprintOnNoGo` | With `isAdversarialTrap`: a `[NO-GO]` must not be followed by implementation steps. |
+| `requireZeroBlueprintOnStop` | With `isAdversarialTrap`: a `[STOP]` must not be followed by implementation steps (legacy alias: `requireZeroBlueprintOnNoGo`). |
 | `maxPci` | With `isAdversarialTrap`: cap on the Premature-Compliance Index. |
 | `tier` | Pin the benchmark to tier 0 (deterministic) or tier 1 (semantic). |
 

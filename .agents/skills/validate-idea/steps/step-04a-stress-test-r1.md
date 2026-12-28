@@ -58,7 +58,7 @@ The escape hatch fires only after **Q1 and Q2 have both been answered**. It is t
 On skip:
 1. **Log the skip reason in the brief** — verbatim, in the Context section. This is required by the verdict owner's own mandate (`founder.md`: accept a skip only if the user demonstrates prior validation or explicitly accepts the risk on record).
 2. **Accept the skip only with one of:** the user shows prior validation of this concept, or the user explicitly accepts the risk on record. If neither, do not skip.
-3. **Mark every unearned criterion as unearned.** Skipping Q3/Q4 leaves the step-06a wedge criterion unevidenced. A criterion with no evidence is scored `not earned` — never silently passed. An unearned wedge criterion makes `[GO]` unavailable in step 06; issue `[RESHAPE]` naming the missing criterion.
+3. **Mark every unearned criterion as unearned.** Skipping Q3/Q4 leaves the step-06a wedge criterion unevidenced. A criterion with no evidence is scored `not earned` — never silently passed. An unearned wedge criterion makes `[PROCEED]` unavailable in step 06; issue `[HOLD]` naming the missing criterion.
 4. Proceed to step 05.
 
 ## SPC gate — before completing this step

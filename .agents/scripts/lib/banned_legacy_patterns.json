@@ -40,6 +40,18 @@
       "allow_line_regex": "retired|renamed|formerly|old name|replaced"
     },
     {
+      "id": "LEGACY-DECISION-GATE-TOKENS",
+      "pattern": "(\\[(?:GO|RESHAPE|NO-GO|PASS|PIVOT|KILL|CONDITIONAL)\\]|\\bGO\\s*/\\s*RESHAPE\\s*/\\s*NO-GO\\b|\\bCONDITIONAL GO\\b|\\bWhen:\\s*(?:NOW|GATED|NEXT-CYCLE|NEVER)\\b|\\bZERO-BLUEPRINT-ON-NO-GO\\b|\\bNo-Go Autopsy\\b)",
+      "flags": "i",
+      "message": "Retired pre-2.1 Decision Gate token or When: axis — use single-axis [PROCEED] / [HOLD] / [REFRAME] / [STOP], ZERO-BLUEPRINT-ON-STOP, and Stop Autopsy."
+    },
+    {
+      "id": "NO-INTERNAL-DEV-DIARY",
+      "pattern": "(\\bF-13\\b|repairing all session|removing all session|until now nothing checked)",
+      "flags": "i",
+      "message": "Internal dev-session note leaked into shipped file — state the rule directly without internal debug history."
+    },
+    {
       "id": "LEGACY-DELEGATION-JSON",
       "pattern": "\\bdelegation-log\\.json\\b",
       "flags": "i",

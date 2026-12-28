@@ -33,14 +33,10 @@ findings, revisions happened, and then the mode closed. A revision pass and a no
 identical artifacts, so neither the owner nor a later reader could tell which had happened.
 SKILL.md's `Done when` even claimed a re-review verdict that no step implemented.
 
-Write the card into `artifacts/output/03-strategy/gap-map.md`, next to the findings it
-summarises:
+Write the plain summary (sections closed, remaining red findings, next step) into `artifacts/output/03-strategy/gap-map.md`, followed by:
 
 ```
-VERDICT: [CONFIRMED] — When: <NOW|GATED|NEXT-CYCLE>
-Survived: <sections that needed no change, and why that is enough>
-Because : <N> of <M> sections closed, <K> red findings remaining, each named in this file
-Next    : <next step, owner, and what happens to the K remaining>
+VERDICT: [CONFIRMED]
 ```
 
 - **`[CONFIRMED]`** — every 🔴 closed, nothing escalated.

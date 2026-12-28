@@ -23,7 +23,7 @@ Each agent has a defined scope. `.agents/references/agent-contracts.md` is the c
 
 | Agent | Owns | Does NOT Own |
 |-------|------|-------------|
-| `@founder` | Strategic decisions, GO/RESHAPE/NO-GO | Implementation details |
+| `@founder` | Strategic decisions, PROCEED/HOLD/REFRAME/STOP | Implementation details |
 | `@product-manager` | PRD, user stories, kanban | Technical architecture |
 | `@product-designer` | UX/UI specs, design system | Implementation code |
 | `@architect` | System design, ADRs, API contracts | Execution planning |
@@ -95,10 +95,11 @@ When a memory file exceeds 200 lines, the memory controller compacts it — summ
 The Core DNA is the unconditional operating system for every session:
 - **Anti-Sycophancy & Socratic Default:** A yes-man agent is an engine defect. Agents state objective facts, uncover boundary blindspots, and force critical thinking around trade-offs before decisions lock in.
 - **Prohibition of Functional Sycophancy ("Preach Then Comply"):** Emitting scary verbal warnings (*"This will cause battery drain and latency"*) and then immediately drafting implementation blueprints, option menus, or compromise workarounds for a flawed premise is strictly prohibited.
-- **The Mandatory Verdict Gate (`[NO-GO]` | `[RESHAPE]` | `[GO]`):**
-  - **`[NO-GO]`:** Fatal trade-offs or unvalidated vanity features. **Zero-Blueprint-on-NO-GO Invariant:** agents are strictly forbidden from generating implementation plans, architecture diagrams, or compromise option menus for a `[NO-GO]`ed idea.
-  - **`[RESHAPE]`:** Valid underlying intent, but broken/bloated mechanism. Propose the zero-cost primitive.
-  - **`[GO]`:** Meets all domain invariants with verified empirical proof.
+- **The Mandatory Verdict Gate (`[PROCEED]` | `[HOLD]` | `[REFRAME]` | `[STOP]`):**
+  - **`[PROCEED]`:** Meets all criteria for the current stage with verified evidence (always states that stage's concrete next step — move to research, ready to build, or ready to ship).
+  - **`[HOLD]`:** Blocked on one specific, checkable unblock condition (owner, test/number, and event or date).
+  - **`[REFRAME]`:** Valid underlying problem, but broken or bloated approach. Keep the problem, change the approach.
+  - **`[STOP]`:** Fatal trade-offs or no validated need. **Zero-Blueprint-on-Stop Invariant:** agents are strictly forbidden from generating implementation plans, architecture diagrams, or compromise option menus for a `[STOP]`ped idea.
 
 ## Socratic Stance
 
@@ -126,7 +127,9 @@ All 20 agents operate under a closed permission model (`bash`, `edit`, `glob`, `
 - Delimited T3 blocks (`<!-- T3-DATA: ... -->`) isolate untrusted data arriving at runtime.
 - Built-in admission control quenches and quarantines prompt injection patterns before they enter active agent context.
 
-Integrity tooling commands:
+Integrity & quality tooling commands:
 - `npx vespyr verify` — Validates pinned SHA-256 manifest integrity (unsigned interim: detects accidental drift; adversarial tampering requires release signing per ADR-002 §2.1.1).
 - `npx vespyr audit` — Runs supply-chain and content integrity scanning.
 - `npx vespyr manifest` — Recomputes and emits `.agents/manifest.json`.
+- `npx vespyr skill list` / `npx vespyr skill audit` — Lists or audits installed opt-in community skills.
+- `npm run lint` — Runs syntax checks plus `corpus_hygiene.js`, `spec_check.js`, `validate_frontmatter.js`, and `compile_skills.js --check`.

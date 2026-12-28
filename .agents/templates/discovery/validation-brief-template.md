@@ -98,7 +98,7 @@
 
 | Framework | Score | Evidence it scored on |
 |-----------|-------|----------------------|
-| {Golden Circle / Pre-mortem / First Principles / Moat / Unit Economics / Market Timing / Dependency Stack} | [GO] / [RESHAPE] / [NO-GO] | {the specific answer} |
+| {Golden Circle / Pre-mortem / First Principles / Moat / Unit Economics / Market Timing / Dependency Stack} | [PROCEED] / [HOLD] / [REFRAME] / [STOP] | {the specific answer} |
 
 ---
 
@@ -116,11 +116,7 @@
 
 ## Verdict
 
-**{[GO] / [RESHAPE] / [NO-GO]}** — {rationale in 2-3 sentences. Be direct. Don't soften a NO-GO.}
-
-**When:** {NOW | GATED — the named checkable condition, its owner, and its number | NEXT-CYCLE}
-
-Required on `[GO]` — a `[GO]` without a `When:` axis is an illegal verdict. `[RESHAPE]` implies `NOW` and `[NO-GO]` implies `NEVER`; do not restate them.
+**{[PROCEED] / [HOLD] / [REFRAME] / [STOP]}** — {stage-scoped plain sentence first (e.g. "Move to research or shaping." / "Hold until 5 interviews confirm the pain." / "Keep the problem, change the approach." / "Drop this — no demand found."), then 1-2 sentences of rationale. On `[HOLD]`, name the exact checkable unblock condition (owner, number/test, event/date).}
 
 ---
 
@@ -143,4 +139,4 @@ Required on `[GO]` — a `[GO]` without a `When:` axis is an illegal verdict. `[
 **Document info:**
 - Author: @founder
 - Date: {date}
-- Status: {Draft | [GO] for exploration | [RESHAPE] pending | [NO-GO]}
+- Status: {Draft | [PROCEED] to exploration | [HOLD] pending evidence | [REFRAME] pending | [STOP]}

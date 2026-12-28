@@ -207,7 +207,7 @@ Common to all modes:
 
 **Validate mode:**
 - `ux-research-report.md` carries a **Review Gate** verdict — `VERDICT: [CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]`, bracketed so `tools/eval/lib/ast.js` can read it — preceded by a plain sentence a non-expert can act on
-- The verdict is derived from the 🟢/🟡/🔴 scorecard that is in the same file, so the number in `Because:` matches the findings above it
+- The verdict is derived from the 🟢/🟡/🔴 scorecard in the same file, with the count stated in the rationale above `VERDICT:`
 
 **Edit mode:**
 - `gap-map.md` carries the Review Gate verdict (`[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]`), and every revised section has a change record naming the finding it closed
@@ -247,8 +247,7 @@ stated here once because it applies to **all** of them, not to one step:
   first, then the bracketed card. Every gate token must be **bracketed**, because
   `tools/eval/lib/ast.js` only reads bracketed forms.
 - **Chat surface** — the reply carries the human sentence, the consequence, and the next
-  action. **Never** a gate token, and never a card field (`VERDICT:`, `Survived:`,
-  `Because:`, `Next:`). A reader who has never seen this engine must be able to act on the
+  action. **Never** a gate token or `VERDICT:`. A reader who has never seen this engine must be able to act on the
   sentence alone (`.agents/references/vespyr-dna.md` §Two surfaces).
 
 State the consequence, not the label. `[PARTIAL]` is not "partial" — it is "the flow works,
@@ -263,11 +262,11 @@ This skill emits three different gates, and they are not interchangeable. Collap
 
 | Gate | Emitted by | Vocabulary | Answers |
 |---|---|---|---|
-| **Decision** | never | `[GO]` / `[RESHAPE]` / `[NO-GO]` | *should this be built* — owned by `/validate-idea` and `/shape-up`, **not** by `/design` |
+| **Decision** | never | `[PROCEED]` / `[HOLD]` / `[REFRAME]` / `[STOP]` | *should this advance* — owned by `/validate-idea` and `/shape-up`, **not** by `/design` |
 | **Review** | validate mode (step 04c) | `[CONFIRMED]` / `[PARTIAL]` / `[FALSIFIED]` | *are these existing artifacts sound* |
 | **Collaboration** | prototype checkpoint | `SATISFIED` / `BLOCKED` | *did designer and tech agree on the prototype* |
 
-So `/design` must never write `[GO]` to mean "the design looks fine". Validate mode is judging artifacts that already exist, which is a Review Gate claim (`.agents/references/glossary.md`).
+So `/design` must never write `[PROCEED]` to mean "the design looks fine". Validate mode is judging artifacts that already exist, which is a Review Gate claim (`.agents/references/glossary.md`).
 
 ## Canonical document contracts
 

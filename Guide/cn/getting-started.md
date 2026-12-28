@@ -14,7 +14,7 @@ Vespyr 围绕 11 个阶段流水线组织。无需记忆——`/help-me` 技能�
 
 **1. 从 `/validate-idea` 开始**
 
-向 founder 智能体描述你的产品概念。它将用框架（黄金圈、预演失败、第一性原理、护城河与防御性）进行压力测试，返回 GO/RESHAPE/NO-GO 裁决。
+向 founder 智能体描述你的产品概念。它将用框架（黄金圈、预演失败、第一性原理、护城河与防御性）进行压力测试，返回 PROCEED/HOLD/REFRAME/STOP 裁决。
 
 ```
 /validate-idea create "面向远程团队的协作白板"
@@ -22,7 +22,7 @@ Vespyr 围绕 11 个阶段流水线组织。无需记忆——`/help-me` 技能�
 
 **2. 用 `/explore-idea` 进行调研**
 
-如获得 GO，执行市场和用户调研。这会并行调度 `@researcher`、`@user-researcher` 和 `@ux-researcher`。
+如获得 PROCEED，执行市场和用户调研。这会并行调度 `@researcher`、`@user-researcher` 和 `@ux-researcher`。
 
 ```
 /explore-idea

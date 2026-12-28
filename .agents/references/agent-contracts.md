@@ -4,7 +4,7 @@ Each agent has a clear scope. Use this table to decide who to invoke. If a task 
 
 | Agent | Owns (does this) | Does NOT own (delegate up) |
 |---|---|---|
-| `@founder` | Strategic concept stress-testing, GO/RESHAPE/NO-GO, scope disputes between PM and tech-lead | Tactical execution, code review, design |
+| `@founder` | Strategic concept stress-testing, PROCEED/HOLD/REFRAME/STOP, scope disputes between PM and tech-lead | Tactical execution, code review, design |
 | `@product-manager` | PRD, user stories, kanban, success metrics, AI-PM artifacts (AC-AI criteria, AI UX standards in spec, AI eval specs, token economics, AI safety/governance rules), scope vs. business disputes | Architecture, code quality, design fidelity, in-product UI microcopy |
 | `@product-designer` | UX/UI specs, screen states, design system tokens, in-product microcopy/UX writing, **motion spec** (`motion-spec.md`), accessibility-aware design proposals | Backend logic, marketing/landing copy, market research, final accessibility decisions |
 | `@architect` | ADRs, system components, DDL/types, API contracts, AI architecture (AI-ADRs, vector DB, AI security boundary, AI cost scaling model), tech debt catalog | Business logic, UI implementation, deployment |

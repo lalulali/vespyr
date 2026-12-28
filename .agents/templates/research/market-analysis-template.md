@@ -95,7 +95,7 @@ Reference the founder's idea brief (`artifacts/output/01-discovery/idea-brief.md
 | e.g., Adjacent use case discovered | $20M SOM | Users repurpose product for unexpected use | Build dedicated feature, market separately |
 | ... | ... | ... | ... |
 
-## 7. Go / No-Go Recommendation
+## 7. Market Recommendation
 
 ### 7.1 Verdict
 
@@ -103,24 +103,24 @@ Reference the founder's idea brief (`artifacts/output/01-discovery/idea-brief.md
 this step if it is missing or malformed, so omitting it stalls the pipeline.**
 
 ```
-MARKET VERDICT: [GO]|[RESHAPE]|[NO-GO] — <one-line reason>
+MARKET VERDICT: [PROCEED]|[HOLD]|[REFRAME]|[STOP] — <one-line reason>
 ```
 
-- `[GO]` — Market exists, is large enough, and trends are favorable
-- `[RESHAPE]` — Market is real but **our wedge into it is wrong** — re-target the segment or the buyer,
+- `[PROCEED]` — Market exists, is large enough, and trends are favorable
+- `[HOLD]` — Evidence is incomplete or blocked on a checkable condition (owner, number, event)
+- `[REFRAME]` — Market is real but **our wedge into it is wrong** — re-target the segment or the buyer,
   do not abandon the market
-- `[NO-GO]` — Market is too small, shrinking, or saturated
+- `[STOP]` — Market is too small, shrinking, or saturated
 
 ### 7.2 Rationale
 One paragraph explaining the verdict. Reference specific data points from Sections 2-6 with `[^N]` citations.
 
-### 7.3 Conditions (if GO, and the condition is unmet)
-If the verdict carries a gating condition, what must be true before proceeding?
+### 7.3 Unblock Conditions (if HOLD)
+If the verdict is `[HOLD]`, list what must be true before advancing:
 - [ ] Condition 1 (checkable — an owner, a number, an event)
 - [ ] Condition 2
 
-A verdict of `[GO]` with an unmet condition is legal and is reported as `When: GATED` downstream. Conditions
-must be checkable: `battle-tested`, `proven`, and `stable` are adjectives, not gates.
+Conditions must be checkable: `battle-tested`, `proven`, and `stable` are adjectives, not gates.
 
 ## 8. Implications for Downstream Agents
 Briefly note:

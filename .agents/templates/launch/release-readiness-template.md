@@ -149,7 +149,7 @@ why. No state is implicit approval.
 | @shifu | Learning and educational quality | ... | ... | ... |
 
 **Hard gate:** every active/relevant row must be `SATISFIED`. Any
-`CHANGES REQUESTED` or `BLOCKED` state is a NO-GO until resolved and
+`CHANGES REQUESTED` or `BLOCKED` state is a `[STOP]` until resolved and
 revalidated. Any accepted non-blocking risk must also appear below with an
 owner, mitigation, and authorized acceptance.
 
@@ -164,20 +164,20 @@ owner, mitigation, and authorized acceptance.
 
 ---
 
-## 8. Go/No-Go Decision
+## 8. Release Decision
 
 **Date:** ...
-**Decision:** GO / NO-GO / CONDITIONAL GO
+**Decision:** PROCEED / HOLD / STOP
 
-<!-- Exactly one of GO, NO-GO, or CONDITIONAL GO, directly after the label — no emoji,
+<!-- Exactly one of PROCEED, HOLD, or STOP, directly after the label — no emoji,
      and nothing else on the line. The line above is an UNEDITED MENU on purpose: the launch gate
-     treats a line carrying several decision tokens as a CONFLICT and fails it (blind run 16: the
-     unedited menu read as GO). Replace the whole line with one token before shipping.
+     treats a line carrying several decision tokens as a CONFLICT and fails it. Replace the whole
+     line with one token before shipping.
      NOTE: the launch gate reads the VERDICT from `go-nogo-decision.md`, not from this file. The
      line below is the readiness record's own copy for the reader, and it must agree with the
      decision record. -->
 
-**Conditions (if CONDITIONAL):**
+**Unblock Conditions (if HOLD):**
 - [ ] Condition 1 must be resolved by [date]
 - [ ] Condition 2 must be resolved by [date]
 

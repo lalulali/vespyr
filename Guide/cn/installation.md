@@ -25,10 +25,13 @@ npm install
 node bin/cli.js --yes --harness opencode,claude
 ```
 
-交互式 CLI 向导将引导你完成：
+交互式备用屏幕 TUI 向导会引导你完成：
 
-1. **平台选择** — 选择你的 IDE/CLI 平台（OpenCode、Claude Code、Kiro、GitHub Copilot）
-2. **项目目标** — 安装到哪个仓库（默认为当前目录）
+1. **平台选择** — 使用复选框选择你的 IDE/CLI 平台（OpenCode、Claude Code、Kiro、GitHub Copilot）
+2. **安装范围与目标路径** — 项目级或全局安装，默认当前目录
+3. **链接方式、称呼与产物语言** — symlink/copy、智能体称呼及生成文档的语言（对话始终镜像你的语言）
+4. **可选社区技能** — 通过分组复选框（`Recommended` 与 `Extras (opt-in)`）按需勾选，默认不安装；也可通过 `--external-skills <names>` 或 `--no-external-skills` 指定
+5. **确认安装** — 核对汇总后开始安装
 
 ## 创建的文件
 
@@ -123,6 +126,13 @@ npx vespyr audit
 
 # 重新计算并输出清单校验和
 npx vespyr manifest
+
+# 查看或审计已安装的可选社区技能
+npx vespyr skill list
+npx vespyr skill audit
+
+# 运行语法、语料卫生、技能规范、frontmatter 与技能目录新鲜度检查
+npm run lint
 ```
 
 ## 升级

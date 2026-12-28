@@ -13,7 +13,7 @@ describe('CLI TUI rendering & external skills checklist', () => {
       externalSkills: ['pricing', 'seo-audit'],
     };
     const ui = createUi({
-      VERSION: '2.1.1',
+      VERSION: '2.1.0',
       ASCII_ART: 'LINE1\nLINE2',
       IS_TTY: true,
       wizardState,

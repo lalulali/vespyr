@@ -14,7 +14,7 @@ Vespyr is organized around an 11-phase pipeline. You don't need to memorize it â
 
 **1. Start with `/validate-idea`**
 
-Tell the founder agent about your product concept. It stress-tests with frameworks (Golden Circle, Pre-mortem, First Principles, Moat & Defensibility) and returns a GO/RESHAPE/NO-GO verdict.
+Tell the founder agent about your product concept. It stress-tests with frameworks (Golden Circle, Pre-mortem, First Principles, Moat & Defensibility) and returns a PROCEED/HOLD/REFRAME/STOP verdict.
 
 ```
 /validate-idea create "A collaborative whiteboard for remote teams"
@@ -22,7 +22,7 @@ Tell the founder agent about your product concept. It stress-tests with framewor
 
 **2. Research with `/explore-idea`**
 
-If you get a GO, run market and user research. This dispatches `@researcher`, `@user-researcher`, and `@ux-researcher` in parallel.
+If you get a PROCEED, run market and user research. This dispatches `@researcher`, `@user-researcher`, and `@ux-researcher` in parallel.
 
 ```
 /explore-idea

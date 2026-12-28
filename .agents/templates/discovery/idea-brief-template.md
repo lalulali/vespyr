@@ -62,7 +62,7 @@ Did any tool reveal a fatal flaw?
 
 - [ ] **No red flags** — Idea survives all tests
 - [ ] **Yellow flag** — Risks exist but are manageable with validation
-- [ ] **Red flag** — Fatal flaw identified; idea is ruled `[NO-GO]` or reshaped
+- [ ] **Red flag** — Fatal flaw identified; idea is ruled `[STOP]` or `[REFRAME]`
 
 If red or yellow flag, explain:
 - What is the flaw?

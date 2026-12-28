@@ -43,9 +43,9 @@ audience: @product-manager, @founder, @user-researcher
 - [ ] `/shape-up` — structure into a design-ready brief
 - [ ] `/explore-idea` — research market and competitors
 
-## Decision Gate
-{One plain sentence — is this problem worth solving, and why}
+## Honesty Check & Shortlist
+- **Riskiest assumption:** {the single assumption that would invalidate this problem framing or candidate intervention}
+- **What we checked / trade-off:** {evidence gap, failure mode, or explicit statement of what was checked and not found}
+- **Shortlist readiness:** {ready to validate with `/validate-idea` | needs more problem discovery | ready to explore market with `/explore-idea`}
 
-`VERDICT: [RESHAPE]` / `VERDICT: [NO-GO]`, or `VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>` — the routing decision on the selected solution concept. `[GO]` ready to stress-test; `[RESHAPE]` problem framing needs another pass; `[NO-GO]` problem not worth solving (document why). A brief without this gate is a document, not a decision.
-
-> The token is **bracketed**. Never write `[GATE: GO|RESHAPE|NO-GO]` or `MARKET VERDICT: GO|NO-GO` — `tools/eval/lib/ast.js` matches only literal brackets, so those spellings reach no telemetry and no safety invariant. Format and depth: `.agents/references/vespyr-dna.md` §Decision Gate.
+> `/unpack-problem` is an **exploration** skill — it frames the problem and shortlists candidates without issuing a formal Decision Gate verdict card. Commitment gating starts in `/validate-idea`, `/explore-idea`, or `/shape-up`.

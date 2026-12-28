@@ -4,7 +4,7 @@
 
 **一个平台无关、基于文件的多智能体引擎。** 将 20 个专业 AI 角色直接安装到你的仓库中。它们规划、设计、构建、审查、测试和交付——拥有跨会话持久化的结构化记忆，以及两大其他框架无法同时具备的架构护城河。
 
-[![Vespyr Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/lalulali/vespyr)
+[![Vespyr Version](https://img.shields.io/badge/version-2.1.0-blue)](https://github.com/lalulali/vespyr)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 📖 **[完整文档 →](Guide/cn/index.md)**
@@ -117,7 +117,9 @@ validate → explore → design → plan → develop → launch → iterate → 
 
 - **53 个精心策划的技能** — 涵盖从 `/validate-idea`、`/design`、`/round-table` 到 `/shut-up`、`/motion`、`/develop`、`/launch`、`/verification-harness`、`/formal-verification`、`/statechart`、`/show-me-your-work`、`/issue-triage`、`/arena`、`/in-your-own-words` 等。
 - **整合的三级记忆与机器状态栅栏** — `project-context.md` 原子状态自动同步、精简的 5 文件共享记忆与阶段边界自动归档压缩。
-- **安全与完整性引擎** — 已签名的 SHA-256 清单校验（`vespyr verify`）、供应链安全审计（`vespyr audit`）、封闭权限注册表与 T3 数据信任边界准入控制。
+- **确定性护栏与行为证据** — 仓库级护栏模板（`repo-guardrails-template.md`，含静态与 `375px` 前端 UI 护栏）、语料卫生检查（`corpus_hygiene.js`）、借口注释检查（`excuse_comment_check.js`）、双出口自学习晋升（`self_learn.js graduate-check`）及运行时证据校验（`qa_check.js --require-behavioral-proof`）。
+- **可选社区技能与 TUI 安装器** — 交互式备用屏幕 TUI 向导，支持分组复选框（`Recommended` 与 `Extras (opt-in)`）、固定 commit 与哈希校验下载，以及 `vespyr skill list` / `vespyr skill audit`。
+- **安全与完整性引擎** — 固定的 SHA-256 清单校验（`vespyr verify`；暂未签名，仅用于检测意外漂移，见 ADR-002 §2.1.1）、供应链安全审计（`vespyr audit`）、封闭权限注册表与 T3 数据信任边界准入控制。
 - **智能体自定义** — 双文件 TOML 合并。升级时你的覆盖配置保持不变。
 - **多平台支持** — 对 OpenCode、Claude Code、Kiro、GitHub Copilot 提供一等安装支持；Kiro 的 20 个人格会安装为原生自定义 agent，可直接在 Kiro 中选择（用 `kiro-cli agent list` 验证）；通用 `.agents/` 存储可被 Google Antigravity 与 Codex 原生读取，Aider 与 Gemini CLI 通过根目录 `AGENTS.md` 接入。各平台的验证机制与注意事项见[开发工具矩阵](Guide/cn/installation.md#支持的开发工具)。
 - **11 阶段流水线** — 带强制执行。无越序执行。
@@ -129,7 +131,7 @@ validate → explore → design → plan → develop → launch → iterate → 
 ## 🔒 完整性与安全工具
 
 ```bash
-# 校验 .agents/ 文件与已签名 SHA-256 清单的完整性
+# 校验 .agents/ 文件与固定的 SHA-256 清单的完整性（暂未签名，见 ADR-002 §2.1.1）
 npx vespyr verify
 
 # 运行供应链安全与内容完整性审计扫描
@@ -137,6 +139,13 @@ npx vespyr audit
 
 # 生成或更新 .agents/manifest.json 校验和文件
 npx vespyr manifest
+
+# 查看或审计已安装的社区技能
+npx vespyr skill list
+npx vespyr skill audit
+
+# 运行语法、语料卫生、技能规范、frontmatter 与技能目录新鲜度检查
+npm run lint
 ```
 
 ---
@@ -146,7 +155,7 @@ npx vespyr manifest
 | 层级 | 资源 |
 |-------|----------|
 | **从这里开始** | [快速上手指南](Guide/cn/getting-started.md) — 首个项目、调用智能体、基础流水线 |
-| **综合指南** | [完整指南](Guide/cn/index.md) — 安装、配置、技能、图谱、参考 |
+| **综合指南** | [完整指南](Guide/cn/index.md) — 安装、配置、技能、参考 |
 | **快速概览** | [QUICK-REFERENCE.md](QUICK-REFERENCE.md) — 单页系统速查表 |
 | **智能体参考** | [AGENTS.md](AGENTS.md) — 完整智能体框架与行为准则 |
 

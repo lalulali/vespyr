@@ -170,9 +170,9 @@ describe('/test QA enrichment gates', () => {
     mustInclude(step04, 'Scenarios backported to AC', 'Step 04 reports scenarios backported');
     mustInclude(step04, 'Spec gaps flagged', 'Step 04 reports spec gaps flagged');
     mustInclude(step04, 'Release Recommendation', 'Step 04 produces release recommendation');
-    mustInclude(step04, 'GO', 'Step 04 supports GO recommendation');
-    mustInclude(step04, 'CONDITIONAL GO', 'Step 04 supports CONDITIONAL GO recommendation');
-    mustInclude(step04, 'NO-GO', 'Step 04 supports NO-GO recommendation');
+    mustInclude(step04, 'PROCEED', 'Step 04 supports PROCEED recommendation');
+    mustInclude(step04, 'HOLD', 'Step 04 supports HOLD recommendation');
+    mustInclude(step04, 'STOP', 'Step 04 supports STOP recommendation');
     mustInclude(step04, 'output_contract:', 'Step 04 has output_contract frontmatter');
   });
 

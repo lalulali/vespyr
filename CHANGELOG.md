@@ -6,6 +6,30 @@ All notable changes to the Vespyr project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-28
+
+### Unified 4-state single-axis Decision Gate & Exploration/Commitment split (2026-12-28)
+- **Single-axis 4-state Decision Gate (`vespyr-dna.md`, `glossary.md`, commitment skills):** Replaced the two-axis `[GO]`/`[RESHAPE]`/`[NO-GO]` + `When: NOW|GATED|NEXT-CYCLE|NEVER` + `[CONDITIONAL]` model with `[PROCEED]` (stage-scoped next step — never a blanket "Build this"), `[HOLD]` (blocked on one checkable condition), `[REFRAME]` (keep the problem, change the approach — never for missing evidence), and `[STOP]` (`ZERO-BLUEPRINT-ON-STOP` + Stop Autopsy). Removed the retired `When:` axis from active docs, templates, and cards.
+- **Exploration skills made gate-free (`/brainstorming`, `/unpack-problem`):** Dropped formal Decision Gate verdict cards and verbatim routing/telemetry rules from ideation and problem framing; both now end with a lightweight **Honesty Check** (risk/trade-off/unknown, or explicit statement of what was checked and not found) plus a plain shortlist and **Suggested Next Step**.
+- **Read-only legacy alias compatibility & lint enforcement:** Centralized all pre-2.1 token normalization (`GO`/`PASS`, `CONDITIONAL`/`CONDITIONAL GO`, `RESHAPE`/`PIVOT`, `NO-GO`/`KILL`) into one shared module (`.agents/scripts/lib/verdicts.js`), removed all legacy token tables and 5-field Verdict Card ceremony (`Audited:`/`Survived:`/`Because:`/`Next:`) from prompt-loaded docs (`vespyr-dna.md`, `glossary.md`, commitment skills), and tightened `LEGACY-DECISION-GATE-TOKENS` in `banned_legacy_patterns.json` with zero escape hatches. Existing `2.0.x` artifacts keep validating after `vespyr update`.
+
+### Pre-commit & lint enforcement for skills catalog freshness (2026-12-17)
+- **Non-mutating drift check (`compile_skills.js --check`):** Fails with exit `1` and prints the fix command (`node .agents/scripts/compile_skills.js && npm run manifest:sync`) when `.agents/skills/help-me/skills-catalog.json` drifts from any `SKILL.md`.
+- **Wired into `npm run lint` and git pre-commit hook:** Added `compile_skills.js --check` alongside `corpus_hygiene.js`, `spec_check.js`, and `validate_frontmatter.js` in `package.json` (`npm run lint`) and `.agents/scripts/setup_git_hooks.js`, and regenerated `skills-catalog.json` for `in-your-own-words`.
+
+### Two-exit Frontend UI Polish guardrails (2026-12-17)
+- **Deterministic lint & `375px` DOM checks (`.agents/templates/architecture/repo-guardrails-template.md` §4):** Static checks (`svh` over `100vh`/`h-screen`, `focus-visible` with `outline-none`, compositor-only `transform`/`opacity` + `prefers-reduced-motion`, `< 14px` text legibility, root `<title>` + Open Graph tags routed via `launch-preflight-routing.md`) plus `375px` Playwright/DOM checks (zero horizontal overflow, single-line primary buttons, non-shifting active states).
+- **Optical craft rules (`.agents/templates/product/design.md`, `@product-designer`, `/review`):** Added coherent color ramps, multi-stop eased gradients, hue-tinted shadows on colored surfaces, minimal shared alignment lines, unified group fades, non-shifting active highlights, and text/icon labels paired with red urgency states.
+
+### Alternate-screen TUI installer & checkbox community-skills picker (2026-12-07)
+- **Atomic in-place TUI renderer (`bin/lib/ui.js`):** Added `enterTui()`, `leaveTui()`, `isInTui()`, ANSI-safe `truncateAnsi()`, and `renderFrame()` (`\x1b[H`, per-line `\x1b[K`, trailing `\x1b[J` inside `\x1b[?1049h`) with exit/`SIGINT` terminal restore.
+- **Scrollable TUI prompts (`bin/cli.js`) & external-skills checklist (`bin/lib/installer.js`):** Upgraded `askChecklist`, `askSingleChoice`, and `askQuestion` to redraw in place with viewport scrolling and resize handling; replaced the numbered prompt in `selectExternalSkills` with a grouped checkbox checklist (`Recommended` and `Extras (opt-in)`).
+
+### Deterministic guardrails, two-exit self-learning & Behavioral Proof (2026-12-07)
+- **Two-exit self-learning graduation (`self_learn.js`):** Separated `judgment` rules (`instincts.md`, ≤200 tokens) from `checkable` rules (`--enforced-by`), added `graduate-check --prune` (requiring real non-comment executable checks inside the repo root and blocking path traversal), blocked `promoteInstinct` on `checkable`/`graduated` patterns, and reported bounded `[0, 1]` graduation rates in `suggest`/`scan`.
+- **Corpus & comment hygiene:** Added `.agents/scripts/lib/corpus_hygiene.js` + `banned_legacy_patterns.json` (including `NO-INTERNAL-PLAN-REFS` banning internal plan/task IDs and unshipped `artifacts/docs/` paths from shipped files and root docs) and `.agents/scripts/lib/excuse_comment_check.js` inside `stop-check-console-log.js` (exits `2` under `VESPYR_HOOK_PROFILE=strict`).
+- **Behavioral Proof & memory reconciliation:** Added `qa_check.js --require-behavioral-proof` (verifies on-disk evidence paths and rejects `..` traversal), `feature-map-template.md`, `repo-guardrails-template.md`, `memory_check.js snapshot`/`reconcile`, and atomic `archive_manager.js stream-ndjson`.
+
 ### Seven native evidence and harness skills; catalog at 53 (2026-12-11)
 - **The pstack audit produced seven native skills, not a second runtime.** `show-me-your-work`, `in-your-own-words`, `verification-harness`, `formal-verification`, `statechart`, `issue-triage` and `arena` now ship in `.agents/skills/`. Each keeps the intent of the audited skill but uses Vespyr's own files, subagents and gates. The curated catalog is **53 skills** in `README.md`, `README_CN.md`, `QUICK-REFERENCE.md`, both guides, `.agents/skills.md` and `.agents/workflow.md`.
 - **Evidence has one owner per job.** `/verification-harness` writes `.agents/skills/verify-<app>/`; `/formal-verification` writes `.agents/skills/check-<area>/`; `/statechart` reads the `check-*` record and does not run TLC or Lean itself. `show-me-your-work` writes `run-log.md`, separate from the sectioned product `decision-log.md`.
@@ -104,8 +128,6 @@ All notable changes to the Vespyr project will be documented in this file.
 - **Relaxed for external skills only.** A folded or literal YAML `description` (`>` or `|`) is read as one string; our own skills keep the one-line rule. Naming a harness tool in the body is a warning for external skills.
 - **Tests.** `test_skill_audit`, `test_external_skills`, `test_skill_catalog_dev`; a test fails if `dev/` or `.claude/` would be published.
 
-## [2.1.1] - 2026-11-25
-
 ### Explainer Mode: documents a non-expert reads must explain themselves (2026-11-25)
 - **The defect.** Research reports, analyses, teaching material and onboarding docs were arriving as compressed fragments full of unexplained jargon. A reader who was not already an expert had to ask what each term meant, one at a time, and several feedback rounds passed before the document became readable. The cause was a missing rule, not a careless writer: DNA 7 told agents to keep everything to 1-2 sentences, and nothing told them that a document someone must *learn from* needs the opposite.
 - **New DNA 10 (`.agents/references/vespyr-dna.md`).** Each point is connected sentences covering what it is in everyday words, why it is needed, a concrete example, and how it links to the neighbouring points. The connecting words carry the link; bold-label stacks ("In short / Why needed / Example / So") and explanations compressed into table cells are rejected forms. Every term is defined in the sentence where it first appears, with a glossary past eight terms. Every source number keeps its condition: what data, what scale, what comparison. A dropped condition turns a conditional finding into a misleading one, which is why "60x cheaper" may not travel without "on simple synthetic data".
@@ -117,9 +139,7 @@ All notable changes to the Vespyr project will be documented in this file.
 - **Agents pointed at the rule.** `@researcher`, `@technical-writer`, `@product-manager` and `@shifu` carry an Explainer Mode clause naming the linter command and the cold-reader prompt.
 - **Evals.** `tests/test_explainer_mode.test.js` with `tests/fixtures/explainer/`: the rejected fragment rows fail (unexplained `F1`, two compressed cells, clarity floor), the accepted connected-sentence version passes, and a PRD-style table of labels and numbers still passes untouched in prose mode.
 
-## [2.1.0] - 2026-11-22
-
-### Gate preflight, token honesty & 3-tier self-learning fixes
+### Gate preflight, token honesty & 3-tier self-learning fixes (2026-11-22)
 - **Batch gate preflight (`gate_preflight.js`):** Mechanical design gates (`shadcn_gate`, `prototype_collab_gate`, `anti_generic_check`, `template_conformance`, `spec_parity`) run in a single read-only pass with unified error reporting.
 - **Accurate fix hints in `prototype_collab_gate.js`:** Exact template line numbers and field names for all rejection paths (`prototype-collaboration-template.md`).
 - **Token telemetry honesty in `orchestrator_state.js`:** Unmeasured tokens reported as `null` (`tokens_unknown: true`), separating artifact token estimates into diagnostic fields.

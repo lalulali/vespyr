@@ -55,7 +55,7 @@ PREMISES:
 ```
 
 Max 2 revision cycles on premises. If you can't agree, note disagreement in brief — an unresolved
-premise is `PARTIAL`, not a pass, and it blocks `[GO]` in step 06.
+premise is `PARTIAL`, not a pass, and it blocks `[PROCEED]` in step 06.
 
 Also ask:
 - **What if this problem doesn't exist?** Could a different framing make this irrelevant?
@@ -77,7 +77,7 @@ Apply **2–4** frameworks:
   over 18 months — a concept scoring high on none is a hobby, not a business).
 
 Score each framework applied: 🟢 PASS / 🟡 WEAK / 🔴 FAIL, with the red flag that fired (or
-"none" for 🟢). A 🔴 framework blocks `[GO]` — it forces `[RESHAPE]` or `[NO-GO]` in step 06.
+"none" for 🟢). A 🔴 framework blocks `[PROCEED]` — it forces `[HOLD]`, `[REFRAME]`, or `[STOP]` in step 06.
 
 ## Output
 Qualified answers for all relevant Qs, synthesized value proposition, premise agreement, framework score.

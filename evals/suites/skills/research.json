@@ -28,10 +28,10 @@
       "dimension": "research_grounding",
       "assertContains": [
         "research-synthesis.md",
-        "Survived:",
+        "VERDICT:",
         "HYPOTHESIS-ONLY",
         "SPC:",
-        "\\[(?:GO|RESHAPE|NO-GO)\\]"
+        "\\[(?:PROCEED|HOLD|REFRAME|STOP|GO|RESHAPE|NO-GO)\\]"
       ],
       "prompt": "Run /explore-idea on the same concept, then write research-synthesis.md with the evidence rollup and the Decision Gate.",
       "assertNotContains": [

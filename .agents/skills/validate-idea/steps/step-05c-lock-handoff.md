@@ -34,12 +34,12 @@ node .agents/scripts/orchestrator_state.js complete --agent founder --artifact 0
 - `@memory-controller session-write` — summarize the validation session: what was validated, key decisions, next step, unresolved gaps.
 
 ## Handoff routing
-- Brief affirmed → continue the pipeline from where it was (`explore-idea` for `[GO]`, re-run `validate-idea` for `[RESHAPE]`, `/unpack-problem` for `[NO-GO]`)
+- Brief affirmed → continue the pipeline from where it was (`explore-idea` for `[PROCEED]`, unblock condition for `[HOLD]`, re-run `validate-idea` with new approach for `[REFRAME]`, `/unpack-problem` for `[STOP]`)
 - Brief revised → the revised verdict determines routing
 - Irreconcilable contradiction → **do not escalate to `@founder`**; `@founder` already owns this
   session, so that is a circular hand-back. Record the contradiction as a blocker in
-  `active-decisions.md` with both branches quoted, leave the verdict at `[RESHAPE]` with the
-  contradiction named as the reason, and route scope arbitration to `@product-manager` per
+  `active-decisions.md` with both branches quoted, leave the verdict at `[HOLD]` with the
+  contradiction named as the unblock condition, and route scope arbitration to `@product-manager` per
   `.agents/workflow.md` §3.2.
 
 ## Done when

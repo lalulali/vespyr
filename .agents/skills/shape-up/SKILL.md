@@ -42,10 +42,10 @@ No explicit modes. The skill checks what artifacts exist and adapts:
 - User abandons shaping mid-flow (decisions logged, partial brief saved)
 
 ## Done when
-- `artifacts/output/01-discovery/shaped-brief.md` exists with the **shaping gate** recorded in the document — **plain sentence first**, then the bracketed card (`VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>` / `VERDICT: [RESHAPE]` / `VERDICT: [NO-GO]`; format in `.agents/references/vespyr-dna.md` §Decision Gate). The chat reply carries only the plain wording.
+- `artifacts/output/01-discovery/shaped-brief.md` exists with the **shaping gate** recorded in the document — **plain sentence first**, then `VERDICT: [PROCEED|HOLD|REFRAME|STOP]` and `Shaping: <ready|needs-evidence|not-viable>` (format in `.agents/references/vespyr-dna.md` §Decision Gate). The chat reply carries only the plain wording.
 - The brief states **Appetite** (a timebox budget, not an estimate), **Scope In / Scope Out**, and **Rabbit Holes** explicitly fenced — a brief with non-goals but no fenced rabbit holes will get them re-litigated mid-build
 - Every assumption is marked verified / plausible / unverified, and every `verified` one carries the evidence it was verified against
-- The shaping gate is honest about the distinction: this skill gates **shaping readiness**, not concept viability. `[GO]` on shaping readiness is unavailable while any assumption is unverified — that is `[RESHAPE]` (needs evidence). Concept viability belongs to `/validate-idea`.
+- The shaping gate is honest about the distinction: this skill gates **shaping readiness**, not concept viability. `[PROCEED]` on shaping readiness is unavailable while any assumption is unverified — that is `[HOLD]` (needs evidence). Concept viability belongs to `/validate-idea`.
 - Every gap found in Step 3 is either closed with evidence or carried forward as a named open question with a disposition
 - Every decision written to `active-decisions.md` passes `memory_check.js` (written via `memory_write.js`, not hand-edited)
 - The handoff step names the next skill and the artifact it consumes

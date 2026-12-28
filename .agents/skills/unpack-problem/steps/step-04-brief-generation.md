@@ -17,7 +17,7 @@ output_contract:
 
 ### 4a. Compile problem-space brief
 
-Write `artifacts/output/02-research/problem-space-brief.md` from the template `.agents/templates/discovery/problem-brief.md` (`problem-brief.md`). Fill every section from the step 1-3 artifacts. In **Selected Solution Concept**, take the intervention, hypothesis and confidence from step 3. In **Decision Gate**, roll the selected concept's step-3 verdict up as the brief's final routing decision, using the bracketed token (`[GO]` with `When:`, `[RESHAPE]` or `[NO-GO]`) exactly as the template shows it, and present the `[HANDOFF: ...]` marker alongside it in the handoff.
+Write `artifacts/output/02-research/problem-space-brief.md` from the template `.agents/templates/discovery/problem-brief.md` (`problem-brief.md`). Fill every section from the step 1-3 artifacts. In **Selected Solution Concept**, take the intervention, hypothesis and confidence from step 3. In **Honesty Check & Shortlist**, summarize the riskiest assumption, what was checked, and the recommended next workflow (`[HANDOFF: validate-idea|shape-up|explore-idea]`).
 
 ### 4b. Memory closeout
 
@@ -40,20 +40,14 @@ node .agents/scripts/orchestrator_state.js complete --agent product-manager --ar
 
 ## Handoff
 
-**Write the brief first, then talk.** The brief is the document surface and carries the complete machine
-record — the gate, the `[HANDOFF: …]` marker, and the whole Decision Gate card. The chat reply is the
-human surface: one plain sentence saying whether the problem is worth solving and what happens next, plus
-a link to the brief. Never paste the card into chat (`.agents/references/vespyr-dna.md` §Two surfaces).
+**Write the brief first, then talk.** The chat reply is one plain sentence saying what the problem is, the riskiest assumption, and what happens next, plus a link to the brief.
 
-The brief ends with a Decision Gate on the selected solution concept: **plain sentence first**, then the bracketed token — `VERDICT: [RESHAPE]` / `VERDICT: [NO-GO]`, or `VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>` — before the handoff marker.
+In the brief's **Honesty Check & Shortlist**, name the readiness state plainly:
+- Ready to stress-test → recommend `/validate-idea`
+- Framing needs another pass → re-run steps 1-3
+- Problem not worth solving → document why and stop (no manufactured candidate)
 
-- `[GO]` — "this problem is worth solving" → ready to stress-test
-- `[RESHAPE]` — "the framing needs another pass" → re-run steps 1-3
-- `[NO-GO]` — "this problem isn't worth solving" → document why and stop
-
-A brief without a gate is a document, not a decision. Never emit the unbracketed `[GATE: …]` form — `tools/eval/lib/ast.js` matches only literal brackets, so that spelling reaches no telemetry and no safety invariant.
-
-Present the brief to the user with a clear recommendation, recorded as a parseable marker — `[HANDOFF: validate-idea|shape-up|explore-idea]`:
+Record the next workflow in the brief as `[HANDOFF: validate-idea|shape-up|explore-idea]`:
 - "This concept is ready to test → I recommend loading `/validate-idea`"
 - "This needs more structure before design → I recommend loading `/shape-up`"
 - "We need market validation → I recommend loading `/explore-idea`"

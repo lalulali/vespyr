@@ -14,7 +14,7 @@ Searches the 30-method validation catalog (`methods.csv`) and applies the best-f
 
 ## Persona delegation
 
-This skill delegates to `@founder`. The founder selects and executes the validation method. The skill file provides the method catalog and selection logic; `@founder` provides the GO/RESHAPE/NO-GO judgment, challenge stance, and decision logging.
+This skill delegates to `@founder`. The founder selects and executes the validation method. The skill file provides the method catalog and selection logic; `@founder` provides the PROCEED/HOLD/REFRAME/STOP judgment, challenge stance, and decision logging.
 
 ## When to use
 
@@ -58,10 +58,6 @@ Guide the user through execution. Record results with the **Record template** be
 
 ## Done when — checked mechanically
 
-This skill ships a catalog and a `match_methods.js`, and **no gate of any kind** — no Decision Gate
-step, no gate script, and nothing checks the verdict `@founder` is said to provide. The record format
-below is the entire artifact contract, and it is written from five lines of prose with no template.
-
 ```bash
 node .agents/scripts/validation_record_check.js check \
   --file artifacts/output/02-research/validation-results.md --json
@@ -69,39 +65,29 @@ node .agents/scripts/validation_record_check.js check \
 
 **The gate applies to a structured validation record, and that file is optional.** Step 4 writes the
 result to `active-decisions.md`; `validation-results.md` is produced only when the validation yields
-structured output (survey results, A/B data). This section used to invoke the gate against that path
-unconditionally, so a memory-only run — which followed every step — was told a required deliverable was
-missing. If there is no structured output, there is no record to check and the gate does not apply;
-say so in the memory entry rather than creating an empty file to satisfy a checker.
+structured output (survey results, A/B data). If there is no structured output, there is no record to
+check and the gate does not apply; say so in the memory entry rather than creating an empty file to
+satisfy a checker.
 
 | Rule | What is checked |
 |---|---|
 | **Record hygiene** | no unfilled template placeholders; a date in the declared `[date: YYYY-MM-DD]` form |
-| **Hypothesis** | stated, and substantive — the record format is `[VALIDATION] {method} — {hypothesis}`, and a validation with no hypothesis has no signal either |
-| **Method exists** | exactly one of the 30 in `methods.csv`. Exact, not substring: "Concierge MVP Extreme" is not a method |
-| **The signal, BOTH directions** | what validates **and** what invalidates. See below |
-| **A measure** | a duration or sample size containing a number — a signal without a denominator is not measurable |
-| **A confound** | at least one named confound, alternative explanation or edge case |
-| **Verdict** | present, and from the declared `GO` / `RESHAPE` / `NO-GO` set |
+| **Hypothesis** | stated, and substantive — the record format is `[VALIDATION] {method} — {hypothesis}` |
+| **Method exists** | exact match to one of the 30 in `methods.csv` |
+| **The signal, BOTH directions** | what validates **and** what invalidates |
+| **A measure** | a duration or sample size containing a number |
+| **A confound** | at least one named confound, alternative explanation, or edge case |
+| **Verdict** | present, and from the declared `PROCEED` / `HOLD` / `REFRAME` / `STOP` set |
 
 ### The signal is the centrepiece
 
-Step 3 says *"define the signal (what result validates the hypothesis?)"* and nothing ever checked it
-— so the cheapest passing record defined success and stopped. Measured against a record that did
-exactly that:
-
-> *"This validates the hypothesis if the click rate exceeds 15%. Demand exists… and we proceed to
-> build the concierge flow."*
-
-→ **3 failures**: no invalidation condition, no measure, no confound. A test that cannot fail is not a
-test, and a verdict reached by one is not a judgement — it is a preference. This is the same defect
-family as `research-plan`'s `{goal} — falsifiable? Yes/No`, and it is the reason this gate exists.
+Define **both** what validates and what invalidates the hypothesis. A test that defines only a
+success threshold cannot fail, so it cannot justify advancing.
 
 ### What this gate does not check
 
 Whether the test is a good test, whether the signal is the right signal, whether the confounds were
-the right confounds, or whether the verdict is correct. Those need a researcher. It stops a validation
-that was never designed from reading as one that was.
+the right confounds, or whether the verdict is correct. Those need a researcher.
 
 ### Record template
 
@@ -120,7 +106,7 @@ Test: {what you will actually do, with whom, over how long}
 **Confounds.** {what else could explain the same result; selection bias; seasonal; promo; sample
 already engaged}
 
-**Verdict:** `[GO|RESHAPE|NO-GO]` — {the plain reason}
+**Verdict:** `[PROCEED|HOLD|REFRAME|STOP]` — {the plain reason}
 
 **Status:** active
 ```

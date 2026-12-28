@@ -24,7 +24,7 @@
  * that dresses a guess up as a finding.
  *
  * SCOPE, deliberately narrow. `/brainstorming` is NOT served here: it already carries a Decision Gate
- * (GO/RESHAPE/NO-GO) and contract tests. This gate checks structure and evidence declaration, not
+ * (PROCEED/HOLD/REFRAME/STOP) and contract tests. This gate checks structure and evidence declaration, not
  * whether the analysis is any good — that is a human judgement, and the gate says so rather than
  * pretending otherwise.
  *

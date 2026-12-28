@@ -52,8 +52,7 @@
       "@founder",
       "@ml-ai-engineer",
       "@security-engineer",
-      "@performance-engineer",
-      "@tech-lead"
+      "@performance-engineer"
     ]
   },
   {
@@ -238,7 +237,7 @@
     "description": "Turns a validated concept into evidence-backed market, competitor, and user research. Use when the user says \"research the market for this\", \"who are the competitors\", \"competitive landscape\", \"validate this with users\", \"is this market worth entering\", or invokes /explore-idea — including brownfield entries from /shape-up with unverified assumptions, and problem-first entries from /unpack-problem whose selected concept needs evidence. Emits market-analysis, competitive-analysis, user-personas, and a research-synthesis Decision Gate with cited evidence. Do NOT use to stress-test whether the concept should exist at all (/validate-idea), to structure raw notes (/shape-up), or to design how to run the research (/research-plan).",
     "prerequisites": [
       "*Path A — Has validation brief (recommended):**",
-      "  artifacts/output/01-discovery/validation-brief.md exists with a GO verdict",
+      "  artifacts/output/01-discovery/validation-brief.md exists with a PROCEED verdict",
       "Skip Phase 1 (Synthesize) entirely. Go straight to Phase 2 research. Downstream agents will use validation-brief.md directly.",
       "*Path B — No validation brief (direct entry):**",
       "If the user skips validate-idea and comes here directly with a clear concept, run Phase 1 (founder synthesis) to produce idea-brief.md first.",
@@ -419,14 +418,14 @@
     "prerequisites": [
       "All tasks in artifacts/output/05-planning/execution-plan.md are complete",
       "Code review passed, QA validated, PM signed off",
-      "qa-signoff.md exists with GO/CONDITIONAL",
+      "qa-signoff.md exists with PROCEED/HOLD",
       "artifacts/output/06-launch/release-readiness.md contains the completed UTTERLY SATISFIED team gate",
       "*Three of these four are checked by launch_readiness_check.js at step 01**, with --require-readiness.",
-      "*What a PASS does not prove**, recorded here because every blind run that reached GO said the same",
+      "*What a PASS does not prove:**",
       "It does not prove any credential was **revoked**. Removing a secret from source is not rotating it.",
-      "It does not prove the code **works**. A charge() that returns a bare GET passes every check here.",
-      "It does not prove anyone **reviewed** anything. The gate reads dispositions and evidence cells; the",
-      "It does not prove **security**. Eleven regex rules are not a security assessment."
+      "It does not prove the code **works**. A broken handler can still pass file checks.",
+      "It does not prove anyone **reviewed** anything. The gate reads dispositions and evidence cells.",
+      "It does not prove **security**. Regex rules are not a full security assessment."
     ],
     "outputs": [
       "artifacts/output/06-launch/launch-log.md",
@@ -767,7 +766,7 @@
   },
   {
     "name": "unpack-problem",
-    "description": "Problem-first exploration before any solution ideation — guided, automated, or combination modes, facilitated by @product-manager and @user-researcher. Use when the user says \"users are dropping off\", \"something is wrong but I do not know what\", \"help me figure out what is broken\", \"why is conversion low\", or invokes /unpack-problem. Produces a solution-free problem statement, root cause, empathy map, journey map, and JTBD, then gates the candidate solution concept. Do NOT use when the user already has a concept to stress-test (/validate-idea), wants only a 5-Whys on one known cause (/root-cause), is triaging a live production failure (/incident), or wants research designed rather than a problem framed (/research-plan).",
+    "description": "Problem-first exploration before any solution ideation — guided, automated, or combination modes, facilitated by @product-manager and @user-researcher. Use when the user says \"users are dropping off\", \"something is wrong but I do not know what\", \"help me figure out what is broken\", \"why is conversion low\", or invokes /unpack-problem. Produces a solution-free problem statement, root cause, empathy map, journey map, JTBD, and a candidate shortlist with riskiest assumptions. Do NOT use when the user already has a concept to stress-test (/validate-idea), wants only a 5-Whys on one known cause (/root-cause), is triaging a live production failure (/incident), or wants research designed rather than a problem framed (/research-plan).",
     "prerequisites": [],
     "outputs": [
       "artifacts/output/02-research/problem-space-brief.md",
@@ -783,7 +782,7 @@
   },
   {
     "name": "validate-idea",
-    "description": "Socratic GO/RESHAPE/NO-GO stress-test for a product concept, feature idea, or pitch before any research or engineering spend. Use when the user says \"validate this idea\", \"stress-test my idea\", \"poke holes in this concept\", \"is this idea worth building\", \"should I build this\", \"validate my startup idea\", \"sanity-check my feature idea\", or invokes /validate-idea — including brownfield feature ideas and problem-first entries from /unpack-problem. Emits a validation brief with behavioral demand evidence, quantified status-quo cost, framework scores, and one bracketed Decision-Gate verdict. Do NOT use for market/competitor evidence (/explore-idea), raw-note structuring (/shape-up), problem discovery with no solution yet (/unpack-problem), idea generation (/brainstorming), or a single-claim interrogation (/grill-me).",
+    "description": "Socratic PROCEED/HOLD/REFRAME/STOP stress-test for a product concept, feature idea, or pitch before any research or engineering spend. Use when the user says \"validate this idea\", \"stress-test my idea\", \"poke holes in this concept\", \"is this idea worth building\", \"should I build this\", \"validate my startup idea\", \"sanity-check my feature idea\", or invokes /validate-idea — including brownfield feature ideas and problem-first entries from /unpack-problem. Emits a validation brief with behavioral demand evidence, quantified status-quo cost, framework scores, and one bracketed Decision-Gate verdict. Do NOT use for market/competitor evidence (/explore-idea), raw-note structuring (/shape-up), problem discovery with no solution yet (/unpack-problem), idea generation (/brainstorming), or a single-claim interrogation (/grill-me).",
     "prerequisites": [
       "Edit mode: artifacts/output/01-discovery/validation-brief.md exists",
       "Validate mode: artifacts/output/01-discovery/validation-brief.md exists",

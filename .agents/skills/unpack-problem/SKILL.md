@@ -1,6 +1,6 @@
 ---
 name: unpack-problem
-description: Problem-first exploration before any solution ideation — guided, automated, or combination modes, facilitated by @product-manager and @user-researcher. Use when the user says "users are dropping off", "something is wrong but I do not know what", "help me figure out what is broken", "why is conversion low", or invokes /unpack-problem. Produces a solution-free problem statement, root cause, empathy map, journey map, and JTBD, then gates the candidate solution concept. Do NOT use when the user already has a concept to stress-test (/validate-idea), wants only a 5-Whys on one known cause (/root-cause), is triaging a live production failure (/incident), or wants research designed rather than a problem framed (/research-plan).
+description: Problem-first exploration before any solution ideation — guided, automated, or combination modes, facilitated by @product-manager and @user-researcher. Use when the user says "users are dropping off", "something is wrong but I do not know what", "help me figure out what is broken", "why is conversion low", or invokes /unpack-problem. Produces a solution-free problem statement, root cause, empathy map, journey map, JTBD, and a candidate shortlist with riskiest assumptions. Do NOT use when the user already has a concept to stress-test (/validate-idea), wants only a 5-Whys on one known cause (/root-cause), is triaging a live production failure (/incident), or wants research designed rather than a problem framed (/research-plan).
 metadata:
   version: "2.0"
   last_updated: "2026-07-20"
@@ -40,10 +40,10 @@ Automated/combination modes draft empathy maps, journeys, and JTBD from *simulat
 - The user proposes a solution before the problem is framed -> halt. Step 01 enforces zero-solution framing; a jumped-to "we should build X" is a solution in search of a problem and must be sent back to the problem statement
 - A simulated (auto-drafted) artifact is about to be presented as evidence -> halt. **Every tier simulates** — native subagents, firewalled calls, and single-context all produce simulated perspectives — so `[AUTO-DRAFT: …]` is required on all of them, with the reason recorded per tier (see `steps/step-02-analysis-execution.md`).
 - The dispatch ladder is unavailable and multi-perspective drafting would collapse into one shared context -> halt or explicitly mark the output degraded; never silently roleplay all segments in one context
-- No solution concept survives the Step 03 mapping -> the brief ends `VERDICT: [NO-GO]`; do not manufacture a candidate to satisfy the handoff
+- No solution concept addresses the Step 03 root cause -> state plainly in the brief that more problem discovery is needed; do not manufacture a candidate to satisfy the handoff
 
 ## Done when
-- `artifacts/output/02-research/problem-space-brief.md` exists and ends with a plain sentence plus a bracketed gate line **in the document** — `VERDICT: [RESHAPE]` / `VERDICT: [NO-GO]`, or `VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>` — a brief without a gate is a document, not a decision. Never the unbracketed `[GATE: GO|…]` spelling, and never in the chat reply.
+- `artifacts/output/02-research/problem-space-brief.md` exists and ends with an **Honesty Check & Shortlist** section naming the riskiest assumption, what was checked, and the suggested next step (as an exploration skill, `/unpack-problem` does not emit a formal Decision Gate card).
 - The problem statement, root cause, JTBD, and HMW questions are all present and mutually consistent
 - All four analysis artifacts (`root-cause-analysis.md`, `empathy-map.md`, `journey-map.md`, `jtbd-hmw.md`) exist and each matches its shape contract in `steps/step-02-analysis-execution.md` §Artifact shape contracts
 - Every simulated artifact carries its `[AUTO-DRAFT: …]` label — **on every dispatch tier**, since all tiers simulate — and names its riskiest assumption; guided-mode artifacts are `[USER-SOURCED: …]` or labelled
@@ -76,10 +76,7 @@ Only two of the five ship a template. The other three follow the shape contracts
 `steps/step-02-analysis-execution.md` §Artifact shape contracts — that is the rule: **an artifact has
 either a cited template or a declared inline shape**, never neither.
 
-**The chat reply is a different surface and carries human wording only.** State what the problem is and
-whether it is worth solving, in a sentence, plus the next action — then name the brief. Never put
-`VERDICT:`, `[GO]`/`[RESHAPE]`/`[NO-GO]`, or any card field in the chat
-(`.agents/references/vespyr-dna.md` §Two surfaces).
+**The chat reply carries plain wording only.** State what the problem is, the riskiest assumption, and the suggested next step — then link to the brief.
 
 ## State machine integration
 At start: run `node .agents/scripts/orchestrator_state.js status`
@@ -102,7 +99,7 @@ Blockers: {unresolved problem areas or "none"}
 
 ## Handoff routing
 
-The brief ends with a Decision Gate on the selected solution concept — **plain sentence first**, then `VERDICT: [RESHAPE]` / `VERDICT: [NO-GO]` (or `VERDICT: [GO] — When: <NOW|GATED|NEXT-CYCLE>`), never the unbracketed `[GATE: GO|…]` form (protocol in `steps/step-04-brief-generation.md`). A brief without a gate is a document, not a decision.
+The brief ends with an **Honesty Check & Shortlist** summarizing whether the problem is ready to validate, re-frame, or explore further (no formal Decision Gate card — commitment gating starts in `/validate-idea`, `/explore-idea`, or `/shape-up`).
 
 - Solution concept ready to test → load `/validate-idea`
 - Structured brief ready for specs → load `/shape-up`

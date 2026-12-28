@@ -2,29 +2,13 @@
 /**
  * develop_completion_check.js — the terminal gate of `/develop`.
  *
- * WHY THIS EXISTS
- * `/plan` shipped no gate (fixed: `execution_plan_check.js`). `/design` shipped two.
- * `/motion` shipped three. `/develop` — the largest workflow in the engine, and the one
- * everything downstream depends on — shipped **zero**, and its Done-when was three lines of
- * prose, one of which read:
- *
- *     - `qa-signoff.md` exists with GO/CONDITIONAL
- *
- * That is literally a mechanical check, and nothing performed it. Worse, measured across the
- * whole repo: **no step file, no script, and no template produced `qa-signoff.md` at all.**
- * `/launch` halts when it is "missing or is not GO/CONDITIONAL", so the pipeline's own terminal
- * gate was a file with no producer — `/develop` would report completion and `/launch` would
- * then halt on a document nobody had ever been asked to write.
- *
  * WHAT IT CHECKS
- *   - the sign-off exists, and carries a BRACKETED verdict `[GO]`/`[CONDITIONAL]`/`[NO-GO]`
- *   - `[GO]` with unresolved blockers is a contradiction
- *   - `[CONDITIONAL]` requires every condition to carry an owner and a date
- *   - `[NO-GO]` always fails: it is a verdict, not a completion
- *   - every artifact the sign-off cites exists on disk (DNA 5 — a citation to a file that is
- *     not present is a fabrication)
- *   - a coverage report older than the newest source change is stale and fails, because
- *     `qa-engineer.md` requires a refresh before sign-off and nothing enforced it
+ *   - the sign-off exists and carries a bracketed verdict `[PROCEED]` / `[HOLD]` / `[STOP]`
+ *   - `[PROCEED]` with unresolved blockers or conditions is a contradiction
+ *   - `[HOLD]` requires every unblock condition to carry an owner and a date
+ *   - `[STOP]` always fails: it is a verdict, not a completion
+ *   - every artifact the sign-off cites exists on disk (DNA 5)
+ *   - a coverage report older than the newest source change is stale and fails
  *
  * ABSENCE IS CONTEXT-DEPENDENT, the same rule as the motion and plan gates. By default a missing
  * sign-off is a skip (exit 0) — correct for callers where development is not in scope. Under
@@ -43,12 +27,18 @@
 const fs = require('fs');
 const path = require('path');
 
+const {
+  RELEASE_VERDICTS,
+  RELEASE_TOKEN_PATTERN,
+  normalizeDecisionVerdict: normalizeSignoffVerdict,
+} = require('./lib/verdicts');
+
 const DEFAULTS = {
   signoff: 'artifacts/output/05-execution/quality/qa-signoff.md',
   codeRoot: 'src',
 };
 
-const VERDICTS = new Set(['GO', 'CONDITIONAL', 'NO-GO']);
+const VERDICTS = new Set(RELEASE_VERDICTS);
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -66,14 +56,12 @@ function parseArgs(argv) {
 
 const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
 
-/** The bracketed verdict, which is the machine-readable one. */
+/** The bracketed verdict (normalizes legacy aliases via lib/verdicts.js). */
 function verdictOf(text) {
   const m = text.match(/VERDICT:\s*\[([A-Za-z-]+)\]/);
-  if (m) return m[1].toUpperCase();
-  // Bare `[GO]` anywhere is accepted as a fallback, but a bare word is not: "we should go"
-  // must never be read as a verdict.
-  const b = text.match(/\[(GO|CONDITIONAL|NO-GO)\]/i);
-  return b ? b[1].toUpperCase() : null;
+  if (m) return normalizeSignoffVerdict(m[1]);
+  const b = text.match(new RegExp(`\\[(${RELEASE_TOKEN_PATTERN})\\]`, 'i'));
+  return b ? normalizeSignoffVerdict(b[1]) : null;
 }
 
 /** Newest mtime under a directory, or null. */
@@ -101,21 +89,21 @@ function checkSignoff(text, root) {
   const verdict = verdictOf(text);
   if (!verdict) {
     failures.push(
-      'qa-signoff.md carries no bracketed verdict. Write `VERDICT: [GO]`, `[CONDITIONAL]` or ' +
-        '`[NO-GO]` — the bracketed form is the machine-readable one, and an unbracketed ' +
+      'qa-signoff.md carries no bracketed verdict. Write `VERDICT: [PROCEED]`, `[HOLD]` or ' +
+        '`[STOP]` — the bracketed form is the machine-readable one, and an unbracketed ' +
         'sentence is not a verdict.'
     );
     return { verdict: null, failures, warnings };
   }
   if (!VERDICTS.has(verdict)) {
-    failures.push(`qa-signoff.md verdict "[${verdict}]" is not one of [GO], [CONDITIONAL], [NO-GO].`);
+    failures.push(`qa-signoff.md verdict "[${verdict}]" is not one of [PROCEED], [HOLD], [STOP].`);
     return { verdict, failures, warnings };
   }
 
-  if (verdict === 'NO-GO') {
+  if (verdict === 'STOP') {
     failures.push(
-      'qa-signoff.md verdict is [NO-GO] — that is a verdict, not a completion. `/develop` cannot ' +
-        'finish on a NO-GO; either the findings close and the verdict changes, or the cycle halts.'
+      'qa-signoff.md verdict is [STOP] — that is a verdict, not a completion. `/develop` cannot ' +
+        'finish on a [STOP]; either the findings close and the verdict changes, or the cycle halts.'
     );
   }
 
@@ -141,19 +129,19 @@ function checkSignoff(text, root) {
       .map((l) => l.trim())
       .filter((l) => !/^\|\s*#?\s*\|/.test(l) && !/^\|\s*Condition\b/i.test(l) && !/^\|\s*—/.test(l));
   })();
-  if (verdict === 'GO' && conditionRows.length > 0) {
+  if (verdict === 'PROCEED' && conditionRows.length > 0) {
     failures.push(
-      `qa-signoff.md verdict is [GO] but the Conditions table names ${conditionRows.length} ` +
+      `qa-signoff.md verdict is [PROCEED] but the Conditions table names ${conditionRows.length} ` +
         `condition(s). A condition is a blocking finding by definition — the verdict for that ` +
-        `state is [CONDITIONAL].`
+        `state is [HOLD].`
     );
   }
 
-  if (verdict === 'CONDITIONAL') {
+  if (verdict === 'HOLD') {
     if (conditionRows.length === 0) {
       failures.push(
-        'qa-signoff.md verdict is [CONDITIONAL] with no conditions named. A conditional verdict ' +
-          'must say what the conditions are — otherwise it is a [GO] wearing a caveat.'
+        'qa-signoff.md verdict is [HOLD] with no conditions named. A hold verdict ' +
+          'must say what the unblock conditions are — otherwise it is a [PROCEED] wearing a caveat.'
       );
     } else {
       // Each condition needs an owner and a date.
@@ -172,12 +160,12 @@ function checkSignoff(text, root) {
         );
       }
       warnings.push(
-        `Verdict is [CONDITIONAL]: ${conditionRows.length} blocking condition(s) carried to launch.`
+        `Verdict is [HOLD]: ${conditionRows.length} blocking condition(s) carried to launch.`
       );
     }
   }
 
-  if (verdict === 'GO') {
+  if (verdict === 'PROCEED') {
     const open = text.match(/##\s*Open findings carried forward[\s\S]*?(?=^##\s|(?![\s\S]))/im);
     if (open) {
       const rows = open[0]
@@ -188,8 +176,8 @@ function checkSignoff(text, root) {
         .filter((l) => !/^\|\s*—\s*\|/.test(l));
       if (rows.length > 0) {
         failures.push(
-          `qa-signoff.md verdict is [GO] but ${rows.length} open finding(s) are carried forward. ` +
-            `Either they are closed, or the verdict is [CONDITIONAL].`
+          `qa-signoff.md verdict is [PROCEED] but ${rows.length} open finding(s) are carried forward. ` +
+            `Either they are closed, or the verdict is [HOLD].`
         );
       }
     }

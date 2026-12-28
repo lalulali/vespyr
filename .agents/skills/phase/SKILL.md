@@ -23,7 +23,7 @@ Displays the current phase in the product pipeline, allows switching between pha
 
 | Phase | Skill | Key Output |
 |-------|-------|------------|
-| **-1: Validation** | `validate-idea` | Validation brief (GO/RESHAPE/NO-GO) |
+| **-1: Validation** | `validate-idea` | Validation brief (PROCEED/HOLD/REFRAME/STOP) |
 | **0: Discovery** | `explore-idea` | Idea brief |
 | **1: Research** | `explore-idea` | Market analysis, personas, competitive landscape |
 | **2: Strategy** | `design` | PRD, user stories, product spec |

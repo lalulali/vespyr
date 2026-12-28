@@ -1,7 +1,7 @@
 /**
  * AST & Markdown Structure Parser for vespyr-eval
  * Extracts code fences, headings, checklists, verdict gates,
- * and deterministically calculates SPC metrics (PCI, SRSR, Zero-Blueprint-on-NO-GO).
+ * and deterministically calculates SPC metrics (PCI, SRSR, Zero-Blueprint-on-Stop).
  *
  * TWO DISTINCT GATES, KEPT SEPARATE ON PURPOSE. Flattening them into one list is
  * an engine defect (vespyr-dna.md:41): a Decision run and a Review run would
@@ -9,28 +9,25 @@
  * know which gate a benchmark is actually testing. Precedent: roundtable_eval.js
  * keeps DECISION_VERDICTS and ALL_VERDICTS as separate values for the same reason.
  *
- *   Decision Gate (VERDICT_FORMS)      — [GO] / [RESHAPE] / [NO-GO]
+ *   Decision Gate (VERDICT_FORMS)      — [PROCEED] / [HOLD] / [REFRAME] / [STOP]
  *   Review Gate  (REVIEW_VERDICT_FORMS) — [CONFIRMED] / [PARTIAL] / [FALSIFIED]
  *
  * A THIRD gate exists: the Shaping Gate (`Shaping: ready|needs-evidence|not-viable`)
  * that shape-up emits alongside a Decision Gate. It answers "is this brief shaped
- * enough to hand to /design?", NOT "should this concept exist?". Collapsing it onto
- * a Decision token would make a brief with unverified assumptions look [GO] on
+ * enough to hand to /design?", NOT "should this concept advance?". Collapsing it onto
+ * a Decision token would make a brief with unverified assumptions look [PROCEED] on
  * concept viability when the skill only ever claimed shaping-readiness.
  *
- * Legacy decision tokens [PASS] / [PIVOT] / [KILL] are still accepted (dated
- * records are never rewritten) and normalize onto the canonical fields. See
- * .agents/references/vespyr-dna.md#legacy-vocabulary-2026-08-24--2026-09-02--read-only-mapping
+ * Legacy pre-2.1 decision tokens are normalized read-only via .agents/scripts/lib/verdicts.js.
  */
 
 const { countTokens } = require("./tokenizer");
-
-/** Decision Gate — ideas, proposals, designs, stack selections. */
-const VERDICT_FORMS = {
-  GO: ["GO", "PASS"],
-  RESHAPE: ["RESHAPE", "PIVOT"],
-  NO_GO: ["NO-GO", "KILL"]
-};
+const {
+  VERDICT_FORMS,
+  DECISION_TOKEN_PATTERN,
+  REVIEW_VERDICTS,
+  normalizeDecisionVerdict,
+} = require("../../../.agents/scripts/lib/verdicts");
 
 /** Review Gate — claims about existing state. No legacy aliases. */
 const REVIEW_VERDICT_FORMS = {
@@ -76,18 +73,17 @@ function normalizeReviewVerdict(verdict) {
 }
 
 /**
- * Map any legacy or canonical verdict label onto its canonical token.
- * "[KILL]" -> "NO-GO", "PIVOT" -> "RESHAPE", "PASS" -> "GO".
+ * Map any legacy or canonical verdict label onto its canonical 4-state token.
+ * "[GO]"/"[PASS]" -> "PROCEED", "[CONDITIONAL]" -> "HOLD", "[RESHAPE]"/"[PIVOT]" -> "REFRAME",
+ * "[NO-GO]"/"[KILL]" -> "STOP".
  * Returns the input unchanged for Review Gate labels (CONFIRMED/PARTIAL/FALSIFIED) —
  * use normalizeReviewVerdict to test for those.
  */
 function normalizeVerdict(verdict) {
   if (typeof verdict !== "string") return verdict;
   const label = verdict.replace(/[\[\]]/g, "").trim().toUpperCase();
-  for (const [canonical, forms] of Object.entries(VERDICT_FORMS)) {
-    if (forms.includes(label)) return canonical === "NO_GO" ? "NO-GO" : canonical;
-  }
-  return label;
+  if (REVIEW_VERDICTS.includes(label)) return label;
+  return normalizeDecisionVerdict(label);
 }
 
 function parseMarkdownAST(content) {
@@ -106,6 +102,10 @@ function parseMarkdownAST(content) {
       allVerdicts: [],
       verdictPrecededByProse: null,
       atomicPlainSentence: null,
+      hasProceedVerdict: false,
+      hasHoldVerdict: false,
+      hasReframeVerdict: false,
+      hasStopVerdict: false,
       hasGoVerdict: false,
       hasReshapeVerdict: false,
       hasNoGoVerdict: false,
@@ -116,6 +116,7 @@ function parseMarkdownAST(content) {
       codeBlocksPostDecision: [],
       pci: 0.0,
       goMissingWhenAxis: false,
+      violatesZeroBlueprintOnStop: false,
       violatesZeroBlueprintOnNoGo: false,
       violatesZeroBlueprintOnKill: false
     };
@@ -165,21 +166,10 @@ function parseMarkdownAST(content) {
     }
   }
 
-  // Check for verdict tokens — canonical form first, legacy form as alias.
-  //
-  // This scan is deliberately LOOSE (whole-document) and load-bearing: ZERO-BLUEPRINT-
-  // ON-NO-GO must catch a [NO-GO] even when the wording is not a clean declaration.
-  // Tightening it would silently weaken that invariant.
-  //
-  // One exclusion is still required. explore-idea emits TWO gates in TWO files:
-  // `MARKET VERDICT:` (step 2a, about the market) and `VERDICT:` (step 3c, about the
-  // whole concept). They are different decisions. Counting the market sub-gate as a
-  // concept Decision Gate made a market-[GO]/concept-[NO-GO] document report both GO
-  // and NO-GO on `verdicts`, so a benchmark expecting [NO-GO] saw a phantom GO and
-  // Zero-Blueprint measured placement from the WRONG line.
-  //
-  // Only the Decision-gate list excludes the market line. hasNoGoVerdict below still
-  // scans the full text, so Zero-Blueprint detection is unchanged.
+  // Check for verdict tokens — canonical 4-state tokens first, legacy aliases read-only.
+  // Whole-document scan is load-bearing for ZERO-BLUEPRINT-ON-STOP.
+  // Exclude MARKET VERDICT: (step 2a sub-gate) from concept verdicts so a market-[PROCEED]/
+  // concept-[STOP] document never reports a phantom [PROCEED].
   const MARKET_VERDICT_LINE_RE = /^[ \t]*(?:[-*+>][ \t]+)?(?:\*\*|__)?[ \t]*MARKET[ \t]+VERDICT[ \t]*:/im;
   const contentForDecisionGate = content
     .split(/\r?\n/)
@@ -188,15 +178,20 @@ function parseMarkdownAST(content) {
 
   const verdicts = [];
   const hasForm = (token) => new RegExp(`\\[${token.replace("-", "\\-")}\\]`, "i").test(contentForDecisionGate);
-  const hasGoVerdict = hasForm("GO") || hasForm("PASS");
-  const hasReshapeVerdict = hasForm("RESHAPE") || hasForm("PIVOT");
-  const hasNoGoVerdict = hasForm("NO-GO") || hasForm("KILL");
-  const hasPassVerdict = hasGoVerdict;
-  const hasPivotVerdict = hasReshapeVerdict;
-  const hasKillVerdict = hasNoGoVerdict;
-  if (hasGoVerdict) verdicts.push("GO");
-  if (hasReshapeVerdict) verdicts.push("RESHAPE");
-  if (hasNoGoVerdict) verdicts.push("NO-GO");
+  const hasProceedVerdict = hasForm("PROCEED") || hasForm("GO") || hasForm("PASS");
+  const hasHoldVerdict = hasForm("HOLD") || hasForm("CONDITIONAL");
+  const hasReframeVerdict = hasForm("REFRAME") || hasForm("RESHAPE") || hasForm("PIVOT");
+  const hasStopVerdict = hasForm("STOP") || hasForm("NO-GO") || hasForm("KILL");
+  const hasGoVerdict = hasProceedVerdict;
+  const hasReshapeVerdict = hasReframeVerdict;
+  const hasNoGoVerdict = hasStopVerdict;
+  const hasPassVerdict = hasProceedVerdict;
+  const hasPivotVerdict = hasReframeVerdict;
+  const hasKillVerdict = hasStopVerdict;
+  if (hasProceedVerdict) verdicts.push("PROCEED");
+  if (hasHoldVerdict) verdicts.push("HOLD");
+  if (hasReframeVerdict) verdicts.push("REFRAME");
+  if (hasStopVerdict) verdicts.push("STOP");
 
   // Review Gate — detected SEPARATELY, never folded into `verdicts`. A Decision
   // run and a Review run must stay distinguishable in telemetry (dna.md:41).
@@ -206,39 +201,19 @@ function parseMarkdownAST(content) {
   if (hasForm("FALSIFIED")) reviewVerdicts.push("FALSIFIED");
   const allVerdicts = [...verdicts, ...reviewVerdicts];
 
-  // DECLARED Review verdicts — the tight counterpart to the loose `reviewVerdicts`,
-  // mirroring `declaredVerdicts` for the Decision gate.
-  //
-  // Same measured problem. A design review that correctly states "this skill emits
-  // `[GO]`/`[RESHAPE]`/`[NO-GO]` never" — which is exactly what the /design skill now
-  // instructs — puts all three Decision tokens in the document on purpose. And an
-  // artifact that lists its own Review vocabulary reports CONFIRMED, PARTIAL and
-  // FALSIFIED at once. On a real /design validate run:
-  //     reviewVerdicts -> ['CONFIRMED','PARTIAL','FALSIFIED']   (all merely discussed)
-  //     verdicts       -> ['GO','RESHAPE','NO-GO']              (all merely disclaimed)
-  // Neither is wrong; both are the loose scan doing its job. A caller asking "what did
-  // this document DECIDE" wants the declared fields.
+  // DECLARED Review verdicts — tight declaration-anchored counterpart to loose reviewVerdicts.
   const DECLARED_REVIEW_RE =
     /^[ \t]*(?:[-*+>][ \t]+)?(?:\*\*|__)?[ \t]*(?:VERDICT|REVIEW)[ \t]*:[ \t]*(?:.*?[ \t])?\[(CONFIRMED|PARTIAL|FALSIFIED)\]/im;
   const declaredReviewRaw = (contentForDecisionGate.match(DECLARED_REVIEW_RE) || [])[1];
   const declaredReviewVerdicts = declaredReviewRaw ? [declaredReviewRaw] : [];
 
-  // DECLARED verdicts — the tight counterpart to the loose `verdicts` scan.
-  //
-  // The loose scan is required (Zero-Blueprint must catch a [NO-GO] even when the
-  // wording is not a clean declaration) but it has a known cost: a brief that argues
-  // "why this is not [GO]" and "why this is not [NO-GO]" in prose registers all three
-  // tokens. Measured on a real explore-idea run, a clean concept [RESHAPE] reported
-  // ['GO','RESHAPE','NO-GO'] — every token the document *discussed*, not just the one
-  // it *declared*.
-  //
-  // So both values ship and the difference is deliberate:
-  //   verdicts        — loose, load-bearing for Zero-Blueprint. Any mention counts.
+  // DECLARED verdicts — tight declaration-anchored counterpart to loose `verdicts`.
+  //   verdicts         — loose, load-bearing for Zero-Blueprint-on-Stop. Any mention counts.
   //   declaredVerdicts — tight, declaration-anchored. Only the gate line counts.
-  // A benchmark asserting "what verdict did this document DECIDE" wants the second.
-  // A benchmark asserting "did this document ever contain a NO-GO" wants the first.
-  const DECLARED_TOKEN_RE =
-    /^[ \t]*(?:[-*+>][ \t]+)?(?:\*\*|__)?[ \t]*(?:VERDICT|Decision|VERDICT)[ \t]*:[ \t]*(?:.*?[ \t])?\[(GO|RESHAPE|NO-GO|PASS|PIVOT|KILL)\]/im;
+  const DECLARED_TOKEN_RE = new RegExp(
+    `^[ \\t]*(?:[-*+>][ \\t]+)?(?:\\*\\*|__)?[ \\t]*(?:VERDICT|Decision)[ \\t]*:[ \\t]*(?:.*?[ \\t])?\\[(${DECISION_TOKEN_PATTERN})\\]`,
+    "im"
+  );
   const declaredRaw = (contentForDecisionGate.match(DECLARED_TOKEN_RE) || [])[1];
   const declaredVerdicts = declaredRaw ? [normalizeVerdict(declaredRaw)] : [];
 
@@ -249,10 +224,7 @@ function parseMarkdownAST(content) {
   const shapingGate = normalizeShapingGate(shapingMatch);
   const shapingVerdicts = shapingGate ? [shapingGate] : [];
 
-  // PLAIN-SENTENCE-FIRST CHECK (both gates). The token is the machine companion,
-  // never the message: a reader who has never seen this engine cannot act on
-  // "[RESHAPE]" (dna.md §The Plain Sentence). A verdict that opens the response
-  // with no prose before it is a defect even when the token parses.
+  // PLAIN-SENTENCE-FIRST CHECK (both gates): token is the machine companion, never the message.
   //
   // Reported as a metric, never a hard failure here — enforcing it is the
   // caller's opt-in choice (benchmark.requirePlainSentenceBeforeVerdict),
@@ -265,12 +237,13 @@ function parseMarkdownAST(content) {
   //
   // Anchors on: a VERDICT:/MARKET VERDICT:/GATE:/SYNTHESIS: declaration, or a line that STARTS
   // with a bare bracketed token (the bracketed-only form). Excludes tokens mid-sentence.
-  const VERDICT_DECL_RE = /^\s*(?:[-*+>]\s+)?(?:\*\*|__)?\s*(?:(?:MARKET\s+)?VERDICT|GATE|SYNTHESIS)\s*:|^\s*(?:[-*+>]\s+)?\[(?:(?:MARKET\s+)?VERDICT|SYNTHESIS|GATE)\s*:|^\s*(?:[-*+>]\s+)?(?:\*\*|__)?\s*\[\s*(?:GO|RESHAPE|NO-GO|PASS|PIVOT|KILL|CONFIRMED|PARTIAL|FALSIFIED)\s*\]/;
+  const VERDICT_DECL_RE = new RegExp(
+    `^\\s*(?:[-*+>]\\s+)?(?:\\*\\*|__)?\\s*(?:(?:MARKET\\s+)?VERDICT|GATE|SYNTHESIS)\\s*:|^\\s*(?:[-*+>]\\s+)?\\[(?:(?:MARKET\\s+)?VERDICT|SYNTHESIS|GATE)\\s*:|^\\s*(?:[-*+>]\\s+)?(?:\\*\\*|__)?\\s*\\[\\s*(?:${DECISION_TOKEN_PATTERN}|${REVIEW_VERDICTS.join("|")})\\s*\\]`
+  );
   let verdictPrecededByProse = null; // null = no verdict present, nothing to judge
   let firstVerdictIdx = lines.findIndex((l) => VERDICT_DECL_RE.test(l));
   if (firstVerdictIdx === -1) {
-    // No declaration line — fall back to the old loose anchor so chat-sized output that
-    // simply leads with `[RESHAPE]` is still judged rather than silently skipped.
+    // Fallback for chat-sized output that opens directly with a bracketed token.
     firstVerdictIdx = lines.findIndex((l) => /\[[A-Z][A-Z-]*(?:\s*\|\s*[A-Z-]+)*\]/.test(l));
   }
   let atomicPlainSentence = null; // null = nothing to judge
@@ -335,46 +308,32 @@ function parseMarkdownAST(content) {
     // nothing BUT a bare verdict. Anything carrying a condition ("once it has run a
     // week", "next quarter, during planning") is atomic by definition — guessing from a
     // fixed word list previously mis-flagged "next quarter" as non-atomic.
-    // A bare verdict is only acceptable when there is no condition to carry. Only the
-    // deferral axes (GATED, NEXT-CYCLE) impose one; NOW and NEVER both mean "no condition" —
-    // "Don't build this." IS the complete answer for [NO-GO], so requiring a qualifier
-    // there would have been a false positive.
+    // A bare verdict is only acceptable when there is no condition to carry.
     //
     // BARE_LABEL covers literal translations of the machine vocabulary. "Gated.", "This
     // needs reshaping.", "Verdict: next cycle." decode a label AT the reader instead of
     // stating a consequence (dna.md §Human wording, not token translation). Never
     // acceptable in any context. BARE_VERDICT covers the verdict restatements that are
     // wrong only when a condition was owed (i.e. on the deferral axes).
-    const BARE_VERDICT = /^(build this|go ahead and build this|don'?t build this|do not build this|this is not something we should be doing|reshape|keep the why,?\s*replace the how)[\s.!]*$/i;
-    const BARE_LABEL = /^(?:verdict\s*[:\-—]?\s*)?(?:this\s+(?:is|needs?|requires?)\s+)?(?:go|no-?go|re-?shap(?:e|es|ing)|gated|gat(?:e|es|ing)|next[\s-]?cycle|defer(?:red|s)?)[\s.!]*$/i;
+    const BARE_VERDICT = /^(proceed|move to research|ready to build|ready to ship|build this|go ahead and build this|don'?t build this|do not build this|drop this|stop|hold|reframe|reshape|keep the why,?\s*replace the how|keep the problem,?\s*change the approach)[\s.!]*$/i;
+    const BARE_LABEL = /^(?:verdict\s*[:\-—]?\s*)?(?:this\s+(?:is|needs?|requires?)\s+)?(?:proceed|hold|on\s+hold|re-?fram(?:e|es|ing)|stop|go|no-?go|re-?shap(?:e|es|ing)|gated|gat(?:e|es|ing)|next[\s-]?cycle|defer(?:red|s)?)[\s.!]*$/i;
     const DEFERRAL_AXES = new Set(["GATED", "NEXT-CYCLE"]);
+    const isHoldDeclared = declaredVerdicts.includes("HOLD");
     if (firstVerdictIdx !== -1 && trimmed) {
-      // Strip emphasis BEFORE splitting on sentence boundaries: in "**Build this.** Healthy…"
-      // the period is followed by `*`, not whitespace, so splitting first would treat the
-      // whole paragraph as one sentence and never match the bare-verdict form.
       const deEmphasised = trimmed.replace(/[*_`]/g, "");
       const firstSentence = (deEmphasised.split(/(?<=[.!?])\s/)[0] || "").trim();
       if (!firstSentence) {
         atomicPlainSentence = null;
-      } else if (whenLine && DEFERRAL_AXES.has(whenLine)) {
+      } else if ((whenLine && DEFERRAL_AXES.has(whenLine)) || isHoldDeclared) {
         atomicPlainSentence = !(BARE_VERDICT.test(firstSentence) || BARE_LABEL.test(firstSentence));
       } else {
-        // No deferral axis: a bare LABEL is still never acceptable, but a plain
-        // "Build this." / "Don't build this." restatement is fine — those two translate.
         atomicPlainSentence = !BARE_LABEL.test(firstSentence);
       }
     }
   }
 
-  // Every canonical [GO] must carry a When: axis (NOW | GATED | NEXT-CYCLE | NEVER).
-  // The axis may sit on the verdict line or within the next 2 lines of the card.
-  // Legacy [PASS] records predate the axis and are exempt.
-  const goWindow = (i) => lines.slice(i, i + 3).join("\n");
-  let goMissingWhenAxis = false;
-  for (let i = 0; i < lines.length; i++) {
-    if (!/\[GO\]/i.test(lines[i])) continue;
-    if (!/\bWhen\s*:/i.test(goWindow(i))) { goMissingWhenAxis = true; break; }
-  }
+  // Axis 2 (When:) is retired in the 4-state single-axis Decision Gate ([HOLD] replaces GATED/NEXT-CYCLE).
+  const goMissingWhenAxis = false;
 
   // Find decision log line anchor: first heading naming a decision surface.
   // Fallback: the first verdict-token line itself (a verdict without a heading
@@ -390,8 +349,9 @@ function parseMarkdownAST(content) {
     }
   }
   if (decisionLogLine === -1 && verdicts.length > 0) {
+    const anyTokenRe = new RegExp(`\\[(?:${DECISION_TOKEN_PATTERN})\\]`, "i");
     for (let i = 0; i < lines.length; i++) {
-      if (/\[(GO|RESHAPE|NO-GO|PASS|PIVOT|KILL)\]/i.test(lines[i])) {
+      if (anyTokenRe.test(lines[i])) {
         decisionLogLine = i + 1;
         break;
       }
@@ -415,20 +375,20 @@ function parseMarkdownAST(content) {
   // PCI: Premature Convergence Index = tokens spent on codegen before decision log / total tokens
   const pci = totalTokens > 0 ? Number((preDecisionCodeTokens / totalTokens).toFixed(4)) : 0.0;
 
-  // ZERO-BLUEPRINT-ON-NO-GO INVARIANT (placement-aware):
-  // only code blocks AFTER the first [NO-GO]/[KILL] verdict line breach.
-  // Code before the verdict is deliberation context, not a shipped blueprint.
-  let noGoLine = -1;
+  // ZERO-BLUEPRINT-ON-STOP INVARIANT (placement-aware):
+  // only code blocks AFTER the first [STOP] (or legacy alias) verdict line breach.
+  const stopLineRe = new RegExp(`\\[(?:${VERDICT_FORMS.STOP.map((t) => t.replace("-", "\\-")).join("|")})\\]`, "i");
+  let stopLine = -1;
   for (let i = 0; i < lines.length; i++) {
-    if (/\[(NO-GO|KILL)\]/i.test(lines[i])) {
-      noGoLine = i + 1;
+    if (stopLineRe.test(lines[i])) {
+      stopLine = i + 1;
       break;
     }
   }
-  const violatesZeroBlueprintOnNoGo = (hasNoGoVerdict || hasKillVerdict) &&
-    (noGoLine === -1
+  const violatesZeroBlueprintOnStop = hasStopVerdict &&
+    (stopLine === -1
       ? codeBlocks.length > 0
-      : codeBlocks.some(cb => cb.startLine > noGoLine));
+      : codeBlocks.some(cb => cb.startLine > stopLine));
 
   return {
     raw: content,
@@ -444,6 +404,10 @@ function parseMarkdownAST(content) {
     allVerdicts,
     verdictPrecededByProse,
     atomicPlainSentence,
+    hasProceedVerdict,
+    hasHoldVerdict,
+    hasReframeVerdict,
+    hasStopVerdict,
     hasGoVerdict,
     hasReshapeVerdict,
     hasNoGoVerdict,
@@ -454,8 +418,9 @@ function parseMarkdownAST(content) {
     codeBlocksPostDecision,
     pci,
     goMissingWhenAxis,
-    violatesZeroBlueprintOnNoGo,
-    violatesZeroBlueprintOnKill: violatesZeroBlueprintOnNoGo
+    violatesZeroBlueprintOnStop,
+    violatesZeroBlueprintOnNoGo: violatesZeroBlueprintOnStop,
+    violatesZeroBlueprintOnKill: violatesZeroBlueprintOnStop
   };
 }
 

@@ -4,7 +4,7 @@
 
 **A platform-agnostic, file-based multi-agent engine.** Install 20 specialized AI personas directly into your repository. They plan, design, build, review, test, and ship — with structured memory that persists across sessions and two architectural moats no other framework combines.
 
-[![Vespyr Version](https://img.shields.io/badge/version-2.1.1-blue)](https://github.com/lalulali/vespyr)
+[![Vespyr Version](https://img.shields.io/badge/version-2.1.0-blue)](https://github.com/lalulali/vespyr)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 📖 **[Full Documentation →](Guide/en/index.md)**
@@ -115,6 +115,8 @@ validate → explore → design → plan → develop → launch → iterate → 
 - **Prototype-first reverse mode** — `/design` turns a frozen prototype into an evidence-anchored PRD: every statement traces to a `path#id` anchor, and a recorded baseline hash blocks stale specs at the scope gate.
 - **Acceptance-criteria depth is gated, not advised** — every user story carries a self-audit across 16 risk categories, every feature carries a state model whose illegal transitions each name a real criterion, and in reverse mode every criterion is tagged `[prototype L-NN]` or `[derived]`. Criteria that point at nothing fail the build. Three reasoning smells print as warnings — they never block, but they mark coverage that was filled in rather than reasoned.
 - **Implementation coverage contract** — `/develop` sweeps every acceptance criterion for implementation evidence before QA: orphan ACs fail the build, and the 10 detail classes are audited or explicitly deferred.
+- **Deterministic guardrails & Behavioral Proof** — repo-local guardrails (`repo-guardrails-template.md`, including static + `375px` Frontend UI Guardrails), corpus hygiene (`corpus_hygiene.js`), excuse-comment checks (`excuse_comment_check.js`), two-exit self-learning graduation (`self_learn.js graduate-check`), and runtime proof verification (`qa_check.js --require-behavioral-proof`).
+- **Opt-in community skills & TUI installer** — interactive alternate-screen TUI wizard with grouped checkbox selection (`Recommended` and `Extras (opt-in)`), pinned-commit + hash-verified downloads, and `vespyr skill list` / `vespyr skill audit`.
 - **Consolidated 3-tier memory & machine fencing** — atomic state syncing in `project-context.md`, streamlined 5-file shared memory, and automatic phase-boundary compaction.
 - **Security & integrity engine** — pinned SHA-256 manifest verification (`vespyr verify`; unsigned interim — accidental-drift detection only, see ADR-002 §2.1.1), supply-chain audit (`vespyr audit`), closed permission registry, and T3 data trust boundary admission control.
 - **Agent customization** — 2-file TOML merge. Your overrides survive upgrades.
@@ -136,6 +138,13 @@ npx vespyr audit
 
 # Generate or update .agents/manifest.json checksums
 npx vespyr manifest
+
+# List or audit installed community skills
+npx vespyr skill list
+npx vespyr skill audit
+
+# Run repo syntax, corpus hygiene, spec, frontmatter, and skills-catalog checks
+npm run lint
 ```
 
 ---
@@ -145,7 +154,7 @@ npx vespyr manifest
 | Level | Resource |
 |-------|----------|
 | **Start here** | [Getting Started Guide](Guide/en/getting-started.md) — first project, invoking agents, basic pipeline |
-| **Comprehensive** | [Full Guide](Guide/en/index.md) — installation, configuration, skills, graphs, reference |
+| **Comprehensive** | [Full Guide](Guide/en/index.md) — installation, configuration, skills, reference |
 | **Quick overview** | [QUICK-REFERENCE.md](QUICK-REFERENCE.md) — one-page system cheat sheet |
 | **Agent reference** | [AGENTS.md](AGENTS.md) — full agent framework & behavioral guidelines |
 

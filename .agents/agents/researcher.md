@@ -120,7 +120,7 @@ If you do I/O directly outside this table, emit `[DIRECT-IO-JUSTIFIED: {task} be
 - Pricing model research needed
 
 **When to escalate:**
-- Market finding contradicts core product hypothesis → `@founder` (GO/RESHAPE/NO-GO implications)
+- Market finding contradicts core product hypothesis → `@founder` (PROCEED/HOLD/REFRAME/STOP implications)
 - Research requires primary user data (interviews, surveys) → `@user-researcher`
 - Technical feasibility research → `@architect`
 - Market too small or timing wrong → `@founder` (present evidence, let founder decide)

@@ -2,33 +2,14 @@
 /**
  * validation_record_check.js — mechanical gate for /validation-patterns.
  *
- * WHY THIS EXISTS. `/validation-patterns` ships a SKILL.md and a 30-method catalog. It has
- * `match_methods.js` (tested) and a persona delegation that says `@founder` "provides the
- * GO/RESHAPE/NO-GO judgment" — and **no Decision Gate step, no gate script, and no check on the
- * verdict at all.** `grep -rhoE "[a-z_]+_check\.js"` over its directory returns nothing, and there is
- * no markdown template: the artifact is written from a five-line prose instruction.
- *
- * The instruction prose is not optional decoration. Step 3 says the design must:
- *
- *   - define the test          (what will you do?)
- *   - define the signal        (what result validates the hypothesis?)
- *   - define the duration and sample size
- *   - identify confounds and edge cases
- *
- * Nothing enforces any of the four, and the second one is the serious one. **A validation that
- * defines only what success looks like is a validation that cannot fail** — and a verdict reached by
- * a test that cannot fail is not a judgement, it is a preference. That is the same defect family as
- * `research-plan`'s `{goal} — falsifiable? Yes/No`, and it is the one this gate exists to close.
- *
- * What is checked: the record exists, is dated, and carries no unfilled placeholders; the hypothesis
+ * Checks: the record exists, is dated, and carries no unfilled placeholders; the hypothesis
  * is stated; the method is exactly one of the 30 in `methods.csv`; the signal is defined in BOTH
- * directions — what validates AND what invalidates; a duration or sample size is stated with a
+ * directions (what validates AND what invalidates); a duration or sample size is stated with a
  * number; at least one confound or alternative explanation is named; and the verdict is present and
- * from the declared set `GO` / `RESHAPE` / `NO-GO`.
+ * from the declared set `PROCEED` / `HOLD` / `REFRAME` / `STOP`.
  *
  * What is NOT checked: whether the test is a good test, whether the signal is the right signal,
- * whether the confounds were the right confounds, or whether the verdict is correct. Those need a
- * researcher. This gate stops a validation that was never designed from reading as one that was.
+ * whether the confounds were the right confounds, or whether the verdict is correct.
  *
  * Exit 0 = conformant · 1 = failures · 2 = usage/IO error (fail-closed).
  */
@@ -38,8 +19,11 @@
 const fs = require('fs');
 const path = require('path');
 
-/** The verdict vocabulary, declared in the skill's persona delegation. A closed set. */
-const VERDICTS = ['GO', 'RESHAPE', 'NO-GO'];
+const {
+  DECISION_VERDICTS: VERDICTS,
+  DECISION_TOKEN_PATTERN,
+  normalizeDecisionVerdict: normalizeVerdict,
+} = require('./lib/verdicts');
 
 /**
  * What would VALIDATE the hypothesis. Phrase-based, not enumerated: an enumerated list rejects the
@@ -193,8 +177,7 @@ function readMethods(catalogPath) {
  *
  * `**Confounds.** none` matched the confound check because the word "Confounds" is in its own
  * vocabulary — a field named after the thing you are looking for counted as an instance of it. This
- * is the third instance of this shape this session (first `## Tension` in brainstorming_session_check,
- * then `[VALIDATION]` / `[RESHAPE]` as placeholders above, now this), which says the pattern is the
+ * Matches a heading or label without capturing prose inside the same line.
  * defect: a vocabulary is not evidence, and a label is not substance.
  */
 function stripLabels(text) {
@@ -221,15 +204,8 @@ function check(text, methods) {
   const notes = [];
 
   // ---- record hygiene --------------------------------------------------------------------------
-  // This skill's OWN declared markers are excluded from placeholder detection.
-  //
-  // The `\[\[A-Z][^\]]{2,}\]` pattern matches `[VALIDATION]` — the very record marker the skill's
-  // format mandates — and `[RESHAPE]`, one of its own verdict tokens. Two rules in one gate
-  // contradicting each other, so no conformant record could exist. This is now the THIRD time in this
-  // session that a gate's declared vocabulary has tripped its own detector (first `[RESHAPE]` in
-  // brainstorming_session_check.js, then `TBD` as a severity value in discovery_canvas_check.js),
-  // which says the pattern is the defect and not the coincidence.
-  const OWN_MARKERS_RE = /^\[?(?:VALIDATION|GO|RESHAPE|NO-GO)\]?$/i;
+  // Exclude the skill's own declared markers from placeholder detection.
+  const OWN_MARKERS_RE = new RegExp(`^\\[?(?:VALIDATION|${DECISION_TOKEN_PATTERN})\\]?$`, 'i');
   const ph = text.split('\n').map((line, i) => {
     const m = line.match(/\{\{?[a-z][^}]*\}?\}|\[[A-Za-z][^\]]{2,}\]|<[a-z][a-z _-]{2,}>|\b(?:TBD|TODO|FIXME|XXX)\b/i);
     if (!m) return null;
@@ -409,15 +385,14 @@ function check(text, methods) {
     );
   }
   // ---- the verdict -------------------------------------------------------------------------------
-  // Declared in the persona delegation, with no gate step anywhere in the skill.
-  const verdicts = text.match(/\[?\b(GO|RESHAPE|NO-GO)\b\]?/gi) || [];
-  // Strip the brackets a verdict may carry: `` `[RESHAPE]` `` matched `[RESHAPE]` and was then
-  // compared against the bare word, so a perfectly conformant verdict was read as out-of-set.
-  const verdict = verdicts.length ? verdicts[0].toUpperCase().replace(/[[\]`]/g, '') : null;
+  // Canonical 4-state Decision Gate tokens plus read-only legacy aliases via lib/verdicts.js.
+  const verdicts = text.match(new RegExp(`\\[?\\b(${DECISION_TOKEN_PATTERN})\\b\\]?`, 'gi')) || [];
+  const rawVerdict = verdicts.length ? verdicts[0].toUpperCase().replace(/[[\]`]/g, '') : null;
+  const verdict = rawVerdict ? normalizeVerdict(rawVerdict) : null;
   if (!verdict) {
     failures.push(
-      'No verdict. The persona delegation says `@founder` "provides the GO/RESHAPE/NO-GO judgment" ' +
-      '— and there is no Decision Gate step and no check anywhere in this skill that it happened.'
+      'No verdict. The persona delegation says `@founder` "provides the PROCEED/HOLD/REFRAME/STOP judgment" ' +
+      '— add a bracketed verdict line (`[PROCEED]`, `[HOLD]`, `[REFRAME]`, or `[STOP]`).'
     );
   } else if (!VERDICTS.includes(verdict)) {
     failures.push(`The verdict \`[${verdict}]\` is not one of ${VERDICTS.map((v) => `\`[${v}]\``).join(', ')}.`);
@@ -463,7 +438,7 @@ const USAGE = `Usage: node .agents/scripts/validation_record_check.js check \\
 Checks: no unfilled placeholders and a date; a stated hypothesis; a method that EXISTS in the
 30-method catalog (exact); the signal defined in BOTH directions — what validates AND what
 invalidates, because a test that cannot fail is not a test; a duration or sample size with a number;
-a named confound or alternative explanation; and a verdict from the declared GO/RESHAPE/NO-GO set.
+a named confound or alternative explanation; and a verdict from the declared PROCEED/HOLD/REFRAME/STOP set.
 
 Exit 0 = conformant · 1 = failures · 2 = usage/IO error (fail-closed).`;
 

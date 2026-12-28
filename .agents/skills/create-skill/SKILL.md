@@ -107,7 +107,7 @@ An agent given the reason behind a rule can apply it to a case the author never 
 given a bare `ALWAYS` cannot. **If you find yourself writing `ALWAYS` or `NEVER` in capitals, or
 reaching for a rigid structure, treat it as a yellow flag** — reframe and explain what the rule is for.
 
-The exception is a genuinely closed set: `[GO]` / `[RESHAPE]` / `[NO-GO]` are the vocabulary, and
+The exception is a genuinely closed set: `[PROCEED]` / `[HOLD]` / `[REFRAME]` / `[STOP]` are the vocabulary, and
 listing them is not barking, it is defining.
 
 ### What not to include

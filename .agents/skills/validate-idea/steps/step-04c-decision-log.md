@@ -30,28 +30,22 @@ Prioritize writing when:
 - A branch had a 🔴 score that was resolved
 - A cross-branch contradiction was reconciled
 - A premise was confirmed or rejected
-- The validation verdict (`[GO]` / `[RESHAPE]` / `[NO-GO]`) was affirmed or changed
+- The validation verdict (`[PROCEED]` / `[HOLD]` / `[REFRAME]` / `[STOP]`) was affirmed or changed
 
 ## Cardinality
 At least one decision per 🔴 branch. At least one decision per contradiction found.
 
 ## Verdict reaffirmation
 
-Validate mode must **re-emit the plain sentence and one bracketed verdict card** — it never leaves
-the prior verdict as prose, and never leaves the card without its plain sentence. Depth scales with
-the stakes of the original call (`.agents/references/vespyr-dna.md` §Card depth scales with stakes).
+Validate mode must **re-emit the plain sentence, concrete rationale, and one `VERDICT: [...]` line** —
+it never leaves the prior verdict as bare prose (`.agents/references/vespyr-dna.md` §Decision Gate).
 
-- **Unchanged, high stakes:** "Still good — nothing new contradicts the original call." then
-  `VERDICT: [GO] — When: NOW` / `Audited:` / `Survived: everything` / `Because: <evidence>` / `Next:`.
-- **Unchanged, low stakes:** "Still good — nothing new contradicts the original call." then
-  `VERDICT: [GO] — When: NOW`.
-- **Changed:** state the new plain sentence ("The problem is real; this mechanism isn't — keep the
-  why, replace the how."), then `VERDICT: [RESHAPE]` / `Survived: the need, not the mechanism`, then
-  name the specific branch evidence that forced the change (branch number + score + finding).
+- **Unchanged:** "Still holds — nothing new contradicts the original call." + rationale, then `VERDICT: [PROCEED]`.
+- **Changed:** state the new plain sentence ("Keep the problem, change the approach."), name the specific branch evidence that forced the change, then `VERDICT: [REFRAME]`.
 
-**A `[NO-GO]` reaffirmed or newly issued obeys the same ban as create mode** (`step-06a`): the
-No-Go Autopsy is the only legal body. Do not append options, architecture, or a "smaller version we
-could still build" to a brief being closed as `[NO-GO]`.
+**A `[STOP]` reaffirmed or newly issued obeys the same ban as create mode** (`step-06a`): the
+Stop Autopsy is the only legal body. Do not append options, architecture, or a "smaller version we
+could still build" to a brief being closed as `[STOP]`.
 
 ## Output
 Decisions persisted to `active-decisions.md`. Verdict reaffirmed or revised with rationale.

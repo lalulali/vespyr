@@ -55,19 +55,23 @@ function labeledValues(text, pattern) {
 
 /**
  * Parse the verdict from a sign-off. An unbracketed sentence is never a verdict.
- * The frontmatter placeholder `"GO | CONDITIONAL | NO-GO"` is ignored unless it
+ * The frontmatter placeholder `"PROCEED | HOLD | STOP"` is ignored unless it
  * was replaced with a single real verdict.
  */
+const { normalizeDecisionVerdict: normalizeQaToken } = require('./lib/verdicts.js');
+
 function parseVerdict(text) {
   const candidates = [];
   const bracketed = verdictOf(text);
   if (bracketed && VERDICTS.has(bracketed)) candidates.push(bracketed);
 
   for (const v of labeledValues(text, /^\s*(?:\*\*)?verdict(?:\*\*)?\s*:\s*(.+)$/im)) {
-    if (VERDICTS.has(v)) candidates.push(v);
+    const nv = normalizeQaToken(v);
+    if (VERDICTS.has(nv)) candidates.push(nv);
   }
   for (const v of labeledValues(text, /release\s+recommendation\s*[::]\s*(.+)/i)) {
-    if (VERDICTS.has(v)) candidates.push(v);
+    const nv = normalizeQaToken(v);
+    if (VERDICTS.has(nv)) candidates.push(nv);
   }
 
   const unique = [...new Set(candidates)];
@@ -77,7 +81,7 @@ function parseVerdict(text) {
 }
 
 function parseReportVerdict(text) {
-  const values = labeledValues(text, /release\s+recommendation\s*[::]\s*(.+)/i);
+  const values = labeledValues(text, /release\s+recommendation\s*[::]\s*(.+)/i).map(normalizeQaToken);
   const verdicts = values.filter((v) => VERDICTS.has(v));
   if (verdicts.length === 1) return verdicts[0];
   if (values.length === 0) {
@@ -243,7 +247,7 @@ function checkQA(options = {}) {
   // T-GATE-2: parse the recommendation; never regex a sentence into a verdict.
   const parsed = parseVerdict(signoffText);
   if (parsed.error) {
-    failures.push(`qa-signoff.md recommendation is ${parsed.error}. Write exactly one bracketed VERDICT: [GO], [CONDITIONAL] or [NO-GO].`);
+    failures.push(`qa-signoff.md recommendation is ${parsed.error}. Write exactly one bracketed VERDICT: [PROCEED], [HOLD] or [STOP].`);
   }
   const recommendation = parsed.verdict;
 
@@ -281,16 +285,16 @@ function checkQA(options = {}) {
     failures.push(`qa-signoff.md Mode is ${mode || 'missing'}; it must be exactly M1, M2 or M3. Solo-mode sign-offs are invalid.`);
   }
 
-  // T-GATE-7: NO-GO is a verdict, not a completion.
-  if (recommendation === 'NO-GO') {
-    failures.push('qa-signoff.md verdict is [NO-GO]. Fix the findings and re-run QA; a NO-GO cannot complete a cycle.');
+  // T-GATE-7: STOP is a verdict, not a completion.
+  if (recommendation === 'STOP') {
+    failures.push('qa-signoff.md verdict is [STOP]. Fix the findings and re-run QA; a [STOP] cannot complete a cycle.');
   }
 
   // T-GATE-9: an unfilled conditions table is not a condition list.
-  if (recommendation === 'CONDITIONAL') {
+  if (recommendation === 'HOLD') {
     const section = conditionsSection(signoffText);
     if (/\{[^{}\n]+\}|YYYY-MM-DD/.test(section)) {
-      failures.push('qa-signoff.md [CONDITIONAL] still has unsubstituted template placeholders in its Conditions table. Name each condition with a real owner and date.');
+      failures.push('qa-signoff.md [HOLD] still has unsubstituted template placeholders in its Conditions table. Name each unblock condition with a real owner and date.');
     }
   }
 

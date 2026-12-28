@@ -23,15 +23,19 @@ describe('Vespyr Core DNA & Anti-Sycophancy Invariants', () => {
 
   it('vespyr-dna.md defines the two Verdict Gates, companion invariants, and Functional Sycophancy prohibition', () => {
     const content = fs.readFileSync(dnaPath, 'utf8');
+    const glossary = fs.readFileSync(path.join(rootDir, '.agents', 'references', 'glossary.md'), 'utf8');
     assert.ok(content.includes('Prohibition of "Functional Sycophancy"'), 'Must define functional sycophancy ban');
     assert.ok(content.includes('### The Mandatory Verdict Gates'), 'Must define the two-gate section');
-    assert.ok(content.includes('#### Decision Gate — ideas, proposals, designs, stack selections'), 'Must define Decision Gate scope');
+    assert.ok(content.includes('#### Decision Gate — commitment calls'), 'Must define Decision Gate scope');
+    assert.ok(content.includes('Exploration vs Commitment'), 'Must define the exploration vs commitment split');
     assert.ok(content.includes('#### Review Gate — claims about existing state'), 'Must define Review Gate scope');
-    assert.ok(content.includes('ZERO-BLUEPRINT-ON-NO-GO INVARIANT'), 'Must define zero blueprint on no-go');
-    assert.ok(content.includes('Legacy vocabulary'), 'Must map the superseded PASS/PIVOT/KILL tokens');
-    assert.ok(content.includes('Axis 2 — When does it act?'), 'Must define the When: axis');
+    assert.ok(content.includes('ZERO-BLUEPRINT-ON-STOP INVARIANT'), 'Must define zero blueprint on stop');
     assert.ok(content.includes('ZERO-CONSUMPTION-ON-FALSIFIED INVARIANT'), 'Must define zero consumption on falsified');
     assert.ok(content.includes('Mandatory 3-Question Invariant Test'), 'Must define 3-question invariant test');
+    const LEGACY_RE = /\[(?:GO|RESHAPE|NO-GO|PASS|PIVOT|KILL|CONDITIONAL)\]/;
+    assert.ok(!LEGACY_RE.test(content), 'vespyr-dna.md must contain zero retired decision tokens');
+    assert.ok(!LEGACY_RE.test(glossary), 'glossary.md must contain zero retired decision tokens');
+    assert.ok(!/Audited\s*:|Survived\s*:|Because\s*:/.test(content), 'vespyr-dna.md must not mandate the dropped 5-field card');
   });
 
   it('vespyr-dna.md defines DNA 6 Presentation & Structured Output Standards', () => {

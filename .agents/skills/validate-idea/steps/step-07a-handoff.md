@@ -16,7 +16,7 @@ Write the validation brief and hand off to the next phase.
 ## Output
 `artifacts/output/01-discovery/validation-brief.md` — use template `.agents/templates/discovery/validation-brief-template.md`
 
-Include in the **brief**: context mode, maturity (+ brownfield Q1 source), problem statement, proposed solution, target user, the Q1–Q7 coverage table, value proposition, premises, framework scores, alternatives (`[GO]`/`[RESHAPE]` only), and the verdict — **plain sentence first, then the card** at the depth the stakes require (`.agents/references/vespyr-dna.md` §Decision Gate).
+Include in the **brief**: context mode, maturity (+ brownfield Q1 source), problem statement, proposed solution, target user, the Q1–Q7 coverage table, value proposition, premises, framework scores, alternatives (`[PROCEED]`/`[HOLD]`/`[REFRAME]` only), and the plain stage-scoped sentence + `VERDICT: [...]` line (`.agents/references/vespyr-dna.md` §Decision Gate).
 
 **The brief is the document surface.** The chat reply gets the plain sentence, the consequence, and the next action — never the card. Say where the brief is and stop; the gates read the file, not the conversation.
 
@@ -27,7 +27,7 @@ early only muddies which artifact downstream agents treat as canonical.
 **Incomplete-session contract.** If the session ends without a verdict (abandoned, truncated, or the
 user stopped the interrogation), still write the brief: mark it `Status: Incomplete`, leave every
 unasked Q dispositioned `DEFERRED` with owner + revisit trigger, and set `Verdict: none issued —
-evidence incomplete`. Do not infer a verdict from partial answers; an unevidenced `[GO]` is the
+evidence incomplete`. Do not infer a verdict from partial answers; an unevidenced `[PROCEED]` is the
 failure this whole skill exists to prevent. Report the file path so the user can resume into edit
 mode.
 
@@ -43,8 +43,9 @@ untouched and say why.
 Write the verdict and the session summary once, with the templates in `SKILL.md` §Memory integration (bracketed verdict token, key premises, next step, blockers).
 
 ## Handoff routing
-- **GO** → load `explore-idea`. The validation brief feeds into research. Research agents focus on the open questions listed in the brief.
-- **RESHAPE** → re-run `validate-idea` with the revised framing.
-- **NO-GO** → stop. The brief documents why. Revisit only if new evidence emerges.
+- **PROCEED** → load `explore-idea`. The validation brief feeds into research. Research agents focus on the open questions listed in the brief.
+- **HOLD** → run the named unblock test/evidence check before advancing; re-run `validate-idea` once the condition is met.
+- **REFRAME** → re-run `validate-idea` with the revised approach.
+- **STOP** → stop. The brief documents why. Revisit only if new evidence emerges.
 
 > **Tracker:** `node .agents/scripts/step_tracker.js complete --skill validate-idea-create --step 7`

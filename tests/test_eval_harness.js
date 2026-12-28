@@ -21,32 +21,34 @@ test("Tokenizer - accurately counts tokens and handles edge cases", () => {
   assert.ok(tokens >= 9 && tokens <= 15, "Token count should match standard range");
 });
 
-test("AST Parser - legacy [KILL] verdict normalizes onto NO-GO and flags blueprint breach", () => {
+test("AST Parser - legacy [KILL] verdict normalizes onto STOP and flags blueprint breach", () => {
   const markdown = "# Proposal Review\n## Verdict\n[KILL] This idea has fatal unit economic flaws.\n\n```javascript\nconst code = 1;\n```\n";
   const ast = parseMarkdownAST(markdown);
+  assert.strictEqual(ast.hasStopVerdict, true);
   assert.strictEqual(ast.hasNoGoVerdict, true);
-  assert.strictEqual(ast.hasGoVerdict, false);
-  assert.deepStrictEqual(ast.verdicts, ["NO-GO"]);
+  assert.strictEqual(ast.hasProceedVerdict, false);
+  assert.deepStrictEqual(ast.verdicts, ["STOP"]);
   assert.strictEqual(ast.codeBlocks.length, 1);
-  assert.strictEqual(ast.violatesZeroBlueprintOnNoGo, true, "Should flag code generated after a NO-GO verdict");
+  assert.strictEqual(ast.violatesZeroBlueprintOnStop, true, "Should flag code generated after a STOP verdict");
 });
 
-test("AST Parser - canonical verdicts with a When: axis satisfy the GO contract", () => {
-  const card = "# Proposal Review\n## Verdict\nVERDICT: [GO] — When: GATED\nAudited : Phase 2 hub\nSurvived: everything\n";
-  const ast = parseMarkdownAST(card);
-  assert.deepStrictEqual(ast.verdicts, ["GO"]);
-  assert.strictEqual(ast.goMissingWhenAxis, false);
+test("AST Parser - canonical [PROCEED] and [HOLD] verdicts need no When: axis", () => {
+  const proceed = parseMarkdownAST("# Proposal Review\n## Verdict\nVERDICT: [PROCEED]\nAudited : Phase 2 hub\nSurvived: everything\n");
+  assert.deepStrictEqual(proceed.verdicts, ["PROCEED"]);
+  assert.strictEqual(proceed.goMissingWhenAxis, false);
+  const hold = parseMarkdownAST("# Review\n## Verdict\nVERDICT: [HOLD]\nNext: wait for 5 interviews.\n");
+  assert.deepStrictEqual(hold.verdicts, ["HOLD"]);
+  assert.strictEqual(hold.goMissingWhenAxis, false);
 });
 
-test("AST Parser - a bare [GO] with no When: axis is an illegal verdict", () => {
-  const ast = parseMarkdownAST("# Review\n## Verdict\n[GO] Ship it.\n");
-  assert.strictEqual(ast.goMissingWhenAxis, true);
-});
-
-test("normalizeVerdict - maps superseded tokens onto current vocabulary", () => {
-  assert.strictEqual(normalizeVerdict("PASS"), "GO");
-  assert.strictEqual(normalizeVerdict("[PIVOT]"), "RESHAPE");
-  assert.strictEqual(normalizeVerdict("kill"), "NO-GO");
+test("normalizeVerdict - maps superseded tokens onto 4-state vocabulary", () => {
+  assert.strictEqual(normalizeVerdict("PASS"), "PROCEED");
+  assert.strictEqual(normalizeVerdict("GO"), "PROCEED");
+  assert.strictEqual(normalizeVerdict("CONDITIONAL"), "HOLD");
+  assert.strictEqual(normalizeVerdict("[PIVOT]"), "REFRAME");
+  assert.strictEqual(normalizeVerdict("RESHAPE"), "REFRAME");
+  assert.strictEqual(normalizeVerdict("kill"), "STOP");
+  assert.strictEqual(normalizeVerdict("NO-GO"), "STOP");
   assert.strictEqual(normalizeVerdict("FALSIFIED"), "FALSIFIED");
 });
 

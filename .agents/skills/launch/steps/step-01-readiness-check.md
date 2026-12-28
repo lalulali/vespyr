@@ -23,18 +23,15 @@ node .agents/scripts/launch_readiness_check.js check --root . --require-readines
 
 Always pass `--scan-allowlist` when the repo has a reviewed allowlist: without it the gate can never pass there, and omitting it is fail-closed (an unfiltered scan finds more, never fewer). The scan result moves as the allowlist and the code change, so re-run it rather than quote an old count.
 
-`/launch` had **no mechanical gate at all** until now, and two of its checklist items were
-unfalsifiable. This gate exists to make them falsifiable:
+This gate checks the falsifiable launch prerequisites:
 
-- `qa-signoff.md` is present and carries a bracketed `GO`/`CONDITIONAL` verdict, with every
-  CONDITIONAL condition carrying an owner and a date.
+- `qa-signoff.md` is present and carries a bracketed `[PROCEED]`/`[HOLD]` verdict, with every
+  `[HOLD]` condition carrying an owner and a date.
 - `release-readiness.md` contains a complete UTTERLY SATISFIED team gate: every active reviewer
   `SATISFIED`, every `CHANGES REQUESTED`/`BLOCKED` resolved, every `NOT ACTIVATED` carrying a
   specific out-of-scope reason.
-- `go-nogo-decision.md` exists and states a verdict.
-- **`security-scan.js` is clean.** It was invoked by zero skills before this — a real scanner
-  with 11 rules including `INJ-SECRET`, and nothing in the pipeline called it. A hardcoded
-  credential is not a checklist row; it is an incident.
+- `go-nogo-decision.md` exists and states a verdict (`[PROCEED]` / `[HOLD]` / `[STOP]`).
+- **`security-scan.js` is clean.** A hardcoded credential is a release blocker, not a checklist note.
 
 **A scanner failure is never a pass.** Exit 2 is fail-closed, and the gate reports it as a
 failure rather than as "no findings". Absence of a rule table is reported, never assumed clean.
@@ -124,8 +121,8 @@ generates the legal document set. Do not duplicate it here.
 - Define rollback criteria (what triggers a rollback, who decides)
 - Confirm stakeholder notification plan
 
-**Gate:** PM must confirm GO. If NO-GO, document the blocking issue and resolve before retrying. Both `@product-manager` and `@tech-lead` must agree.
-The PM must not confirm GO while any active agent is `CHANGES REQUESTED` or `BLOCKED`, or while the UTTERLY SATISFIED team gate is incomplete.
+**Gate:** PM must confirm `[PROCEED]`. If `[STOP]`, document the blocking issue and resolve before retrying. If `[HOLD]`, confirm every unblock condition has an owner and date. Both `@product-manager` and `@tech-lead` must agree.
+The PM must not confirm `[PROCEED]` while any active agent is `CHANGES REQUESTED` or `BLOCKED`, or while the UTTERLY SATISFIED team gate is incomplete.
 
 ## Outputs
 - `artifacts/output/06-launch/release-readiness.md` — use template `.agents/templates/launch/release-readiness-template.md`

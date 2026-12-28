@@ -1,39 +1,17 @@
 #!/usr/bin/env node
 /**
- * brainstorming_session_check.js — mechanical gate for /brainstorming.
+ * brainstorming_session_check.js — lightweight Honesty Check gate for /brainstorming.
  *
- * WHY THIS EXISTS. `/brainstorming` is one of the more mature skills in this repo — it has a real
- * Decision Gate, a two-surface rule, mandatory routing, a 60-method catalog and a tested
- * `match_methods.js`. Everything it declares is declared in prose, and `grep -c _check.js` over its
- * files returns zero: **nothing checks any of it.** The session artifact it names is written from a
- * paragraph of instructions with no template.
- * Three of its own rules are the shape this repo has been repairing all session:
+ * `/brainstorming` is an exploration skill (no formal Decision Gate card). This script checks:
+ *   1. The artifact exists, carries a `**Date:**`, and has no unfilled template placeholders.
+ *   2. It states a substantive sharpened topic (Step 1).
+ *   3. It names a method that actually exists in `methods.csv`.
+ *   4. Honesty Check: the substance sections record at least one concrete tension, risk, trade-off,
+ *      or open question — OR an auditable declaration of what was checked and not found.
+ *   5. It records `## Key Ideas`, `## Decisions`, `## Open Questions`, and a `**Suggested Next Step:**`.
  *
- *   1. **The anti-sycophancy gate is self-certified.** Step 3 says: "if every generated idea is
- *      positive or agreeable — zero tension, zero risk, zero objection…" — that is a judgement the
- *      agent makes about its own output, in the same field it fills in. It is also mechanically
- *      detectable from the session record: either the record contains a tension, a risk, an open
- *      question or an objection, or it does not. Gating it on the RECORD rather than the agent's word
- *      is the whole point, and it is the same repair F-13 demanded for `discovery_canvas_check.js`.
- *
- *   2. **The Decision Gate's machine record is unchecked.** Step 4 defines a closed verdict
- *      vocabulary — `[GO]`, `[RESHAPE]`, `[NO-GO]` — and nothing verifies the artifact carries one,
- *      or that it is from that set. A session with a missing or misspelled verdict reads as delivered.
- *
- *   3. **Routing can contradict the verdict it came from.** Step 4b is emphatic: "The gate verdict
- *      locks FIRST — route from the locked verdict, never reshape the verdict to earn a panel." That
- *      is a consistency property between two fields in one document, and it is checkable: a record
- *      with verdict `[NO-GO]` and a route of "roundtable" contradicts the skill's own rule that
- *      `[NO-GO]` gets "archive + ledger. No build or follow-up routing".
- *
- * What is checked: the artifact exists, carries a Date and no unfilled placeholders; it states the
- * sharpened topic; it names a method that actually exists in `methods.csv`; it carries a valid
- * bracketed verdict from the declared set; the machine record carries the bracketed token (the
- * two-surface rule); the record carries at least one tension, risk, open question or objection (the
- * anti-sycophancy gate); and the recorded route is consistent with the recorded verdict.
- *
- * What is NOT checked: whether the ideas are any good, whether the method was applied correctly,
- * whether the verdict is right, or whether the session was worth having. Those need a human.
+ * What is NOT checked: whether the ideas are good, whether the method was applied well, or whether
+ * the session was worth having. Those remain human judgments.
  *
  * Exit 0 = conformant · 1 = failures · 2 = usage/IO error (fail-closed).
  */
@@ -44,18 +22,8 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 
-/** The declared verdict vocabulary, from Step 4. A closed set — nothing here is a judgement. */
-const VERDICTS = ['GO', 'RESHAPE', 'NO-GO'];
-
-/** Routes Step 4b permits for each verdict. `null` means "no routing permitted at all". */
-const ROUTES_FOR = {
-  GO: ['roundtable', 'grill-me'],
-  RESHAPE: ['roundtable', 'grill-me'],
-  'NO-GO': [],
-};
-
 /**
- * Tension vocabulary, for the anti-sycophancy gate.
+ * Tension vocabulary, for the Honesty Check.
  *
  * Deliberately broad and phrase-based rather than an enumerated list. An enumerated list of risk
  * words has failed repeatedly in this repo — it rejects the honest phrasing nobody thought of, and
@@ -160,14 +128,10 @@ function failClosed(msg, jsonMode) {
 /**
  * Unfilled template markers.
  *
- * The verdict tokens are EXCLUDED, and failing to exclude them is a real bug this run caught: the
- * `\[[a-z][^\]]{2,}\]` pattern is case-insensitive, so it flagged `[RESHAPE]` — the skill's own
- * declared verdict vocabulary — as an unfilled `{placeholder}`. Two rules in one gate contradicting
- * each other, with no document able to satisfy both. Same class as the `TBD` severity clash in
- * `discovery_canvas_check.js`: a vocabulary the gate itself defines must never trip the gate's own
- * detector.
+ * Exclude declared verdict tokens from unfilled-placeholder detection.
  */
-const VERDICT_TOKEN_RE = /^\[(?:GO|RESHAPE|NO-GO)\)?\]$/i;
+const { DECISION_TOKEN_PATTERN } = require('./lib/verdicts');
+const VERDICT_TOKEN_RE = new RegExp(`^\\[(?:${DECISION_TOKEN_PATTERN})\\)?\\]$`, 'i');
 // The SPC marker is the skill's OWN declared vocabulary — Step 3 mandates exactly one before the
 // Step-4 write. The placeholder pattern is case-insensitive and matched `[SPC: inversion-applied]`,
 // so saving the required marker failed the gate that requires it. Blind run 13 (@qa-engineer):
@@ -369,25 +333,8 @@ function check(text, methods) {
     }
   }
 
-  // ---- the Decision Gate machine record -------------------------------------------------------
-  // The centre of the artifact. A closed vocabulary, so this is mechanical and cannot over-fit.
-  const verdicts = text.match(/\[(GO|RESHAPE|NO-GO)\]/gi) || [];
-  const verdict = verdicts.length ? verdicts[0].toUpperCase().replace(/[[\]]/g, '') : null;
-  if (!verdict) {
-    failures.push(
-      'No bracketed verdict in the machine record. Step 4 defines a closed set — ' +
-      `\`[GO]\`, \`[RESHAPE]\`, \`[NO-GO]\` — and a session with no verdict is not a gated session, it is ` +
-      'a chat log.'
-    );
-  } else if (!VERDICTS.includes(verdict)) {
-    failures.push(`The verdict \`[${verdict}]\` is not one of ${VERDICTS.map((v) => `\`[${v}]\``).join(', ')}.`);
-  }
-
-  // Two surfaces, enforced on the ARTIFACT: the machine record must carry the bracket, and the plain
-  // sentence must be present too. Step 4: "the machine record — plain sentence, then the bracketed…"
-  if (verdict && !/^\s*\*\*(?:Verdict|Gate|Decision)\b/im.test(text) && !/Gate:/im.test(text)) {
-    notes.push('The machine record carries no labelled verdict field; the bracket was found loose in prose.');
-  }
+  // Remove the old formal Decision Gate requirement: /brainstorming is an exploration skill
+  // ending with an Honesty Check + Suggested Next Step.
 
   // ---- the anti-sycophancy gate, on the RECORD -------------------------------------------------
   // Step 3 asks the agent to judge its own output: "if every generated idea is positive or agreeable
@@ -446,11 +393,7 @@ function check(text, methods) {
     if (inSelfAssessment(l)) return false;
     return TENSION_RE.test(l) || LABELLED_TENSION.test(l) || /\?/.test(l);
   });
-  const tensionWords = text.split('\n')
-    .flatMap((l) => words(l))
-    .filter((w) => /^(?:go|reshape|no-go)$/i.test(w)).length;
-  void tensionWords;
-  // FIXED AFTER THE RULE IT CREATED. The first version REQUIRED a tension, which meant a session
+  // A session may record no tension only by declaring WHAT IT LOOKED FOR and did not find.
   // that honestly found none had to write a fabricated "Risk:" to pass — the F-13 defect with the
   // sign flipped. A gate that rewards invention is worse than no gate, whichever direction it
   // invents in.
@@ -492,70 +435,14 @@ function check(text, methods) {
     }
   }
 
-  // ---- routing must be consistent with the verdict --------------------------------------------
-  // Step 4b: "The gate verdict locks FIRST — route from the locked verdict, never reshape the verdict
-  // to earn a panel." A `[NO-GO]` session that routes to roundtable contradicts it outright.
-  if (verdict) {
-    const permitted = ROUTES_FOR[verdict] || [];
-    const routeField = (String(text).match(/^\s*[-*]?\s*\*{0,2}(?:Route|Routed to|Next)\*{0,2}\s*:?\s*\*{0,2}\s*(.+)$/im) || [])[1];
-    const route = (routeField !== undefined ? routeField : '').toLowerCase();
-    if (verdict === 'NO-GO' && /round[- ]?table|grill[- ]?me/i.test(route)) {
-      failures.push(
-        `The verdict is \`[NO-GO]\` but the route is "${route}". Step 4b says \`[NO-GO]\` gets "archive + ` +
-        'ledger. No build or follow-up routing" — routing a dead idea to a panel is reshaping the verdict ' +
-        'to earn a discussion.'
-      );
-    }
-    // A GO/RESHAPE with NO route at all used to pass, because the check was gated on `route` being
-    // truthy. Blind run 13 (@code-reviewer, BLOCKING): "a throwaway GO record with no `**Route:**`
-    // field passed the public gate with exit 0". Step 4b makes routing mandatory on GO/RESHAPE, so
-    // the absence of the field is the failure, not a reason to skip the check.
-    if (verdict !== 'NO-GO' && !route) {
-      failures.push(
-        `The verdict is \`[${verdict}]\` and there is no \`**Route:**\` field. Step 4b makes routing ` +
-        'mandatory on GO and RESHAPE — a gated idea with nowhere to go is a decision nobody acts on.'
-      );
-    }
-    if (verdict !== 'NO-GO' && route && !permitted.some((p) => route.includes(p))) {
-      failures.push(
-        `The verdict is \`[${verdict}]\` but the route is "${route}", which is not one of the routes Step 4b ` +
-        `permits (${permitted.join(' or ')}). If the route was overridden, log it in the declared format: ` +
-        '`[ROUTING-OVERRIDE: default -> chosen -- reason]`.'
-      );
-    }
-    // Overrides must be declared, not silent.
-    const overrides = text.match(/\[ROUTING-OVERRIDE:[^\]]*\]/gi) || [];
-    if (overrides.length) {
-      const malformed = overrides.filter((o) => !/default\s*->\s*[^-]+--\s*\S+/.test(o));
-      if (malformed.length) {
-        failures.push(
-          `${malformed.length} routing override(s) are malformed — each must name the default, the chosen ` +
-          `route, and a reason: ${malformed.slice(0, 2).map((o) => o.slice(0, 50)).join(' | ')}.`
-        );
-      }
-    }
-  }
-
-  // ---- the SPC marker: the skill's own step-completion rule -------------------------------------
-  // Step 3 says: "Every session MUST emit exactly one marker line before the Step-4 write" and
-  // "A Step-4 write without the marker fails step completion." Nothing checked it. Blind run 13
-  // (@architect, @qa-engineer) found the gate passing records with no marker at all while enforcing
-  // a prose proxy for tension instead.
-  //
-  // Exactly one, because the skill says exactly one: two markers means two sessions' worth of
-  // claims in one record, and neither is attributable.
-  const spcMarkers = (text.match(/^\s*\[SPC:\s*[^\]]+\]\s*$/gim) || []);
-  if (spcMarkers.length === 0) {
+  // ---- Suggested Next Step (exploration wrap-up) ----------------------------------------------
+  const nextField = (String(text).match(/^\s*[-*]?\s*\*{0,2}(?:Suggested Next Step|Next Step|Route|Routed to|Next)\*{0,2}\s*:?\s*\*{0,2}\s*(.+)$/im) || [])[1];
+  const nextStep = (nextField || '').trim();
+  if (!nextStep) {
     failures.push(
-      'No `[SPC: …]` marker. Step 3 requires exactly one before the Step-4 write — ' +
-      '`[SPC: inversion-applied]`, `[SPC: rosy-absent — <cited bullet>]`, or ' +
-      '`[SPC: skipped — <one of the closed taxonomy>]`. A session that records its anti-sycophancy ' +
-      'disposition nowhere has not recorded it.'
-    );
-  } else if (spcMarkers.length > 1) {
-    failures.push(
-      `${spcMarkers.length} \`[SPC: …]\` markers. Step 3 requires exactly one — two markers are two ` +
-      'claims in one record, and neither is attributable to a decision.'
+      'No `**Suggested Next Step:**` field. Step 4 asks the session to point toward a useful ' +
+      'follow-up (for example `/validate-idea`, `/shape-up`, `/grill-me`, `/round-table`, or why no ' +
+      'follow-up is needed).'
     );
   }
 
@@ -590,13 +477,13 @@ function check(text, methods) {
     kind: 'brainstorming-session',
     ok: failures.length === 0,
     exit: failures.length ? 1 : 0,
-    verdict,
+    nextStep: nextStep || null,
     tensionsRecorded: tensions.length,
     notes,
     failures,
     note:
-      'Form and the anti-sycophancy invariant. This does not judge whether the ideas are any good, ' +
-      'whether the method was applied well, or whether the verdict is right.',
+      'Form and the Honesty Check. This does not judge whether the ideas are good, ' +
+      'whether the method was applied well, or whether the session was worth having.',
   };
 }
 
@@ -618,10 +505,9 @@ const USAGE = `Usage: node .agents/scripts/brainstorming_session_check.js check 
   [--methods .agents/skills/brainstorming/methods.csv] [--json]
 
 Checks: no unfilled placeholders and a Date; a sharpened topic; a method that EXISTS in the 60-method
-catalog; a bracketed verdict from the declared set \`[GO]\` / \`[RESHAPE]\` / \`[NO-GO]\`; the machine
-record carries the bracket (the two-surface rule); the record carries at least one tension, risk, open
-question or objection (the anti-sycophancy gate, enforced on the record rather than the agent's own
-word); the route is consistent with the verdict; and the session records its outputs.
+catalog; at least one tension, risk, open question or objection (or an auditable declaration of what
+was checked and not found); the session outputs (\`Key Ideas\`, \`Decisions\`, \`Open Questions\`); and a
+\`**Suggested Next Step:**\`.
 
 Exit 0 = conformant · 1 = failures · 2 = usage/IO error (fail-closed).`;
 

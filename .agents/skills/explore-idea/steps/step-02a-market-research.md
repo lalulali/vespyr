@@ -33,15 +33,15 @@ Invoke `@researcher market` to validate market potential:
 ### 2a.3 Output
 
 Write `artifacts/output/02-research/market-analysis.md` using `.agents/templates/research/market-analysis-template.md`.
-**End the file with the template's §7.1 line verbatim** — `MARKET VERDICT: [GO]|[RESHAPE]|[NO-GO] — <one-line reason>` —
+**End the file with the template's §7.1 line verbatim** — `MARKET VERDICT: [PROCEED]|[HOLD]|[REFRAME]|[STOP] — <one-line reason>` —
 which Phase 3 (step-03) consumes as its gate input. A missing or malformed line is treated as `[FALSIFIED]`
 research there and re-dispatches this step **once**.
 
-`[RESHAPE]` is the honest answer when the market is real but this wedge into it is wrong — re-target the
-segment or the buyer rather than abandoning a market that is fine. Use it instead of forcing a choice
-between "GO" and "NO-GO".
+`[HOLD]` is the honest answer when key market data is missing or blocked on a checkable condition.
+`[REFRAME]` is the honest answer when the market is real but this wedge into it is wrong — re-target the
+segment or the buyer rather than abandoning a market that is fine.
 
-The token is **bracketed**: `MARKET VERDICT: GO|NO-GO` (unbracketed) is invisible to `tools/eval/lib/ast.js`,
+The token is **bracketed**: `MARKET VERDICT: PROCEED|HOLD|REFRAME|STOP` (unbracketed) is invisible to `tools/eval/lib/ast.js`,
 which matches only literal brackets, so the market gate would reach no telemetry and no safety invariant.
 
 **`market-analysis.md` is the document surface** — the gate line lives there and nowhere else. The chat reply gets the finding in plain words plus the next action, with no token and no marker (`.agents/references/vespyr-dna.md` §Two surfaces).

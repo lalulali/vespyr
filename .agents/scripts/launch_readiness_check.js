@@ -2,31 +2,14 @@
 /**
  * launch_readiness_check.js — the pre-launch gate.
  *
- * WHY THIS EXISTS
- * `/launch` shipped no mechanical gate at all, and its Done-when was four prose bullets. Its
- * readiness checklist said "Security review completed" and "Performance benchmarks within
- * thresholds" — neither falsifiable, neither with an exit code.
- *
- * Two separate problems were found by measurement:
- *
- * 1. **`security-scan.js` was invoked by zero skills.** It is a real scanner with a documented
- *    exit-code contract (0 clean / 1 findings / 2 tool failure, fail-closed) and
- *    `security/audit-spec.json` defines 11 rules including `INJ-SECRET`. Nothing in the pipeline
- *    called it. A secret scanner that nobody runs is indistinguishable from no scanner, and a
- *    hardcoded credential is not a launch-checklist item — it is an incident.
- *
- * 2. **The prerequisites were prose.** "qa-signoff.md exists with GO/CONDITIONAL" is literally a
- *    mechanical check and nothing performed it. `/launch` halts on a missing sign-off; whether
- *    it is present is decided by whoever is reading.
- *
- * WHAT IT CHECKS
- *   - the four prerequisites are present, with the team gate complete and the sign-off readable
- *   - `qa-signoff.md` carries a bracketed GO or CONDITIONAL verdict, and any CONDITIONAL names
- *     conditions with an owner and a date
+ * Checks:
+ *   - `qa-signoff.md` carries a bracketed `[PROCEED]` or `[HOLD]` verdict, and any `[HOLD]`
+ *     names unblock conditions with an owner and a date
  *   - `release-readiness.md` records a completed UTTERLY SATISFIED team gate — every active
- *     reviewer SATISFIED, every CHANGES REQUESTED or BLOCKED resolved
- *   - `security-scan.js` exits 0 when a spec is available; a scanner failure (exit 2) is never
- *     read as clean
+ *     reviewer `SATISFIED`, every `CHANGES REQUESTED` or `BLOCKED` resolved
+ *   - `go-nogo-decision.md` declares `[PROCEED]` (any `[STOP]`/`[HOLD]` wins across declared fields)
+ *     and includes a rollback plan with an owner
+ *   - `security-scan.js` exits 0 when a spec is available; exit 2 is fail-closed
  *
  * SECURITY-SCAN AND THE `--spec` FLAG
  * The scanner needs its rule table (`--spec`), and the canonical location is `security/audit-spec.json`.
@@ -51,6 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { RELEASE_TOKEN_PATTERN, normalizeDecisionVerdict } = require('./lib/verdicts');
 
 const DEFAULTS = {
   readiness: 'artifacts/output/06-launch/release-readiness.md',
@@ -85,89 +69,40 @@ const readIf = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
 
 /**
  * Return the DECLARED VERDICT, normalised — or null when none is stated.
- *
- * F-2 (blind /launch run 2026-10-08): this returned a BOOLEAN. It asked "is a verdict present",
- * never "which verdict". Measured: a `go-nogo-decision.md` reading `**Verdict:** NO-GO` — with the
- * sentence "We are not shipping" underneath it — satisfied the gate exactly as GO does, and the
- * gate printed `verdict: PASS, ok: true, failures: 0`. PASS and GO are different signals and the
- * gate was conflating them: the gate's own PASS meant "no rule was broken", while the release's
- * NO-GO meant "a human decided not to ship". A gate that reports PASS over a recorded NO-GO is
- * worse than no gate, because it is trusted.
  */
 
 /**
- * A declared verdict, not a word that happens to appear.
- *
- * Requires an explicit field or the bracketed machine form. This exists because the previous
- * check was `\b(GO|NO-GO|CONDITIONAL)\b` over the whole file, which a `# Go/No-Go` heading
- * satisfied on its own.
+ * Parse every declared verdict field (`**Verdict:**`, `**Decision:**`, `**Recommendation:**`,
+ * `VERDICT: [...]`). Any `[STOP]`/`[HOLD]` wins across declared fields (legacy `NO-GO`/`CONDITIONAL`
+ * normalize read-only). Prose mentions outside declared fields are ignored.
  */
-  /**
-   * Every decision token in the record, in file order.
-   *
-   * A6 (blind run 16, @code-reviewer): the verdict was read from the FIRST decision line anywhere
-   * in the document, so a genuine `**Decision:** NO-GO` in the Decision section was ignored because
-   * an earlier line — a history bullet, a quoted fragment — already said GO. Measured: four
-   * fixtures including a realistic history-plus-section record shipped over their own recorded
-   * NO-GO, while the gate's own message says it "cannot ship a release its own decision record
-   * declines to ship". Pre-existing at HEAD, unrecorded.
-   *
-   * The rule is now any-NO-GO-wins ACROSS THE DECLARED VERDICT FIELDS: if the document carries more
-   * than one `**Verdict:**` / `**Decision:**` / `**Recommendation:**` line, a NO-GO in ANY of them
-   * wins, whatever else the others say. That also flips the unedited option menu
-   * (`**Decision:** GO / NO-GO / CONDITIONAL GO`) from fail-open — it read as GO — to fail-closed,
-   * which is what an undecided menu should do.
-   *
-   * LIMIT, stated rather than hidden. The gate reads declared decisions. A NO-GO written in prose
-   * outside a verdict field — "this release remains a NO-GO until the vendor closes the incident" —
-   * is NOT read, because a launch record legitimately discusses the history of its own decisions.
-   * The earlier version of this comment claimed "a record that says NO-GO anywhere is a NO-GO", which
-   * was not what the code did. The comment is now the code.
-   */
 function declaredVerdictDetail(text) {
     const t = String(text || '');
     const tokens = [];
-    // F-D (panel, 2026-10-22, twice). The verdict reader has to satisfy two things at once:
-    //
-    // (1) ANY separator between NO and GO is a separator — a space (any number of them), a
-    //     hyphen, an en dash, an em dash, a non-breaking hyphen. The token pattern used to accept
-    //     exactly one separator character, so `**Verdict:** NO GO` read as GO, and so did `NO  GO`,
-    //     `NO - GO`, `NO\u2013GO`, `NO\u2014GO` and `NO\u2011GO`. Measured on the candidate: every one
-    //     of them returned PASS with zero failures.
-    //
-    // (2) The base commit's STRICTNESS must not be lost: the token has to be the thing that
-    //     FOLLOWS the label. The base matched the token right after `**Verdict:**` and returned NO
-    //     VERDICT when it was not there. A loose scan of the whole line lost that, so
-    //     `**Verdict:** not a GO` read as GO. Measured on the candidate: PASS with zero failures.
-    //
-    // So: each declared field is read STRICTLY for the token immediately after the label, and the
-    // loose scan over the same line contributes only a NO-GO or a CONDITIONAL — never a GO. A GO
-    // that is not the declared token is not a declaration.
-    const NO_GO = 'NO[\\s\\-\u2013\u2014\u2011]+GO';
+    const LEGACY_NO_SEP = 'NO[\\s\\-\u2013\u2014\u2011]+GO';
+    const RELEASE_RE_PART = `(?:${RELEASE_TOKEN_PATTERN}|${LEGACY_NO_SEP}|CONDITIONAL(?:\\s+GO)?)`;
     const strictToken = (line) => {
-      // A trailing boundary too: `**Decision:** GOING` is not a GO. The leading edge was already
-      // strict (the token must FOLLOW the label); the trailing edge was not.
-      const m = line.match(new RegExp(':\\*\\*\\s*`?\\[?(GO|' + NO_GO + '|CONDITIONAL(?:\\s+GO)?)(?![A-Za-z0-9])\\]?`?', 'i'));
+      const m = line.match(new RegExp(':\\*\\*\\s*`?\\[?(' + RELEASE_RE_PART + ')(?![A-Za-z0-9])\\]?`?', 'i'));
       if (!m) return null;
-      const u = m[1].toUpperCase();
-      return new RegExp('^' + NO_GO + '$', 'i').test(u) ? 'NO-GO'
-        : (/^CONDITIONAL/.test(u) ? 'CONDITIONAL' : 'GO');
+      return normalizeDecisionVerdict(m[1]);
     };
     for (const m of t.match(/\*\*(?:Verdict|Decision|Recommendation):\*\*[^\n]*/gi) || []) {
       const declared = strictToken(m);
       if (declared) tokens.push(declared);
-      // A NO-GO or a CONDITIONAL anywhere on the line still wins (A6: any-NO-GO-wins).
-      for (const v of m.match(new RegExp('\\b(?:' + NO_GO + '|CONDITIONAL(?:\\s+GO)?)\\b', 'gi')) || []) {
-        tokens.push(/^NO/i.test(v.toUpperCase()) ? 'NO-GO' : 'CONDITIONAL');
+      for (const v of m.match(new RegExp('\\b(?:STOP|HOLD|' + LEGACY_NO_SEP + '|CONDITIONAL(?:\\s+GO)?)\\b', 'gi')) || []) {
+        tokens.push(normalizeDecisionVerdict(v));
       }
     }
-    for (const m of t.match(/VERDICT:\s*\[(GO|NO-GO|CONDITIONAL)\]/gi) || []) {
-      tokens.push(m.match(/GO|NO-GO|CONDITIONAL/i)[0].toUpperCase());
+    const verdictRe = new RegExp('VERDICT:\\s*\\[(' + RELEASE_TOKEN_PATTERN + ')\\]', 'gi');
+    for (const m of t.match(verdictRe) || []) {
+      tokens.push(normalizeDecisionVerdict(m.replace(/^.*\[/, '').replace(/\].*$/, '')));
     }
     if (!tokens.length) return { verdict: null, conflict: false };
-    const holds = tokens.filter((v) => v === 'NO-GO' || v === 'CONDITIONAL');
-    if (holds.length) return { verdict: holds[0], conflict: tokens.includes('GO') };
-    return { verdict: 'GO', conflict: false };
+    const stops = tokens.filter((v) => v === 'STOP');
+    if (stops.length) return { verdict: 'STOP', conflict: tokens.includes('PROCEED') };
+    const holds = tokens.filter((v) => v === 'HOLD');
+    if (holds.length) return { verdict: 'HOLD', conflict: tokens.includes('PROCEED') };
+    return { verdict: 'PROCEED', conflict: false };
   }
 
 function declaredVerdict(text) {
@@ -745,47 +680,36 @@ function checkReadiness(text, root) {
   const signoff = readIf(signoffPath);
   if (!signoff) {
     failures.push(
-      `qa-signoff.md is absent at ${path.relative(root, signoffPath)}. /launch names this as a ` +
-        `hard NO-GO, and until now nothing checked it. Write it from ` +
+      `qa-signoff.md is absent at ${path.relative(root, signoffPath)}. /launch treats this as a ` +
+        `hard [STOP]. Write it from ` +
         `\`artifacts/output/05-execution/quality/\` using the develop templates, then re-run.`
     );
   } else {
-    // The SAME any-NO-GO-wins rule the go/no-go leg uses. This leg used to read the FIRST
-    // bracketed verdict, so a sign-off carrying `VERDICT: [GO]` and later `VERDICT: [NO-GO]`
-    // passed the gate with zero failures — while the message two lines below says "a NO-GO cannot
-    // launch". Measured 2026-10-22: exit 0, zero failures.
     const signoffVerdicts = [];
-    for (const mm of signoff.match(/VERDICT:\s*\[([A-Za-z-]+)\]/gi) || []) signoffVerdicts.push(mm.replace(/^.*\[/, '').replace(/\].*$/, '').toUpperCase());
-    for (const mm of signoff.match(/\[(GO|CONDITIONAL|NO-GO)\]/gi) || []) signoffVerdicts.push(mm.slice(1, -1).toUpperCase());
-    const holds = signoffVerdicts.filter((v) => v === 'NO-GO' || v === 'CONDITIONAL');
-    const verdict = holds.length ? holds[0] : (signoffVerdicts.length ? 'GO' : null);
+    for (const mm of signoff.match(/VERDICT:\s*\[([A-Za-z-]+)\]/gi) || []) signoffVerdicts.push(normalizeDecisionVerdict(mm.replace(/^.*\[/, '').replace(/\].*$/, '')));
+    for (const mm of signoff.match(new RegExp(`\\[(${RELEASE_TOKEN_PATTERN})\\]`, 'gi')) || []) signoffVerdicts.push(normalizeDecisionVerdict(mm));
+    const holds = signoffVerdicts.filter((v) => v === 'STOP' || v === 'HOLD');
+    const verdict = holds.length ? (holds.includes('STOP') ? 'STOP' : 'HOLD') : (signoffVerdicts.length ? 'PROCEED' : null);
     if (!verdict) {
       failures.push('qa-signoff.md carries no bracketed verdict — the bracketed form is the machine-readable one.');
-    } else if (verdict === 'NO-GO') {
-      failures.push('qa-signoff.md verdict is [NO-GO] — a NO-GO cannot launch.'
-        + (signoffVerdicts.includes('GO') ? ' The sign-off also carries [GO]; the NO-GO wins.' : ''));
-    } else if (verdict === 'CONDITIONAL') {
+    } else if (verdict === 'STOP') {
+      failures.push('qa-signoff.md verdict is [STOP] — a [STOP] cannot launch.'
+        + (signoffVerdicts.includes('PROCEED') ? ' The sign-off also carries [PROCEED]; [STOP] wins.' : ''));
+    } else if (verdict === 'HOLD') {
       const sec = signoff.match(/##\s*Conditions[\s\S]*?(?=^##\s|(?![\s\S]))/im);
       const rows = sec ? sec[0].split('\n').filter((l) => /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|?\s*$/.test(l))
         .filter((l) => !/^\|\s*#?\s*\|/.test(l) && !/^\|\s*Condition\b/i.test(l) && !/^\|\s*—/.test(l)) : [];
       if (rows.length === 0) {
-        failures.push('qa-signoff.md verdict is [CONDITIONAL] with no conditions named — that is a [GO] wearing a caveat.');
+        failures.push('qa-signoff.md verdict is [HOLD] with no conditions named — that is a [PROCEED] wearing a caveat.');
       } else {
         if (rows.some((r) => !/@[a-z-]+/i.test(r))) {
           failures.push(`qa-signoff.md has ${rows.filter((r) => !/@[a-z-]+/i.test(r)).length} condition(s) with no owner.`);
         }
-        // F-9 (blind /launch run 2026-10-08): a row marked `Blocking? Yes` that also carries an
-        // owner and a date satisfies the two checks above while the condition is STILL OPEN. Measured:
-        // adding an owner and a date to one `Blocking: Yes` row converted the gate to PASS with the
-        // defect unresolved. Paperwork is not remediation.
-        //
-        // The `Blocking?` column existed in the template and in every sign-off the gate had ever
-        // checked, and was never read by anything. A column nobody reads cannot constrain anything.
         const blockingRows = rows.filter((r) => /\|\s*yes\s*\|\s*$/i.test(r) || /\bblocking\b[^|]*\|\s*yes/i.test(r));
         if (blockingRows.length) {
           failures.push(
             `qa-signoff.md lists ${blockingRows.length} condition(s) marked Blocking: Yes — a ` +
-            'CONDITIONAL verdict carrying a blocking condition is not a GO. The owner and the date ' +
+            '[HOLD] verdict carrying a blocking condition cannot ship. The owner and the date ' +
             'make it trackable; they do not make it resolved. Resolve the condition, or change the ' +
             'Blocking? column to No and say why it is no longer blocking.'
           );
@@ -798,7 +722,7 @@ function checkReadiness(text, root) {
   }
 
   // 2. The UTTERLY SATISFIED team gate. Every active reviewer satisfied, or specifically out of
-  //    scope. An unresolved CHANGES REQUESTED or BLOCKED is a hard NO-GO by the skill's own words.
+  //    scope. An unresolved CHANGES REQUESTED or BLOCKED is a hard [STOP].
   const rows = teamGateRows(text);
   if (rows.length === 0) {
     failures.push(
@@ -812,7 +736,7 @@ function checkReadiness(text, root) {
       failures.push(
         `UTTERLY SATISFIED team gate: ${blocking.length} unresolved ` +
           `(${blocking.map((r) => `${r.agent}: ${r.state}`).join('; ')}). An unresolved ` +
-          `CHANGES REQUESTED or BLOCKED is a hard NO-GO.`
+          `CHANGES REQUESTED or BLOCKED is a hard [STOP].`
       );
     }
     // F-4: a SATISFIED row needs evidence, and that evidence must not contradict the disposition.
@@ -1010,8 +934,8 @@ function checkReadiness(text, root) {
     // from its own heading. A document's title is not its verdict — and a readiness check that
     // reads one as the other will pass a launch that was never decided.
     failures.push(
-      'go-nogo-decision.md states no verdict. Record it explicitly — `**Verdict:** GO`, ' +
-        '`NO-GO`, or `CONDITIONAL`, or `VERDICT: [GO]` — with the reasoning. A heading that ' +
+      'go-nogo-decision.md states no verdict. Record it explicitly — `**Verdict:** PROCEED`, ' +
+        '`HOLD`, or `STOP`, or `VERDICT: [PROCEED]` — with the reasoning. A heading that ' +
         'mentions the options is not a decision, and `skipped` must never be read as approval.'
     );
   } else if (!rollbackPlanPresent(goNoGo)) {
@@ -1036,18 +960,14 @@ function checkReadiness(text, root) {
       'by a negation ("do not page @x") does not count \u2014 if that is the only mention in the ' +
       'section, name the owner directly: `**Rollback owner:** @handle`.'
     );
-  } else if (goNoGoVerdict !== 'GO') {
-    // F-2: a recorded NO-GO is not a formatting problem, it is a human decision not to ship. The
-    // gate reporting PASS over one means the gate's verdict and the release's verdict are different
-    // signals and only one of them is being read.
+  } else if (goNoGoVerdict !== 'PROCEED') {
     const dv = declaredVerdictDetail(goNoGo);
     const conflict = dv.conflict
-      ? ' The record says GO somewhere else as well — a record carrying both GO and NO-GO is a ' +
-        'conflicting record, and a conflicting record is a NO-GO until a human reconciles it.'
+      ? ' The record says PROCEED somewhere else as well — a conflicting record carrying both PROCEED and STOP/HOLD is treated as blocked until a human reconciles it.'
       : '';
     failures.push(
-      `go-nogo-decision.md records **${goNoGoVerdict}**, not GO. A recorded decision to hold is a ` +
-        'hard NO-GO on deployment — the gate cannot ship a release its own decision record declines ' +
+      `go-nogo-decision.md records **${goNoGoVerdict}**, not PROCEED. A recorded decision to hold or stop blocks ` +
+        'deployment — the gate cannot ship a release its own decision record declines ' +
         'to ship. Flip the record only when the decision itself genuinely changes.' + conflict
     );
   }

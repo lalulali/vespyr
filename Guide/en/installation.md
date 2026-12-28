@@ -25,10 +25,13 @@ npm install
 node bin/cli.js --yes --harness opencode,claude
 ```
 
-The interactive CLI wizard walks you through:
+The interactive alternate-screen TUI wizard walks you through:
 
-1. **Harness selection** — choose your IDE/CLI harness (OpenCode, Claude Code, Kiro, GitHub Copilot)
-2. **Project target** — which repository to install into (defaults to `cwd`)
+1. **Harness selection** — check your IDE/CLI harnesses (OpenCode, Claude Code, Kiro, GitHub Copilot)
+2. **Scope & target directory** — project-level or global install (defaults to `cwd`)
+3. **Link method, nickname & artifact language** — symlink/copy, preferred name, and generated-doc language (chat always mirrors you)
+4. **Optional community skills** — grouped checkboxes (`Recommended` and `Extras (opt-in)`), off by default; also selectable via `--external-skills <names>` or `--no-external-skills`
+5. **Confirm** — review summary and install
 
 ## What Gets Created
 
@@ -123,6 +126,13 @@ npx vespyr audit
 
 # Recompute and output manifest checksums
 npx vespyr manifest
+
+# List or audit installed opt-in community skills
+npx vespyr skill list
+npx vespyr skill audit
+
+# Run syntax, corpus hygiene, spec, frontmatter, and skills-catalog checks
+npm run lint
 ```
 
 ## Upgrading

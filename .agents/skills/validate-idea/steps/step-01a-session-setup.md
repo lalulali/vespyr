@@ -30,9 +30,9 @@ Establish the validation environment: identify the user's context (memory is alr
 - **Greenfield** (no existing product) → full diagnostic, all questions relevant
 - **Brownfield** (existing product/feature) → **Q1 is answered from product telemetry, never skipped.**
 
-**Brownfield never skips Q1.** Step 06's `[GO]` gate requires behavioral demand evidence, so a
-route that drops Q1 makes `[GO]` structurally unreachable and forces every brownfield idea to
-`[RESHAPE]` or `[NO-GO]`. Existing products are the *cheapest* place to get behavioral evidence —
+**Brownfield never skips Q1.** Step 06's `[PROCEED]` gate requires behavioral demand evidence, so a
+route that drops Q1 makes `[PROCEED]` structurally unreachable and forces every brownfield idea to
+`[HOLD]`, `[REFRAME]`, or `[STOP]`. Existing products are the *cheapest* place to get behavioral evidence —
 ask for the instrumented version of Q1:
 
 | Brownfield Q1 source | What it proves |
@@ -43,7 +43,7 @@ ask for the instrumented version of Q1:
 | Sales objections and lost-deal reasons | Someone will pay to remove it |
 
 Record the source with the answer (`[^N]` per DNA 5). If no instrument exists, say so and route Q1
-as a **named pre-GO action** in the next-action line — do not silently substitute interest for
+as a **named unblock condition** on `[HOLD]` in the next-action line — do not silently substitute interest for
 behavior.
 
 ## Output

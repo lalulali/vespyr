@@ -104,10 +104,16 @@ function run(text, { requireSignoff = false, withEvidence = true, stale = false,
 
 // --- the happy path ---------------------------------------------------------------------------
 
-test('a plain GO sign-off with present evidence passes', () => {
-  const r = run(signoff());
+test('a plain PROCEED sign-off with present evidence passes', () => {
+  const r = run(signoff({ verdict: 'PROCEED' }));
   assert.strictEqual(r.code, 0, JSON.stringify(r.failures));
-  assert.strictEqual(r.json.signoff.verdict, 'GO');
+  assert.strictEqual(r.json.signoff.verdict, 'PROCEED');
+});
+
+test('a legacy GO sign-off still normalizes to PROCEED', () => {
+  const r = run(signoff({ verdict: 'GO' }));
+  assert.strictEqual(r.code, 0, JSON.stringify(r.failures));
+  assert.strictEqual(r.json.signoff.verdict, 'PROCEED');
 });
 
 test('a CONDITIONAL sign-off passes when every condition has an owner and a date', () => {
@@ -120,10 +126,10 @@ test('a CONDITIONAL sign-off passes when every condition has an owner and a date
 
 // --- the verdict enum -------------------------------------------------------------------------
 
-test('[NO-GO] cannot complete a cycle — it is a verdict, not a completion', () => {
-  const r = run(signoff({ verdict: 'NO-GO' }));
+test('[STOP] cannot complete a cycle — it is a verdict, not a completion', () => {
+  const r = run(signoff({ verdict: 'STOP' }));
   assert.strictEqual(r.code, 1);
-  assert(r.failures.some((f) => /\[NO-GO\]/.test(f)), JSON.stringify(r.failures));
+  assert(r.failures.some((f) => /\[STOP\]/.test(f)), JSON.stringify(r.failures));
 });
 
 test('a bare sentence is not a verdict — the bracketed form is the machine-readable one', () => {
@@ -228,9 +234,9 @@ test('a template exists for the sign-off', () => {
   const p = path.join(ROOT, '.agents/skills/develop/templates/qa-signoff.md');
   assert.ok(fs.existsSync(p), 'the terminal artifact had no template');
   const t = fs.readFileSync(p, 'utf8');
-  assert.match(t, /VERDICT: \[GO\]/, 'the template must show the bracketed form');
-  assert.match(t, /\[CONDITIONAL\]/);
-  assert.match(t, /\[NO-GO\]/);
+  assert.match(t, /VERDICT: \[PROCEED\]/, 'the template must show the bracketed form');
+  assert.match(t, /\[HOLD\]/);
+  assert.match(t, /\[STOP\]/);
 });
 
 test('/develop declares its two surfaces', () => {

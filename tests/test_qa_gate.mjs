@@ -95,10 +95,10 @@ test('T-GATE-2b — contradictory verdict fields fail closed', () => {
 });
 
 test('T-GATE-3 — sign-off verdict must match qa-report.md verdict', () => {
-  const f = fixture({ reportVerdict: 'NO-GO' });
+  const f = fixture({ reportVerdict: 'STOP' });
   const r = f.run();
   assert.equal(r.ok, false);
-  assert.match(messages(r.failures), /qa-report\.md says \[NO-GO\]/);
+  assert.match(messages(r.failures), /qa-report\.md says \[STOP\]/);
 });
 
 test('T-GATE-4 — signature mismatch when report changes after signing', () => {
@@ -130,11 +130,11 @@ test('T-GATE-6b — non-canonical Mode fails', () => {
   assert.match(messages(r.failures), /must be exactly M1, M2 or M3/);
 });
 
-test('T-GATE-7 — NO-GO is a verdict, not a completion', () => {
-  const f = fixture({ verdict: 'NO-GO', reportVerdict: 'NO-GO' });
+test('T-GATE-7 — STOP is a verdict, not a completion', () => {
+  const f = fixture({ verdict: 'STOP', reportVerdict: 'STOP' });
   const r = f.run();
   assert.equal(r.ok, false);
-  assert.match(messages(r.failures), /\[NO-GO\]/);
+  assert.match(messages(r.failures), /\[STOP\]/);
 });
 
 test('T-GATE-8 — forged signature fails', () => {
@@ -164,9 +164,9 @@ test('T-GATE-9b — GO with named conditions fails via the shared parser', () =>
   assert.match(messages(r.failures), /condition/);
 });
 
-test('T-GATE happy path — valid GO sign-off passes', () => {
-  const f = fixture();
+test('T-GATE happy path — valid PROCEED sign-off passes (and legacy GO normalizes)', () => {
+  const f = fixture({ verdict: 'PROCEED', reportVerdict: 'PROCEED' });
   const r = f.run();
   assert.equal(r.ok, true, messages(r.failures));
-  assert.equal(r.recommendation, 'GO');
+  assert.equal(r.recommendation, 'PROCEED');
 });

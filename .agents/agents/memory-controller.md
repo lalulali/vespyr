@@ -216,7 +216,7 @@ Run these steps in order. Step 0.3 is bundled into one `session_bootstrap.js` sp
 | 0.2 | Instinct-hit log append (load event) | 10ms | No |
 | 0.3 | `telemetry_surface.js session` — ≤20 lines, via `session_bootstrap.js` | 150ms | No |
 
-Total budget ≤ 510ms + margin (project README target <1000ms). The former step 0.4 `loop-state.json` load is deferred with Phase 6 loop engineering. The graph-freshness step was removed with the graph subsystem (owner [NO-GO] 2026-09-24); do not reintroduce it.
+Total budget ≤ 510ms + margin (project README target <1000ms). The former step 0.4 `loop-state.json` load is deferred with Phase 6 loop engineering. The graph-freshness step was removed with the graph subsystem (owner `[STOP]` 2026-09-24); do not reintroduce it.
 
 **Guardrails:**
 - Never rewrites the `[CORE]` header format — it stays machine-parseable

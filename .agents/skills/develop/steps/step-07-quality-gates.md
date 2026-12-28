@@ -124,7 +124,7 @@ parses the verdict, cross-checks it against `qa-report.md`, recomputes the conte
 signature, checks today's date, and verifies cited evidence. Generate the signature with
 `node .agents/scripts/qa_check.js signature` after the final report write.
 
-The rules (bracketed verdict, `[NO-GO]` cannot complete, `[CONDITIONAL]` needs an owner and a date per condition, cited artifacts must exist, deferrals capped, coverage report newer than the newest source change, coverage counted not felt) are enforced by `develop_completion_check.js` and spelled out in the sign-off template. Do not restate them here.
+The rules (bracketed verdict, `[STOP]` cannot complete, `[HOLD]` needs an owner and a date per unblock condition, cited artifacts must exist, deferrals capped, coverage report newer than the newest source change, coverage counted not felt) are enforced by `develop_completion_check.js` and spelled out in the sign-off template. Do not restate them here.
 
 ## 7g. UTTERLY SATISFIED collaboration gate
 

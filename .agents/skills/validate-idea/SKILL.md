@@ -1,6 +1,6 @@
 ---
 name: validate-idea
-description: Socratic GO/RESHAPE/NO-GO stress-test for a product concept, feature idea, or pitch before any research or engineering spend. Use when the user says "validate this idea", "stress-test my idea", "poke holes in this concept", "is this idea worth building", "should I build this", "validate my startup idea", "sanity-check my feature idea", or invokes /validate-idea — including brownfield feature ideas and problem-first entries from /unpack-problem. Emits a validation brief with behavioral demand evidence, quantified status-quo cost, framework scores, and one bracketed Decision-Gate verdict. Do NOT use for market/competitor evidence (/explore-idea), raw-note structuring (/shape-up), problem discovery with no solution yet (/unpack-problem), idea generation (/brainstorming), or a single-claim interrogation (/grill-me).
+description: Socratic PROCEED/HOLD/REFRAME/STOP stress-test for a product concept, feature idea, or pitch before any research or engineering spend. Use when the user says "validate this idea", "stress-test my idea", "poke holes in this concept", "is this idea worth building", "should I build this", "validate my startup idea", "sanity-check my feature idea", or invokes /validate-idea — including brownfield feature ideas and problem-first entries from /unpack-problem. Emits a validation brief with behavioral demand evidence, quantified status-quo cost, framework scores, and one bracketed Decision-Gate verdict. Do NOT use for market/competitor evidence (/explore-idea), raw-note structuring (/shape-up), problem discovery with no solution yet (/unpack-problem), idea generation (/brainstorming), or a single-claim interrogation (/grill-me).
 metadata:
   version: "1.0"
   last_updated: "2026-09-30"
@@ -59,7 +59,7 @@ Intent triage at gate: Clear (C ≥ 0.85) runs the locked track; Ambiguous (0.50
 - The ask is to structure raw notes into a brief — use `/shape-up`
 - The ask is to *generate* concepts, not test one — use `/brainstorming`
 - The ask is to *interrogate one claim* (this premise, this architecture bet, this estimate) rather
-  than judge a whole concept — use `/grill-me`. A panel is cheaper than a wrong GO.
+  than judge a whole concept — use `/grill-me`. A panel is cheaper than a wrong `[PROCEED]`.
 - The ask is how to *run* a validation experiment (smoke test, concierge MVP, landing page) after
   the concept is already validated — use `/validation-patterns`
 - Multi-stakeholder or irreversible concepts where a solo Socratic pass is not enough seats — the
@@ -75,7 +75,7 @@ Intent triage at gate: Clear (C ≥ 0.85) runs the locked track; Ambiguous (0.50
 - Problem-first entry: `artifacts/output/02-research/problem-space-brief.md` from `/unpack-problem` is accepted as the idea to validate — routes to create mode
 
 ## Halt conditions
-- `[NO-GO]` verdict issued (create mode) — the autopsy and a route back to problem discovery are the whole output; no build steps
+- `[STOP]` verdict issued (create mode) — the Stop Autopsy and a route back to problem discovery are the whole output; no build steps
 - **Scope-dispute arbitration:** PM vs. tech-lead scope conflicts escalate to `@founder` per `.agents/workflow.md` §3.2 Escalation Ladder Level 3 (binding).
 - Cross-branch contradiction unresolved (validate mode)
 - Revision-round limits without convergence (edit mode): per-section rounds per `steps/step-03b-revise.md`, stress-test resolution rounds per `steps/step-04b-stress-test.md`
@@ -105,7 +105,7 @@ so a crash, a context truncation, or an abandoned session loses every answer. Ch
   `DEFERRED` + owner + revisit trigger) is the deliverable. Persist it and tell the user where it
   is. A partial brief with honest coverage beats a complete brief invented from summary.
 - Never issue a verdict from a truncated answer set. Missing evidence makes a criterion `PARTIAL`,
-  which forces `[RESHAPE]` (see `steps/step-06a-go-pivot-kill.md`).
+  which forces `[HOLD]` (see `steps/step-06a-go-pivot-kill.md`).
 
 ## State machine integration
 At start: run `node .agents/scripts/orchestrator_state.js status`
@@ -121,20 +121,19 @@ At end: run `node .agents/scripts/orchestrator_state.js complete --agent founder
 ```
 @memory-controller write active-decisions.md
 ### [PRODUCT] Idea validation verdict — {idea name} [date: YYYY-MM-DD] [agent: @founder]
-Verdict: [GO] When: <NOW|GATED|NEXT-CYCLE> | [RESHAPE] | [NO-GO]
-Survived: everything | the need, not the mechanism | nothing
+Verdict: [PROCEED] | [HOLD] | [REFRAME] | [STOP]
 Rationale: {1-2 sentences on why, in plain language}
 Key assumptions validated: {list}
 **Status:** active
 
 @memory-controller session-write [agent: @founder]
 Worked on: Idea validation — {idea name}
-Decisions: {plain sentence: build this / keep the why replace the how / don't build this} — [GO|RESHAPE|NO-GO]. {key rationale}
-Next step: {explore-idea if [GO], re-run validate-idea if [RESHAPE], unpack-problem if [NO-GO]}
+Decisions: {plain stage-scoped sentence: move to research or shaping / hold until <condition> / keep the problem, change the approach / drop this} — [PROCEED|HOLD|REFRAME|STOP]. {key rationale}
+Next step: {explore-idea if [PROCEED], unblock named condition if [HOLD], re-run validate-idea with new approach if [REFRAME], unpack-problem if [STOP]}
 Blockers: {unresolved assumptions or "none"}
 ```
 
-Verdict tokens stay bracketed in memory too — a bare `Verdict: NO-GO` is unparseable downstream.
+Verdict tokens stay bracketed in memory too — a bare `Verdict: STOP` is unparseable downstream.
 
 ## Output artifacts
 
@@ -156,7 +155,7 @@ indistinguishable from one that never ran — and this skill was measured at 18 
   `steps/step-07a-handoff.md`). **`idea-brief.md` is never a create-mode output** — writing it
   would poison mode detection on the next run.
 - Every Q1–Q7 question carries a terminal state (`COVERED` / `DEFERRED` / `REJECTED` / `OUT-OF-SCOPE`) — no blanks
-- The brief (the **document** surface) ends with the plain sentence and one bracketed verdict card at the depth the stakes require; `Survived:`, plus `When:` on `[GO]` — format in `.agents/references/vespyr-dna.md` §Decision Gate
-- The chat reply carried only the plain sentence, the consequence, and the next action — no token, no card field, no marker (`.agents/references/vespyr-dna.md` §Two surfaces)
-- `[NO-GO]` → No-Go Autopsy emitted, alternatives omitted, next action routes to problem discovery
+- The brief (the **document** surface) ends with the plain stage-scoped sentence, concrete rationale, and one `VERDICT: [PROCEED|HOLD|REFRAME|STOP]` line (on `[HOLD]`, name the checkable unblock condition) — format in `.agents/references/vespyr-dna.md` §Decision Gate
+- The chat reply carried only the plain sentence, the consequence, and the next action — no token, no `VERDICT:` line (`.agents/references/vespyr-dna.md` §Two surfaces)
+- `[STOP]` → Stop Autopsy emitted, alternatives omitted, next action routes to problem discovery
 - Handoff to next phase is unambiguous

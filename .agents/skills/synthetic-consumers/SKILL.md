@@ -159,7 +159,7 @@ Exit 0 means the report carries its caveats. It does not mean the anchors are va
 
 - `/research-plan` — design the real panel or interviews that validate the screen.
 - `/empathy-map`, `/jtbd` — may consume qualitative themes only, with source labeled `synthetic / unvalidated`. Note: `/empathy-map`'s Says quadrant expects direct interview quotes; a synthetic quote entering it must keep the `[synthetic]` prefix or it becomes a fabricated testimonial one hop later.
-- `/validate-idea` — receives the report as an unvalidated hypothesis only. It must not be counted as behavioral demand evidence in a GO/RESHAPE/NO-GO verdict.
+- `/validate-idea` — receives the report as an unvalidated hypothesis only. It must not be counted as behavioral demand evidence in a PROCEED/HOLD/REFRAME/STOP verdict.
 
 Never hand off to `/launch`, pricing work, or any irreversible decision.
 

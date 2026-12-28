@@ -338,9 +338,9 @@ test('a missing qa-signoff.md fails — it is a named hard NO-GO', () => {
   assert(r.failures.some((f) => /qa-signoff\.md is absent/.test(f)), JSON.stringify(r.failures));
 });
 
-test('a [NO-GO] sign-off cannot launch', () => {
+test('a [STOP] (or legacy [NO-GO]) sign-off cannot launch', () => {
   const r = run({ ...COMPLETE, 'artifacts/output/05-execution/quality/qa-signoff.md': SIGNOFF_GO.replace('[GO]', '[NO-GO]') });
-  assert(r.failures.some((f) => /\[NO-GO\]/.test(f)), JSON.stringify(r.failures));
+  assert(r.failures.some((f) => /\[STOP\]/.test(f)), JSON.stringify(r.failures));
 });
 
 test('a CONDITIONAL sign-off needs owned and dated conditions', () => {
@@ -552,20 +552,20 @@ If the error rate exceeds 2% for 5 minutes, @devops-engineer reverts to the prev
 4 minutes. Rehearsed 2026-10-08.
 `;
 
-test('F-2: a recorded NO-GO is a hard failure, not a formality', () => {
+test('F-2: a recorded NO-GO is a hard failure (normalized to STOP)', () => {
   const r = run({ ...COMPLETE, 'artifacts/output/06-launch/go-nogo-decision.md': NO_GO_RECORD });
   assert.strictEqual(r.json.verdict, 'FAIL');
   assert.strictEqual(r.code, 1);
   assert.ok(
-    r.failures.some((f) => /records \*\*NO-GO\*\*/.test(f)),
-    `expected a failure naming the recorded NO-GO, got: ${JSON.stringify(r.failures)}`
+    r.failures.some((f) => /records \*\*STOP\*\*/.test(f)),
+    `expected a failure naming the recorded STOP, got: ${JSON.stringify(r.failures)}`
   );
 });
 
 test('F-2: GO still passes, so the new check is not a blanket rejection', () => {
   const r = run(COMPLETE);
-  assert.ok(r.failures.every((f) => !/records \*\*NO-GO\*\*/.test(f)),
-    'the NO-GO check must fire only on a recorded NO-GO');
+  assert.ok(r.failures.every((f) => !/records \*\*STOP\*\*/.test(f)),
+    'the STOP check must fire only on a recorded STOP/NO-GO');
 });
 
 // The A6 fixtures need a COMPLETE record: the go/no-go checks are an else-if chain, so a record with
@@ -589,8 +589,8 @@ test('A6: a NO-GO recorded AFTER an earlier GO line is not shipped over', () => 
   const r = run(withDecision(record));
   assert.strictEqual(r.json.verdict, 'FAIL',
     'a record that declines to ship must not ship because an earlier line said GO');
-  assert.ok(r.failures.some((f) => /records \*\*NO-GO\*\*/.test(f)),
-    `expected the NO-GO to be named: ${JSON.stringify(r.failures)}`);
+  assert.ok(r.failures.some((f) => /records \*\*STOP\*\*/.test(f)),
+    `expected the STOP to be named: ${JSON.stringify(r.failures)}`);
 });
 
 test('A6: a NO-GO recorded BEFORE a later GO line still fails', () => {
@@ -1570,8 +1570,8 @@ test('F-D: a NO-GO in a second verdict field wins over a GO in the first', () =>
   const r = run({ ...COMPLETE, 'artifacts/output/06-launch/go-nogo-decision.md': record });
   assert.strictEqual(r.json.verdict, 'FAIL', 'a NO-GO in any verdict field must win');
   assert.ok(
-    r.failures.some((f) => /NO-GO/.test(f)),
-    `the failure must name the NO-GO; failures: ${JSON.stringify(r.failures)}`
+    r.failures.some((f) => /STOP/.test(f)),
+    `the failure must name STOP; failures: ${JSON.stringify(r.failures)}`
   );
 });
 
@@ -1850,8 +1850,8 @@ The review is complete.
   const r = run({ ...COMPLETE, 'artifacts/output/05-execution/quality/qa-signoff.md': signoff });
   assert.strictEqual(r.json.verdict, 'FAIL', 'a sign-off carrying a NO-GO must not launch');
   assert.ok(
-    r.failures.some((f) => /NO-GO cannot launch/.test(f)),
-    `the NO-GO must be named; failures: ${JSON.stringify(r.failures)}`
+    r.failures.some((f) => /\[STOP\] cannot launch/.test(f)),
+    `the STOP must be named; failures: ${JSON.stringify(r.failures)}`
   );
 });
 

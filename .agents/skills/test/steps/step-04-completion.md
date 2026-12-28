@@ -50,11 +50,11 @@ Produce the final test report and close the QA cycle.
 |---|----------|-------------|-----------|----------|
 
 ## Release Recommendation
-- [ ] GO — All criteria pass, no blocking defects
-- [ ] CONDITIONAL GO — Minor issues, recommend fix before next cycle
-- [ ] NO-GO — Blocking defects or coverage gaps
+- [ ] PROCEED — All criteria pass, no blocking defects
+- [ ] HOLD — Unblock conditions with owners and dates must close before shipping
+- [ ] STOP — Blocking defects or coverage gaps
 
-**Recommendation:** {GO / CONDITIONAL GO / NO-GO}
+**Recommendation:** {PROCEED / HOLD / STOP}
 **Rationale:** {brief explanation}
 ```
 
@@ -66,8 +66,8 @@ Worked on: QA cycle — {feature/product name}
 Key findings:
 - {enrichment discoveries}
 - {test results}
-- {release recommendation: GO / CONDITIONAL / NO-GO}
-Next step: {if GO → PM verification / if NOT → fix cycle}
+- {release recommendation: PROCEED / HOLD / STOP}
+Next step: {if PROCEED → PM verification / if NOT → fix cycle}
 Blockers: {any blocking defects, or "none"}
 ```
 

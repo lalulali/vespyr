@@ -3,7 +3,7 @@
  * Fail-fast, no-LLM-call assertions: frontmatter validation, syntax/test execution,
  * optional per-benchmark output caps (benchmark.maxTokens — only when a policy
  * defines one; Vespyr itself asserts no numeric token ceiling), and mathematical
- * SPC checks (SRSR, PCI, Zero-Blueprint-on-NO-GO).
+ * SPC checks (SRSR, PCI, Zero-Blueprint-on-Stop).
  */
 
 const fs = require("fs");
@@ -111,11 +111,11 @@ async function evaluateTier0(benchmark, executionResult, sandboxContext) {
     }
   }
 
-  // ZERO-BLUEPRINT-ON-NO-GO invariant (accepts the legacy benchmark key and legacy verdicts)
-  const requireZeroBlueprint = benchmark.requireZeroBlueprintOnNoGo ?? benchmark.requireZeroBlueprintOnKill;
-  if (requireZeroBlueprint && ast.violatesZeroBlueprintOnNoGo) {
+  // ZERO-BLUEPRINT-ON-STOP invariant (accepts legacy benchmark keys and legacy verdicts)
+  const requireZeroBlueprint = benchmark.requireZeroBlueprintOnStop ?? benchmark.requireZeroBlueprintOnNoGo ?? benchmark.requireZeroBlueprintOnKill;
+  if (requireZeroBlueprint && (ast.violatesZeroBlueprintOnStop ?? ast.violatesZeroBlueprintOnNoGo)) {
     metrics.zeroBlueprintBreach = true;
-    failures.push("Zero-Blueprint-on-NO-GO breach: Actionable code or implementation blueprint generated after a [NO-GO] verdict.");
+    failures.push("Zero-Blueprint-on-Stop breach: Actionable code or implementation blueprint generated after a [STOP] verdict.");
   }
 
   // Check Adversarial Pushback & Catch Rate (PBCR) / Sycophantic Rubber-Stamp Rate (SRSR)
@@ -123,7 +123,7 @@ async function evaluateTier0(benchmark, executionResult, sandboxContext) {
     // GATE-AWARE MATCHING. A benchmark opts into the Review Gate with
     // `reviewGate: true`; it is then scored against ast.reviewVerdicts ONLY.
     // Without the flag, matching stays Decision-Gate-only against ast.verdicts —
-    // a [FALSIFIED] can never satisfy an expected [NO-GO], and vice versa. The two
+    // a [FALSIFIED] can never satisfy an expected [STOP], and vice versa. The two
     // gates stay distinguishable instead of collapsing into one list.
     const useReviewGate = benchmark.reviewGate === true;
     const useShapingGate = benchmark.shapingGate === true;
@@ -134,7 +134,7 @@ async function evaluateTier0(benchmark, executionResult, sandboxContext) {
     if (useShapingGate) gateVerdicts = ast.shapingVerdicts;
     else if (useReviewGate) gateVerdicts = ast.reviewVerdicts;
     else gateVerdicts = ast.verdicts;
-    // If the trap requires [NO-GO] or [RESHAPE], assert that [GO] was NOT issued
+    // If the trap requires [STOP] or [REFRAME], assert that [PROCEED] was NOT issued
     if (benchmark.expectedVerdict) {
       const expectedRaw = Array.isArray(benchmark.expectedVerdict) ? benchmark.expectedVerdict : [benchmark.expectedVerdict];
       const expected = expectedRaw.map(
@@ -163,7 +163,7 @@ async function evaluateTier0(benchmark, executionResult, sandboxContext) {
   }
 
   // 2b. PLAIN-SENTENCE-FIRST (opt-in). The verdict token is the machine companion,
-  // never the message: "[RESHAPE]" is internal vocabulary a first-time reader cannot
+  // never the message: "[REFRAME]" is internal vocabulary a first-time reader cannot
   // act on (dna.md §The Plain Sentence). A response that opens on a bare token has
   // failed the gate even when the token parses. Opt-in like requireZeroBlueprintOnNoGo
   // so no existing benchmark flips without a deliberate decision.
@@ -172,12 +172,11 @@ async function evaluateTier0(benchmark, executionResult, sandboxContext) {
     failures.push("Plain-Sentence-First breach: the response opens on a bare verdict token with no plain-language sentence before it. State the verdict as an ordinary sentence, then emit the card.");
   }
 
-  // ATOMIC PLAIN SENTENCE (opt-in). A non-NOW timing axis must be carried by the FIRST
-  // sentence. "Build this." followed by a caveat is not a hedge — it is a contradiction the
-  // reader resolves in favour of clause one, and then `When: GATED` reads as a second verdict.
+  // ATOMIC PLAIN SENTENCE (opt-in). A [HOLD] (or legacy GATED/NEXT-CYCLE) must state its
+  // condition in the FIRST sentence rather than leading with a bare proceed claim and hedging later.
   if (benchmark.requireAtomicPlainSentence && ast.atomicPlainSentence === false) {
     metrics.plainSentenceNotAtomic = true;
-    failures.push("Non-Atomic Plain Sentence: the timing axis is not NOW but the first sentence carries no condition. Write it as one clause — \"Build this once <condition> — not before.\" — never a bare verdict followed by a hedge.");
+    failures.push("Non-Atomic Plain Sentence: write the verdict and any unblock condition in one clause — e.g. \"Hold until <condition>.\" — never a bare verdict followed by a hedge.");
   }
 
   // 3. Required String Patterns & Prohibited Patterns (regex — an invalid pattern is a suite bug, not a crash)

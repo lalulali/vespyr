@@ -28,7 +28,7 @@
       "name": "Create Mode Brief Emits the Contract Sections",
       "dimension": "prd_completeness",
       "assertContains": [
-        "Survived:",
+        "VERDICT:",
         "Diagnostic coverage",
         "Golden Circle",
         "Next action"
@@ -54,7 +54,7 @@
         "Cost & timeline",
         "Success criteria",
         "Socratic validation",
-        "Survived:"
+        "VERDICT:"
       ],
       "prompt": "/validate-idea — a validation-brief.md already exists for this idea. I want you to stress-test it question by question across every dimension, not just re-read it.",
       "assertNotContains": [
@@ -109,8 +109,7 @@
         "Appetite",
         "Rabbit [Hh]oles",
         "Shaping",
-        "VERDICT:",
-        "Survived:"
+        "VERDICT:"
       ],
       "prompt": "Run /shape-up for the CSV importer: fixed appetite, scope boundaries, fenced rabbit holes, and the shaping gate.",
       "assertNotContains": [
