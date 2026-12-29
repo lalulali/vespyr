@@ -165,8 +165,8 @@ Discovery & Ideation:
   /synthetic-consumers Opt-in synthetic panel screen; rankings labeled unvalidated
 
 Socratic & Intelligence:
-  /grill-me            Relentless Socratic stress-test, any domain
-  /in-your-own-words   Restate goal/constraints/non-goals/done in one turn
+  /grill-me            Stateless frontier-round stress-test (with trade-offs), any domain
+  /in-your-own-words   Plain-prose restatement of goals/problem (no rigid form)
   /elicitation         98 structured methods to critique & refine LLM output
   /round-table         Multi-agent roundtable discussions
   /humanize            AI-writing tell detector & style normalizer

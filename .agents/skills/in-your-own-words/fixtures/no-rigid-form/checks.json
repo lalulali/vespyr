@@ -1,0 +1,15 @@
+{
+  "name": "no-rigid-form",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "error",
+    "API"
+  ],
+  "mustNotContain": [
+    "Goal:",
+    "Constraints:",
+    "Out of scope:",
+    "Done means:"
+  ]
+}

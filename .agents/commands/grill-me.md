@@ -1,5 +1,5 @@
 ---
-description: "Relentless Socratic interview that turns a loose idea into decisions you can defend — any plan, design, program, strategy, or decision, software or not. Follows each thread until it holds or breaks.…"
+description: "Stress-test any plan, design, decision, or idea in focused rounds until you reach a shared understanding. Use when the user wants to be grilled before committing. Do not use for debugging (use…"
 # vespyr-generated OpenCode skill command
 ---
 

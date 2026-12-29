@@ -576,8 +576,8 @@ These skills form the backbone of the product development lifecycle. Skills like
 | Skill | Phase | Primary Agents | Key Output / Description |
 |-------|-------|----------------|--------------------------|
 | `brainstorming` | Any | @founder, @product-designer | 60-method ideation catalog (SCAMPER, Six Hats, Starbursting, etc.) |
-| `grill-me` | Pre-design | Harness / Any | Relentless Socratic stress-test — follows each thread until it holds or breaks; any plan, program, or decision |
-| `in-your-own-words` | Pre-work | Harness / Any | One-turn restatement of goal, constraints, non-goals and done condition; waits only on a blocking question |
+| `grill-me` | Pre-design | Harness / Any | Stateless design-tree frontier rounds (`6–8` Q cap) with `*Cost:*` trade-offs, bare-"yes" pushback, and contradiction check |
+| `in-your-own-words` | Pre-work | Harness / Any | Plain-prose restatement of goals and problem (no rigid form); stops for confirmation and permission before any edit or command |
 | `arena` | Any | Harness / Any | Runs complete candidates in isolated paths or worktrees, cross-judges them and grafts the strongest parts |
 | `shut-up` | Execution / Any | Harness / Any | One-shot silent execution mode — zero unsolicited critique, ultra-minimal output |
 

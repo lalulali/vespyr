@@ -304,12 +304,8 @@
   },
   {
     "name": "grill-me",
-    "description": "Relentless Socratic interview that turns a loose idea into decisions you can defend — any plan, design, program, strategy, or decision, software or not. Follows each thread until it holds or breaks. Use when you want to be grilled on anything before committing. Consult @ml-ai-engineer where eval design, judging rubrics, or benchmark interpretation are under review.",
-    "prerequisites": [
-      "A concrete artifact to interrogate (plan, spec, architecture, hypothesis, design, curriculum, proposal)",
-      "Its **ground-truth material** — for software the actual codebase; otherwise existing documents, data,",
-      "*A grill without ground truth is opinions trading punches.**"
-    ],
+    "description": "Stress-test any plan, design, decision, or idea in focused rounds until you reach a shared understanding. Use when the user wants to be grilled before committing. Do not use for debugging (use incident) or text-only critique (use elicitation).",
+    "prerequisites": [],
     "outputs": [],
     "key_agents": []
   },
@@ -338,7 +334,7 @@
   },
   {
     "name": "in-your-own-words",
-    "description": "Restate the user's goal, constraints, non-goals and definition of done in one short turn, then ask for correction before work starts. Use before a long brief, a high-impact change, or when the user asks \"did you understand?\", \"repeat that back\", or \"in your own words\".",
+    "description": "Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use when asked to repeat a request back or before non-trivial work that is easy to misread. Do not use to interview for missing intent; use grill-me instead.",
     "prerequisites": [],
     "outputs": [],
     "key_agents": []

@@ -79,7 +79,7 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 - **`/brainstorming`**: 60-method ideation catalog (SCAMPER, Six Thinking Hats, Starbursting, etc.).
 - **`/validation-patterns`**: 30-method validation catalog (smoke tests, concierge MVPs, etc.).
 - **`/shape-up`**: Structure and stress-test semi-cooked ideas into design-ready briefs.
-- **`/in-your-own-words`**: One-turn restatement of the goal, constraints, non-goals and done condition before work starts.
+- **`/in-your-own-words`**: Plain-prose restatement of goals and problem (fresh framing, exact names/numbers kept, no rigid form).
 
 ### 👥 User & Market Research
 - **`/synthetic-consumers`**: Opt-in SSR concept screen — synthetic persona rankings and qualitative themes, always labeled unvalidated; never demand evidence for a Decision Gate.
@@ -134,7 +134,7 @@ Skills are invoked via `/skill-name` or by referencing `.agents/skills/[name]/SK
 
 ### 🧭 Swarm Co-Pilot & Challenge
 - **`/help-me`**: Conversational project navigator and recommended slash command router.
-- **`/grill-me`**: Relentless Socratic stress-testing interview — follows each thread until it holds or breaks.
+- **`/grill-me`**: Stateless design-tree frontier rounds with explicit trade-off costs, bare-"yes" pushback, and closing contradiction check.
 - **`/humanize`**: AI-writing tell detector and style normalizer.
 - **`/deslop`**: Core deslop and plain-clarity engine — strips AI writing tells, replaces fancy/thesaurus words with plain words, and eliminates circumlocution (alias of `/humanize`).
 - **`/elicitation`**: 98-method deep critique and refinement flow (Socratic, pre-mortem, red-team).

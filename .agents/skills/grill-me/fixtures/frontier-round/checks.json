@@ -1,0 +1,17 @@
+{
+  "name": "frontier-round",
+  "mode": "output",
+  "outputFile": "output.md",
+  "mustContain": [
+    "**Q1",
+    "**Q2",
+    "Rec:",
+    "*Cost:*",
+    "won't write any files"
+  ],
+  "mustNotContain": [
+    "grill-me-decisions.md",
+    "artifacts/memory/",
+    "❓"
+  ]
+}

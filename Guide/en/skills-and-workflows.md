@@ -50,8 +50,8 @@ Vespyr organizes complex operations into atomic skills. Each skill is a folder w
 
 | Command | Description |
 |---------|-------------|
-| `/grill-me` | Relentless Socratic alignment and stress-testing interview |
-| `/in-your-own-words` | One-turn restatement of the goal, constraints, non-goals and done condition before work starts |
+| `/grill-me` | Stateless design-tree frontier rounds with explicit trade-off costs, bare-"yes" pushback, and contradiction check |
+| `/in-your-own-words` | Plain-prose restatement of goals and problem (fresh framing, exact names/numbers kept, no rigid form) |
 | `/elicitation` | 98 structured methods to push LLM to refine output |
 | `/round-table` | Multi-agent stage-based roundtable discussions across all 11 phases and 20 agent roles |
 | `/arena` | Run several complete candidates for one artifact, cross-judge them and graft the best parts |

@@ -1,0 +1,1 @@
+You want clearer signup error copy so users immediately see why their email was rejected, without changing the API response shape or touching unrelated validation logic. I'll keep that scope narrow and start on the error-message mapping now — interrupt if I missed a constraint.

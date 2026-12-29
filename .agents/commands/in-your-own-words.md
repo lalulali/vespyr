@@ -1,5 +1,5 @@
 ---
-description: "Restate the user's goal, constraints, non-goals and definition of done in one short turn, then ask for correction before work starts. Use before a long brief, a high-impact change, or when the user…"
+description: "Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use when asked to repeat a request back or before non-trivial work that is easy to misread. Do…"
 # vespyr-generated OpenCode skill command
 ---
 

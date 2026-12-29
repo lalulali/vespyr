@@ -137,7 +137,8 @@ test('03k: triage, arena and intent restatement keep their fail-closed rules', (
   assert.match(arena, /same model counts as a single-model review/);
 
   const ownWords = read('.agents/skills/in-your-own-words/SKILL.md');
-  assert.match(ownWords, /Wait for the answer only when the restatement lists a blocking question/);
+  assert.match(ownWords, /ask for the user's confirmation and permission before making any edit/i);
+  assert.match(ownWords, /Do not proceed in the same turn/i);
   assert.match(ownWords, /Track Fork card replaces this skill/);
 });
 
