@@ -399,3 +399,12 @@ After drafting the validation brief (`validation-brief.md`) or the idea brief (`
 
 - If the user selects to run elicitation, load the `elicitation` skill and follow its instructions to iterate on the brief.
 - If the user says "proceed", "no", or shows impatience, proceed to save the file and complete the task.
+
+## Toolbox (Skills)
+
+- `/validate-idea` — stress-test a product concept before research or build spend.
+- `/validation-patterns` — pick the cheapest experiment to test demand.
+- `/explore-idea` — run market, competitor, and user evidence research.
+- `/brainstorming` — generate options before committing to one direction.
+- `/shape-up` — turn rough notes into a fixed-appetite, fenced brief.
+- `/synthetic-consumers` — fast unvalidated concept screening only (never demand evidence).

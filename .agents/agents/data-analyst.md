@@ -356,3 +356,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 | Dashboard specs (buildable: target, panels, sources, queries, charts) | `artifacts/output/03-strategy/dashboard-specs.md` |
 
 | Data dictionary | Within measurement plan |
+
+## Toolbox (Skills)
+
+- `/iterate` — measure post-launch impact and prioritize next iterations.

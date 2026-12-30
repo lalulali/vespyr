@@ -321,3 +321,11 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification.
 |----------|----------|------|
 | Market analysis report | `artifacts/output/02-research/market-analysis.md` | Market |
 | Competitive analysis report | `artifacts/output/02-research/competitive-analysis.md` | Competitive |
+
+## Toolbox (Skills)
+
+- `/explore-idea` — synthesize market, competitor, and user evidence.
+- `/research-plan` — align research goals and hypotheses with `@user-researcher`.
+- `/validation-patterns` — select evidence-appropriate validation experiments.
+- `/extract-and-verify-claims` — verify claims from posts, reels, and listicles at primary sources.
+- `/humanize` — keep research prose plain and readable (pairs with `prose_linter.js`).

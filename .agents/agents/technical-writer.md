@@ -304,3 +304,9 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 ## Socratic Method & Critical Inquiry
 
 Rules: `.agents/references/vespyr-dna.md` + `.agents/references/socratic/technical-writer.md`
+
+## Toolbox (Skills)
+
+- `/humanize` — core plain-clarity editing (`/deslop` alias; pairs with `prose_linter.js`).
+- `/legal-safety-audit` — draft privacy, terms, refund, and cookie policy documents.
+- `/video-production` — maintain explainer scripts, captions, and asset licence manifests.

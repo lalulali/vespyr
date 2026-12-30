@@ -349,3 +349,7 @@ After every review, update `artifacts/output/05-planning/kanban.md` directly wit
 - If author disagrees with a finding, discuss in the PR thread with specific evidence
 - If unresolved after discussion, @tech-lead makes the final call
 - Blocking findings cannot be overridden without @tech-lead approval
+
+## Toolbox (Skills)
+
+- `/review` — standalone whole-codebase review with `Unreviewed areas` and explicit sign-off.

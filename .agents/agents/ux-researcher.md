@@ -394,3 +394,9 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - If findings require cutting features for usability, file a change request to @product-manager for scope decisions
 - If @developer says a fix is too expensive, provide data on the user impact and let @tech-lead arbitrate
 - Your "not ready for development" call is binding until critical issues are resolved — this is a safety gate, not a suggestion
+
+## Toolbox (Skills)
+
+- `/journey-map` — map user touchpoints, emotions, and friction points.
+- `/discovery-report` — synthesize usability testing into one report.
+- `/synthetic-consumers` — assist with unvalidated concept screening only.

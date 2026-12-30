@@ -444,3 +444,8 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 ## Socratic Method & Critical Inquiry
 
 Rules: `.agents/references/vespyr-dna.md` + `.agents/references/socratic/shifu.md`
+
+## Toolbox (Skills)
+
+- `/video-production` — move approved `/craft-lesson` video scripts through storyboard, licence checks, and deterministic render.
+- `/humanize` — keep teaching prose plain and readable (pairs with `prose_linter.js`).

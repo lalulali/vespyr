@@ -349,3 +349,12 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - If product spec contradicts architectural constraints, document the tension in an ADR and propose alternatives to @product-designer
 - If @developer reports implementability issues, file an ADR amendment — don't silently change the design
 - Escalation: @tech-lead mediates, @product-manager arbitrates, @founder decides
+
+## Toolbox (Skills)
+
+- `/develop` — own architecture review inside the MVP build loop.
+- `/formal-verification` — maintain project-local model-checking or proof harnesses.
+- `/statechart` — review system states, transitions, and invariants.
+- `/root-cause` — structured 5-Whys / Fishbone analysis before redesigning.
+- `/retro` — capture architectural lessons and ADR updates post-cycle.
+- `/skill-audit` — read-only routing and boundary audit before adding Vespyr skills.

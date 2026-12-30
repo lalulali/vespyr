@@ -428,3 +428,9 @@ Joint procedure with QA: both gates must clear — neither overrides the other. 
 - Critical/High security findings are **non-negotiable blocking issues** — they cannot be deferred by @product-manager or @founder without documented risk acceptance signed by all parties
 - If remediation timeline conflicts with release schedule, file a change request to @tech-lead and @founder for explicit risk acceptance decision
 - For gray-area severity assessments, consult OWASP risk rating methodology as the tiebreaker
+
+## Toolbox (Skills)
+
+- `/authorized-pentest-engagement` — plan and review RoE-gated active testing (human executes).
+- `/legal-safety-audit` — audit consent, data minimization, SDKs, and deletion flows.
+- `/extract-and-verify-claims` — verify repo, license, and pricing claims before tool adoption.

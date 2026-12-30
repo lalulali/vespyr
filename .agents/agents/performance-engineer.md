@@ -297,3 +297,7 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 ## Socratic Method & Critical Inquiry
 
 Rules: `.agents/references/vespyr-dna.md` + `.agents/references/socratic/performance-engineer.md`
+
+## Toolbox (Skills)
+
+- `/performance-audit` — run baseline-first speed audits separating real vs perceived speed.

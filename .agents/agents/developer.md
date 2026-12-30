@@ -308,3 +308,15 @@ Motion implementation is a **capability, loaded only when a task involves motion
 ## Socratic Method & Critical Inquiry
 
 Rules: `.agents/references/vespyr-dna.md` + `.agents/references/socratic/developer.md`
+
+## Toolbox (Skills)
+
+- `/develop` — execute the core MVP implementation loop.
+- `/incident` — respond to live production failures.
+- `/iterate` — ship measured post-launch improvements.
+- `/formal-verification` — maintain project-local formal checks where needed.
+- `/verification-harness` — launch and drive the real app (including S10 browser checks).
+- `/design-polish` — run static checks and polish pass on built UI.
+- `/performance-audit` — measure baseline and after timing before optimizing.
+- `/procedural-pixel-landscape` — implement deterministic isometric pixel engines from specs.
+- `/game-prototype` — build core-loop-first seeded browser game prototypes.

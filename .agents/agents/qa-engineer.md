@@ -411,3 +411,10 @@ Sign-off rule: an AI feature is release-ready only when steps 1–4 are done and
 ## Socratic Method & Critical Inquiry
 
 Rules: `.agents/references/vespyr-dna.md` + `.agents/references/socratic/qa-engineer.md`
+
+## Toolbox (Skills)
+
+- `/formal-verification` — verify bounded properties when a formal checker exists.
+- `/issue-triage` — triage incoming bugs into one evidence-backed verdict.
+- `/verification-harness` — run live end-to-end and browser verification with proof.
+- `/verify-skill` — run sample-input fixtures when Vespyr skills are edited.

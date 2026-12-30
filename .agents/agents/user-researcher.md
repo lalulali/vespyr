@@ -312,3 +312,12 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - If research findings contradict @founder's assumptions, present the evidence objectively — the founder decides what to do with it
 - If personas conflict with @product-manager's assumed target audience, share the research evidence for discussion
 - If @product-designer wants to design for a different persona than research supports, present the data for alignment
+
+## Toolbox (Skills)
+
+- `/unpack-problem` — frame user problems before solution ideation.
+- `/explore-idea` — ground persona and segment research in evidence.
+- `/empathy-map` — map observation data into Says/Thinks/Does/Feels.
+- `/jtbd` — draft Jobs-to-be-Done statements and HMW questions.
+- `/discovery-report` — compile discovery findings and usability scores.
+- `/synthetic-consumers` — run unvalidated concept screens (never demand evidence).

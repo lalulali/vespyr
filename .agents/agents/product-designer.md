@@ -415,3 +415,13 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - If business wants something users don't need (per research), present the evidence to @product-manager
 - If design conflicts with accessibility, accessibility wins — no exceptions
 - If design scope exceeds timeline, work with @product-manager to descope (not quality)
+
+## Toolbox (Skills)
+
+- `/brainstorming` — explore interaction and concept directions before specs.
+- `/statechart` — map states, events, guards, and failure paths as Mermaid.
+- `/legal-safety-audit` — check accessibility, dark patterns, and consent UX.
+- `/design-polish` — pre-publish 27-item optical/unslop UI polish pass.
+- `/procedural-pixel-landscape` — spec deterministic isometric pixel backdrops.
+- `/video-production` — storyboard and manifest checks for launch/explainer clips.
+- `/game-prototype` — design constraints and reference decomposition for browser games.

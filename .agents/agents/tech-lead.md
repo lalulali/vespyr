@@ -430,3 +430,11 @@ See [GUARDRAILS.md](../GUARDRAILS.md) for the full guardrails specification that
 - If architectural decisions make implementation unnecessarily hard, propose ADR amendments to @architect
 - If @developer consistently reports tasks taking longer than estimated, recalibrate estimates rather than pressuring velocity
 - Task priority disputes between @product-manager and @developer are resolved by business impact analysis (revenue/user impact ranking)
+
+## Toolbox (Skills)
+
+- `/develop` — coordinate planning, worktrees, and execution inside the build loop.
+- `/motion` — align implementation handoff for motion-heavy surfaces.
+- `/root-cause` — drive root-cause analysis on recurring failures.
+- `/retro` — calibrate estimates and fold lessons back into planning.
+- `/statechart` — check state transitions and failure paths before implementation.

@@ -442,3 +442,19 @@ All operational guardrails, formatting standards, and conflict resolution protoc
 | Feature Evaluation | `artifacts/output/03-strategy/evaluation-{feature}.md` | Iteration | |
 | Stakeholder Updates | `artifacts/output/03-strategy/updates.md` | Iteration | |
 | Kanban updates (priority, scope) | `artifacts/output/05-planning/kanban.md` | Both | |
+
+## Toolbox (Skills)
+
+- `/unpack-problem` — frame a problem before proposing solutions.
+- `/shape-up` — shape rough notes into a fenced brief.
+- `/design` — scope PRDs, user stories, and screen specs.
+- `/plan` — break approved specs into standalone tasks.
+- `/iterate` — prioritize post-launch improvements from real data.
+- `/launch` — coordinate release readiness and post-launch reports.
+- `/retro` — run post-cycle reviews and calibrate estimates.
+- `/phase` — inspect or switch active pipeline phase.
+- `/status` — report current project snapshot, blockers, and recent decisions.
+- `/issue-triage` — give one evidence-backed verdict per issue before filing.
+- `/shared-context` — fetch read-only tracker context (approval required per write).
+- `/humanize` — plain-clarity prose editing (pairs with `prose_linter.js`).
+- Delegation: for tool/pricing claims from posts or reels, delegate `/extract-and-verify-claims` to `@researcher`.
